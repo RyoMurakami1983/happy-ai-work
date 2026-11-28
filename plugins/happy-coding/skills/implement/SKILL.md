@@ -34,7 +34,7 @@ description: >
 
 plan-onlyは計画・未確定・許可状態・次の判断を返して停止する。計画／review PASSを実装済みとせず、PLAN_DONEへ改名しない。
 
-検証コマンドの実行前に[検証の通知と報告](references/verification-communication.md)を読む。外部ツールを模擬するときは同ガイドのテスト方法を適用する。全件スイートに長い試験が含まれるか確認する。長い試験を含むコマンドは実行ツールの直前に通知し、終了報告は同ガイドに従う。
+検証コマンドを決める前に[検証ガイド](references/verification-communication.md)を読み、確認範囲、所要時間、実行順を決める。実行前の通知と外部ツールを模擬するテストも同ガイドに従う。
 
 bootstrapでrepo instructions・local hooks・workflow・git状態・build／test／launchを確認する。interactive appは`references/interactive-app-bootstrap-checklist.md`、複数repoで`plan.md`に`dependencies.contracts.requires`がある場合だけ`checkpoints/contract_verify.py`でrequired artifactを検証する。
 
