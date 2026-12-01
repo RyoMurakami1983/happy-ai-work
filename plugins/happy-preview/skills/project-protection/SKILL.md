@@ -5,34 +5,21 @@ description: ローカルの新規フォルダ、既存repo、clone、worktree�
 
 # Project Protection
 
-ローカルフォルダから始める開発を維持する。GitHub repoを先に作らせない。
-実利用未検証のプレビューとして扱い、[判断基準](references/protection.md)を読む。
+GitHubを作る前のローカル開発にも使える試用スキル。実利用は未検証。[判断基準と検証境界](references/protection.md)を読み、信頼済み配布元の `scripts/project_protection.py` を使う。対象branchの未レビューのinstallerは実行しない。
 
-1. 信頼済み配布元のこのskillを使い、対象root、AGENTS.md、branch、変更状態、既存hook・設定を読み取る。
-   未レビューの対象branch内にあるinstallerを実行しない。
-2. `python3 scripts/project_protection.py plan <root>` で検出と差分計画を出す。
-   Git未作成の既存フォルダでは `--init` を加える。フォルダ自体は事前に作る。
-3. 対象、共通Git管理領域への追加内容、absolute local hooksPath、共有worktree、初期branch main、必要ツールを示す。
-   既存承認があればその範囲で進め、実利用先への適用が未承認なら承認を得る。
-4. 同じ引数に `--apply <plan_hash>` を付けた `bootstrap` で適用する。
-   変更された計画、既存hook、global/worktree設定、管理外変更は上書きせず停止する。
-5. `doctor <root>` で再診断する。設定合格と実行検証、remote保護を別々に報告する。
-   doctorは設定を書き換えず、scanやnetwork操作を実行しない。
+## 計画・適用・確認
 
-新しいcloneは導入が必要。linked worktreeは共通の実行資産を使い、各worktreeでdoctorを確認する。
-実行資産は追跡せず、branch切替で変更されないGit管理領域に置く。
-旧版の `.githooks` 設定は自動更新しない。[明示移行の条件](references/protection.md#旧版からの移行)を読む。
-`assets/` を資産の正本とし、GitHubテンプレートは将来これを使う別入口とする。
-今回はテンプレートrepoを変更しない。
+1. 対象root、AGENTS.md、branch、変更状態、既存hookと設定を読み、`plan <root>` で差分を出す。Git未作成ならフォルダを先に用意し、`--init` と初期branch `main` を計画に含める。
+2. 対象、共通Git管理領域に加える資産、localの絶対 `core.hooksPath`、影響するworktree、必要ツールを示す。承認済みの範囲ならそのまま進め、未承認の適用だけ確認する。
+3. `bootstrap <root> --apply <plan_hash>` にplan時と同じオプションを付ける。計画の変更や、既存hook・global/worktree設定・管理外変更との競合があれば上書きせず止める。旧 `.githooks` は[明示移行の条件](references/protection.md#旧版からの移行)に従う。
+4. `doctor <root>` で再診断する。doctorは読取のみで、scan・通信をしない。設定の合否、実行検証、remote保護はそれぞれ確認できた範囲を報告する。
 
-技術別CIを一律導入しない。TypeScriptは既存の
-[設定基準](../../../happy-coding/skills/typescript/references/project-setup.md)、
-Rustは既存の[検査候補](../../../happy-coding/skills/rust/references/project-setup.md)を再利用する。
-Python等は対象repoの検査入口を読む。既存CIを優先し、このbootstrapでは言語CIを生成しない。
+新しいcloneは別途導入する。linked worktreeはbranchの追跡外にある共通の実行資産を使い、doctorは各worktreeで行う。複数worktreeで共有設定を初めて変える場合は手動調整へ戻す。
 
-Windowsの配布・利用者実機検証は後続。Python 3、Git、Gitleaks 8.24以降を前提とする。
-WindowsではGit for WindowsのshとPATH上のpythonを使い、POSIX環境ではshとpython3を使う。
-試験用にPythonなどの実行ファイルを別製品名でコピー・リンクして配置しない。結果の模擬はテスト側で行い、実ツールは正規名のまま使う。
+## 環境と試験
 
-ARM実機の再試験では[条件確認と最小手順](references/arm-validation.md)を読む。
-ツールを勝手にグローバル導入しない。依存なしのPython標準ライブラリを使い、環境への変更を小さくする。
+Git、Python 3（標準ライブラリ）、Gitleaks 8.24以降を使う。WindowsはGit for WindowsのshとPATH上のpython、POSIXはshとpython3。ツールを無断でグローバル導入しない。
+
+検出・故障は呼び出し箇所で模擬する。Python等を別製品名でコピー・リンクして使わない。時間切れは正規名のPython、Gitとの統合は正規のGitleaksと無害なダミーデータで試す。Windows配布・利用者実機は未検証。ARM再試験では[条件と最小手順](references/arm-validation.md)を読む。
+
+資産の正本は `assets/`。GitHubテンプレートは変更せず、言語別CIも生成しない。既存CIと対象repoの検査入口を優先し、必要に応じて[TypeScriptの設定基準](../../../happy-coding/skills/typescript/references/project-setup.md)・[Rustの検査候補](../../../happy-coding/skills/rust/references/project-setup.md)を参照する。
