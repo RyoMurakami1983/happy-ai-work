@@ -80,7 +80,7 @@ UIを新規作成する、または利用者の操作・画面遷移を変更す
 
 合意した成功条件から構造案と成立前提を比べる。根拠が不足すれば許可された調査範囲で小さく比較検証し、十分なら一本に絞る。理論上の成立を実証済みとせず、複数案の実装を一律に始めない。重大な判断だけ、採用案、却下案、理由、既知riskを残す。long-lived structure、compatibility、migration、operationsに影響する判断は、repoの規約に従ってADRを必ず作る。
 
-複数案を実質的に比較した、途中で採用決定が変わった、または案固有の制約がAGENTS.md、SKILL.md、reference、実装、test等の恒久成果物へ入り得る場合は、handoff前に[finalization contract](references/finalization-contract.md)を読む。単純な局所変更や比較案のない設計へ重いcontractを強制しない。
+複数案を実質的に比較したとき、採用案を変更したとき、案固有の制約が恒久成果物に入り得るとき、または設計判断からAGENTS.md等の長期的な指示を更新するときは、引き継ぐ前に[採用事項を確定する手順](references/finalization-contract.md)に従う。主要な成果物で守る判断とその根拠を渡し、必要な比較の経緯は設計書かADRに残す。いずれにも該当しない局所変更や誤記修正ではこの手順を省く。
 
 ### 4. 実装可能性を確認する
 
@@ -113,15 +113,9 @@ HTML併用時は、Markdown正本と要約・図の決定状態、対象外、Un
 
 見出しは規模に応じて統合・省略してよい。根拠から設計・検証への対応、適用するcontract、未決事項とレビュー要否は、短い設計でも追えるようにする。domain model文書がない場合はその列を省き、必要な業務条件を合意記録へ直接結び付ける。
 
-handoffには、設計artifact、実装で守る採用済み構造判断、未決定事項、次の戻り先を含め、実在する既知のpathをすべて列挙する。finalization contractが必要な案件では、採用済みの規範sourceと主要targetへのtraceを渡し、非採用案の詳細はdesign／ADRへの参照に留める。AGENTS.md、SKILL.md、reference等のinstructionを更新する場合は、その配置が議論を知らない読者にも必要な理由をtarget traceへ一行で書く。exclusionは`rejected`／`non-goal`／`superseded`を区別し、`rejected`と`non-goal`は別途negative requirementとして採用されない限り恒久禁止ではないとhandoffで明示する。conversation-only の可否と保存必須条件は、[共通成果物契約](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)に従う。例外を選ぶ場合は `artifacts: conversation-only` と具体的な `exception reason:` をhandoffに記載する。
+引き継ぎでは、実装で守る採用済みの設計判断、未決事項、次の戻り先を示す。`artifacts:` に設計正本と保存済みのPRDなど、関連成果物の実在パスをすべて列挙する。HTMLを併用したら、HTML・図の編集元・検証結果も含める。
 
-```yaml
-artifacts:
-  - docs/design/NNN_TECHNICAL_DESIGN.md
-```
-
-上はdesignだけを保存した例である。保存済みPRD等が実在する場合だけ、そのpathも追加する。
-HTML併用では、選択した案件ディレクトリの正本・HTML・図ソース・検証結果の実在pathを列挙する。
+保存を省くか判断するときは、[共通成果物契約](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)の保存必須条件と例外を確認する。例外で進める場合は `artifacts: conversation-only` と具体的な `exception reason:` を引き継ぐ。
 
 ## 注意点
 
