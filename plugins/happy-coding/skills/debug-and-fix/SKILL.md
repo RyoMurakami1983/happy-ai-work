@@ -51,15 +51,11 @@ budget内でredを作れない場合は「直った」と判定しない。得�
 
 loopを反復し、入力、設定、呼び出し元、data、stepを1つずつ減らす。flaky症状では各削減候補を同じsampling ruleで比較し、1回のgreenだけで要素を除外しない。残った各要素を外すとgreenになるところまで縮める。最小再現は後の回帰test候補にする。
 
-## 3. 必要な場合だけ独立調査を並列化する
+## 3. 独立した問いを分担する
 
-未知の独立軸があり、分担の費用より証拠収集の利益が大きい場合は[parallel-investigation.md](references/parallel-investigation.md)を読む。red-capable loopができる前でも、再現条件を探すread-onlyなrepo / artifact / external調査は分担してよい。問いと停止条件を分け、必要なレーンだけ使う。単純な局所bugでは単独調査を優先する。
+明確なコンパイルエラー、単一テストの失敗、担当箇所が分かる局所不具合は単独で調べる。実行経路や環境差などに独立した未知があり、分担の手間を上回る証拠を得られるときは、[並列調査の手順](references/parallel-investigation.md)に沿って問いと停止条件を分ける。
 
-- repo / ownership: 実行経路、責務境界、最近の変更、正常系との差分
-- reproduction / runtime: 最初に期待からずれる境界、環境差、log / trace
-- external evidence: 公式docs、upstream issue、changelog、version固有の既知regression
-
-明確なcompiler error、単一test failure、所有箇所が既知の局所bugは単独で続ける。調査agentへsourceやworking treeを変更させず、親agentが共通stress harnessを所有して証拠を統合する。runtime実験が必要なら独立worktree、temp、cache、portへ隔離するか、親agentが直列実行する。
+症状を再現できるまでは、再現条件を探す読み取り調査だけを分担する。調査担当はソースや共有作業ツリーを変更しない。親担当が共通の再現環境を管理して証拠を統合する。実行を伴う検証は隔離し、隔離できなければ親担当が直列で行う。
 
 ## 4. 仮説を順位付けして反証する
 
