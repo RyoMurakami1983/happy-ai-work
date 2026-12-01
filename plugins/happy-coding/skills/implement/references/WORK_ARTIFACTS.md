@@ -72,6 +72,14 @@ small one-sliceや工程省略を判断するときは[垂直スライスと短�
 
 multirepository fleet の contract verification が読む repo root の `plan.md` YAML front-matter とは別物として扱います。
 
+## 引き継ぎの書き方
+
+指定の形式・保存先を使い、完了・検証、成果物、残件・再開点の順に書く。
+
+- 実行したコマンドは結果と対にし、未実行のコマンドは再開側に置く。
+- 上記の `artifacts:` に、改名前の名前を残さず保存後の計画パスを記す。
+- `finalized_contract` は主要な恒久targetと採用した規範の対応、除外した責務が混ざっていないことを記す。interactive UIは `code complete`・`runtime verified`・`user validated` と残る本人確認を示す。
+
 ## PLAN template
 
 PLANの正本テンプレートは`../assets/NNN_PLAN_TEMPLATE.md`に置きます。
