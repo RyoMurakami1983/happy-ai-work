@@ -54,46 +54,9 @@ PRDを書く前に、次が会話または資料に存在するか確認する�
 
 局所変更は短いMarkdownでよい。複数の目的・要件の対応や関係者のレビューを支える場合は、要点・対応表・必要な図・正本全文を持つオフラインHTMLの併用を推奨する。利用者の形式指定と既存repo規約を優先し、HTMLを作る場合だけ[HTML PRD](references/html-prd.md)を読む。目的→要件→AC、対象外、根拠、合意状態、blocking Unknownsを正本と揃え、要約で未合意事項を確定しない。図は利用者の流れや要求の対応を説明するために選び、architectureや実装順をPRDで新たに決めない。
 
-## 生成テンプレート
+## PRDの書式と保存
 
-正本の雛形は[NNN_PRD_TEMPLATE.md](assets/NNN_PRD_TEMPLATE.md)。次の構成を案件へ合わせて使う。
-
-```markdown
-# PRD: [Name]
-
-## Context
-## Problem
-## Users
-## Agreement Status
-## Purpose
-### Top-level Purpose
-### Relevant Sub-purposes
-## In Scope
-## Out of Scope
-## User Stories / Jobs
-## Requirements
-## Acceptance Criteria
-## Fixed Constraints
-## Dependencies
-## Unknowns
-## Source Notes
-```
-
-見出しは案件規模に応じて統合・省略してよい。目的・要件・ACの区別と対応は保ち、下位目的やuser storyの材料がなければ埋めない。既存PRDでは `Desired Outcomes` 等の見出しも活かし、意味の重複を増やさない。
-
-複数要件を整理するときの記載例（表の形式自体は必須ではない）:
-
-```markdown
-## Requirements
-| 要件 | 成立すべき条件 | 対応する目的 | 根拠 |
-| --- | --- | --- | --- |
-| R-01 | [条件] | P-01 | [合意・資料の箇所] |
-
-## Acceptance Criteria
-| AC | 対象要件 | 前提・操作 | 観測できる期待結果 |
-| --- | --- | --- | --- |
-| AC-01 | R-01 | [条件・操作] | [合否を判定できる結果] |
-```
+見出しや対応表の書き方が必要なときは[PRDの雛形](assets/NNN_PRD_TEMPLATE.md)を参照する。目的・要件・ACの対応を追える範囲で見出しを統合・省略し、既存PRDの見出しも活かす。下位目的やuser storyは根拠がある場合だけ記す。
 
 成果物は保存を既定（saved-by-default）とし、下記の共通成果物契約で例外を選ぶ場合を除き、同じ案件の `NNN` を使って `docs/prd/NNN_PRD.md` へ保存する。`NNN` は同案件のgrill / design / planと共有し、既存番号がなければrepo内の最大番号+1を使う。用語集は[保存条件](../domain-modeling/references/CONTEXT-FORMAT.md)に従う。
 
