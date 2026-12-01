@@ -5,20 +5,10 @@ description: TypeScript／TSXリポジトリのpackage manager、tsconfig、modu
 
 # TypeScript
 
-lockfileとpackage scriptsを実行契約として扱い、npm、pnpm、Yarn、Bunや特定test runnerを既存repoへ無断で持ち込まない。
+既存repoではlockfileと `package.json` の `packageManager`・scriptsから使用するツールを特定する。`tsconfig*.json` の `strict`、module type、lint・format・test・build設定を読み、機能変更にツールの入れ替えや設定の全面刷新を混ぜない。新規構築を依頼された場合だけ[セットアップ手順](references/project-setup.md)を読む。
 
-## ワークフロー
+公開APIには型を示す。外部入力は実行時に検証し、型が不明なら `unknown` から絞り込む。ESM／CJSの境界を確認し、browser・Node.js・edgeの固有APIは共有層の外に置く。実装上の詳細は[コーディング指針](references/coding-practices.md)を参照する。
 
-1. lockfile、`package.json`の`packageManager`／scripts、`tsconfig*.json`、module type、lint／format／test／build設定を確認する。
-2. 既存repoでは宣言済みpackage managerとscriptを使う。新規構築を依頼された場合だけ[project-setup.md](references/project-setup.md)を読む。
-3. `strict`設定、公開型、外部入力のruntime validation、ESM／CJS境界を確認する。詳細は[coding-practices.md](references/coding-practices.md)を読む。
-4. focused test、type check、lint、buildをrepoの依存順序で実行する。fresh install確認ではlockfile固定のcommandを使う。
-5. browser、Node.js、edge runtimeなど実行環境の差を明示し、片方だけで使えるAPIを共有層へ漏らさない。
+対象テスト・型検査・lint・buildは既存のscriptsで、repoの依存順に実行する。クリーンインストールの検証にはlockfileを固定するコマンドを使う。
 
-repoへ永続的なTypeScript規約を追加する依頼では、[AGENTS.fragment.md](assets/AGENTS.fragment.md)を対象repoに合わせて最寄りの`AGENTS.md`へ統合する。
-
-## 境界
-
-- Tauri固有のRust連携、capability、bundle、sidecarは`tauri`へ渡す。
-- `any`禁止を目的化せず、型不明の境界では`unknown`から検証して絞り込む。
-- lint／format設定の全面刷新を、機能変更へ混ぜない。
+Tauri固有のRust連携、capability、bundle、sidecarは `tauri` へ渡す。永続的な規約の追加を依頼された場合だけ、[TypeScript規約のひな型](assets/AGENTS.fragment.md)をrepoに合わせて最寄りの `AGENTS.md` へ統合する。
