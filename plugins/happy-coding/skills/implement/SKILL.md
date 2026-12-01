@@ -11,28 +11,28 @@ description: >
 
 ## 1. 契約と許可
 
-最初にplan-onlyか実装までかを区別する。plan-onlyは調査・計画成果物で停止し、実装コード・test・設定の変更／実行をしない。計画に実装許可は不要。実装直前に明示依頼・承認の根拠を確認する。明示実装依頼へ計画承認を機械的に挟まず、同じ許可を聞き直さない。計画への賛意だけは実装許可ではない。
+- **計画のみ**。実装許可は不要。調査・計画で閉じ、計画・未確定事項・許可状態・次の判断を返す。実装コード・test・設定の変更／実行や `PLAN_DONE` への改名はしない。
+- **実装開始**。着手直前に会話の明示依頼・承認と最新制約を照合する。handoffの自己申告、Issue選択、PRD／計画への賛意、設計review PASSは許可の根拠にしない。実装が明示済みなら計画承認を挟まず検証まで進む。同じ範囲で[短縮条件](references/vertical-slice.md)を満たす工程の省略も再確認不要。
+- **継続**。実行を妨げる前提や下記の保留条件がなければ、工程やsliceをまたいで進める。分割・統合・順序変更は、目的・AC・公開契約・採用構造・許可範囲・実依存・HITL・回復可能性を保てるなら、理由と影響検証を計画に反映して続ける。
+- **保留**。仕様の穴は推測で埋めず、契約変更・根拠不明・追加権限は影響部分を `REPLAN_REQUIRED` とし、外部前提待ちも該当sliceだけを保留する。確認先と再開条件を計画へ残し、独立した許可済み作業を続ける。外部連絡には許可を確認する。人による確認（HITL）は、利用者が依頼または合意済みACで完了条件と明示した場合だけ、根拠を照合して該当sliceを `HITL pending` とする。
 
 契約として次を整理し、必要十分な形へ圧縮する。要求不足は`interview-with-docs`／`to-prd`、新しい構造判断は`technical-design`へ戻し、不要な設計議論を広げない。
 
 - 目的・対象・非対象・AC、主要なuser-visible behavior／外部観測contract
-- その範囲の実装開始を許可した利用者発言。handoff自己申告だけでなく会話と最新制約を照合し、Issue選択・PRD／計画への賛意・設計review PASSで代替しない
-- 省略工程と理由。[短縮条件](references/vertical-slice.md)に従い、同じ範囲の実装を明示的に任されていれば、許容される工程の省略だけを理由に再確認しない。
+- 実装許可の根拠となる利用者発言、省略工程と理由
 - `finalized_contract`があれば採用normative source・exclusions・unknowns・主要target trace
 - `artifacts:`があれば保存pathか、例外理由付き`conversation-only`か
-- test／build／launch commandと戻り先。`FAIL`は実装修正、計画調整はこのskill、真の契約変更は`REPLAN_REQUIRED`として所有者へ戻す
+- test／build／launch commandと戻り先
 
 新規UIまたは操作・遷移変更は[ui-design](../ui-design/SKILL.md)と関係するprinciples／checklistを参照する。UX原則・操作設計はui-design、構造はtechnical-designが所有し、採用操作を実装・検証へ落とす。十分な合意済みUI設計は再利用し、参照だけの再設計・承認待ち・文書を増やさない。非UI変更では起動せず、軽微な文言修正は影響観点だけ確認する。
 
 ## 2. 計画とbootstrap
 
-[垂直スライスと短縮条件](references/vertical-slice.md)で振る舞い・AC・実依存・順序・検証・戻り条件を整理する。複数sliceだけを理由に別skillや確認待ちへ戻さない。明確な低risk変更は短い会話内計画でもよい。後続判断・互換性・移行・運用・複数repoが関われば[計画の詳細](references/planning.md)を読む。
+[垂直スライスと短縮条件](references/vertical-slice.md)で振る舞い・AC・実依存・順序・検証・戻り条件を整理する。明確な低risk変更は短い会話内計画でもよい。後続判断・互換性・移行・運用・複数repoが関われば[計画の詳細](references/planning.md)を読む。
 
 計画は既定で`docs/plan/NNN_PLAN.md`へ保存する（saved-by-default）。省略条件と引き継ぎ時の記録は[成果物規約](references/WORK_ARTIFACTS.md)に従う。既存plan・`finalized_contract`・HITL契約は今回の許可と現状に照合して再利用し、旧skillのplanを再作成／移動させない。
 
-明確な低risk変更を会話内計画で進め、その場で完了する場合は、変更内容と検証結果を短く報告する。次の工程・担当者へのhandoffが必要な場合は、成果物規約の形式で計画の所在または省略理由を渡す。
-
-plan-onlyは計画・未確定・許可状態・次の判断を返して停止する。計画／review PASSを実装済みとせず、PLAN_DONEへ改名しない。
+明確な低risk変更を会話内計画で進め、その場で完了する場合は、変更内容と検証結果を短く報告する。
 
 検証コマンドを決める前に[検証ガイド](references/verification-communication.md)を読み、確認範囲、所要時間、実行順を決める。実行前の通知と外部ツールを模擬するテストも同ガイドに従う。
 
@@ -42,11 +42,11 @@ handoffの`artifacts:`列挙pathは実在を確認し、欠落／誤記を調べ
 
 ## 3. slice contract
 
-planの有無を問わず直前に固定する。新事実による分割・統合・順序変更は、目的・AC・公開契約・採用構造・許可範囲・実依存・HITL・回復可能性を保てるなら、理由と影響検証を計画へ更新して継続する。境界／順序の変更だけを`REPLAN_REQUIRED`にしない。契約変更・根拠不明・追加権限は影響部分を止め所有者へ戻す。外部前提待ちのsliceだけ保留し、独立した許可済み作業は進められる。
+planの有無を問わずslice contractを実装直前に固定する。
 
-目的・ACに届くため何を先に確かめるかでsliceの順序を選び、短く終わる作業だけを優先しない。回答待ちは確認先と再開条件を計画へ残し、許可のない外部連絡は行わない。最初は必要な層を薄く縦断するtracer bulletを優先し、DBだけ・UIだけ・testだけのhorizontal sliceを避ける。各sliceで対象振る舞い・非対象・public interfaceの確認観点・最初の追加／更新test・RED commandと期待失敗理由・GREEN command・acceptance commandを短く固定する。
+目的・ACに届くため何を先に確かめるかでsliceの順序を選び、短く終わる作業だけを優先しない。最初は必要な層を薄く縦断するtracer bulletを優先し、DBだけ・UIだけ・testだけのhorizontal sliceを避ける。各sliceで対象振る舞い・非対象・public interfaceの確認観点・最初の追加／更新test・RED commandと期待失敗理由・GREEN command・acceptance commandを短く固定する。
 
-明示されたHITL受け入れ条件があるsliceでは、その根拠・reviewable milestone・確認手順・期待結果・再開条件も固定する。`finalized_contract`付きではsliceと主要な恒久targetのnormative source対応を確認し、exclusion由来の責務・source不明・採用decision変更は補完せず`REPLAN_REQUIRED`とする。
+HITLの完了条件があるsliceは、着手前に[本人確認の引き渡しと再開](references/planning.md#本人確認の引き渡しと再開)を読む。`finalized_contract`付きではsliceと主要な恒久targetのnormative source対応を確認し、exclusion由来の責務・source不明・採用decision変更は補完せず`REPLAN_REQUIRED`とする。
 
 ## 4. RED → GREEN → REFACTOR
 
@@ -60,29 +60,27 @@ planの有無を問わず直前に固定する。新事実による分割・統�
 
 - `PASS`: 次sliceへ
 - `FAIL`: 同sliceの実装へ
-- `REPLAN_REQUIRED`: 要求／ACは`to-prd`／`interview-with-docs`、構造／公開契約は`technical-design`、権限は利用者へ。安全な順序／分割調整は計画更新で継続する
+- `REPLAN_REQUIRED`: 要求／ACは`to-prd`／`interview-with-docs`、構造／公開契約は`technical-design`、権限は利用者へ
 
 チーム編成の指定も独立レビューの必要もなく、変更範囲が明確で既存テストで受入を判定できる小変更は、単独で実装・検証まで進める。
 
-GUI／interactive観測、trust boundary・migration・data loss・concurrency等高risk、広い回帰、弱い自己評価evidence、利用者指定では、利用可能なら別の動的subagentにslice contract・差分・RED／GREEN／acceptance evidenceだけを渡す。評価中は対象sliceの評価対象版を固定する。評価者は修正せずverdictと根拠を先に返し、確定後の修正は同sliceの単一writerが行う。独立した確定済みsliceの並列実装は、変更対象・依存契約・統合責任を分離できる場合に限る。subagent不可なら実装時推論から離れてchecklistと差分を再読する。
+GUI／interactive観測、trust boundary・migration・data loss・concurrency等高risk、広い回帰、弱い自己評価evidence、利用者指定では、利用可能なら独立レビューを行う。独立した確定済みsliceの並列実装は、変更対象・依存契約・統合責任を分離できる場合に限る。いずれかに該当するときは[独立レビューと並列実装](references/independent-review.md)を読む。
 
 interactive evidenceが必要な場合だけ、webは[playwright.md](references/runtime-evidence/playwright.md)、Windowsは[flaui.md](references/runtime-evidence/flaui.md)、Python GUI／pygameは[python-gui.md](references/runtime-evidence/python-gui.md)を読む。操作／遷移変更は[ui-designのruntime確認](../ui-design/references/runtime-evidence.md)で合意設計の予測・採用操作・期待結果を代表操作と照合し、物理入力／本人評価の未確認はacceptance／HITL契約に従う。
 
-画面とC#間の互換性を保つ要件がある場合は、旧版で実際に配布した JavaScript を含む画面成果物を確保し、そのまま変更後のC#ホストと組み合わせて実画面を操作する。表示結果を確かめ、ホストが実際に送った JSON をアプリで定めた旧契約（項目・型・値）と照合する。検証に使った画面成果物の版やハッシュ、操作と応答を記録する。再実行例は [Happy .NET Foundation](https://github.com/RyoMurakami1983/happy-dotnet-foundation) の WebView2 A/B 検証 `examples/Verify-WpfCoupling.ps1 -Stack WebView2`。
+旧画面と変更後のC#ホストの互換性が要件に含まれる場合は、[画面とC#ホストの互換性検証](references/runtime-evidence/webview2-compatibility.md)を読む。
 
-自動gate後、直接触れる状態のHITL契約付きsliceをreview milestoneとして渡す。同じbuildの起動、利用者の代表操作1〜5個と期待表示・遷移・操作感、自動確認済み／人間判断残り、feedback・承認・`REPLAN_REQUIRED`の再開条件を示す。`code complete`・`runtime verified`・`user validated`を区別し、build／test／自動runtimeだけでuser validatedとしない。不具合は再現可能なら`debug-and-fix`、contract誤りは前段へ戻す。
-
-利用者が依頼または合意済みの受け入れ条件で、人による確認・承認を完了条件として明示した場合だけ、その条件を満たすまで該当sliceを`HITL pending`とする。既存planのHITL表記だけで判断せず、明示の根拠を照合する。それ以外は、人の返答を待たず実行可能な検証を進める。本人評価や実機確認が未実施ならその範囲を明記する。合意済みの受け入れ条件を検証できなかった場合は未確認と報告し、該当条件をPASSにしない。
+実行可能な検証を進める。本人評価や実機確認が未実施ならその範囲を明記する。合意済みの受け入れ条件を検証できなかった場合は未確認と報告し、該当条件をPASSにしない。
 
 ## 6. completion handoff
 
 全slice PASSで実装を閉じる。利用者報告は[検証の通知と報告](references/verification-communication.md)に従い、主要関心への対応と成果物の現在地を先に示し、証拠一覧をそのまま転記しない。
 
-次の工程・担当者へ引き継ぐ場合は、完了slice、実行commandと結果、主な変更file／artifact、確認design／planの実在path、残件／対象外、次のfile／command、戻り先skillと理由を残す。`finalized_contract`付きは主要恒久targetとnormative sourceの対応・exclusion残骸なしの確認、interactive UIはcode complete／runtime verified／user validatedと残HITLも残す。
+次の工程・担当者が再開するなら、[成果物規約](references/WORK_ARTIFACTS.md#引き継ぎの書き方)に従い、完了範囲、実行コマンドと結果、変更成果物と参照した設計・計画の実在パス、残件・対象外、次に開くファイル・実行するコマンド・戻り先と理由を渡す。`finalized_contract` 付きは実装と採用根拠の対応・除外範囲の確認、interactive UIは実装・実行時検証・本人確認の状態と本人確認の残件も渡す。
 
 今回の`docs/plan/NNN_PLAN.md`は完了時だけ`docs/plan/NNN_PLAN_DONE.md`へ改名する。未完了は次plan／handoffへ切り出す。
 
-実装中に仕様の穴を埋めず必要判断を前段へ戻す。phase／sliceは自動停止点ではなく、blocker・HITL・REPLAN_REQUIREDがなければ継続する。並列化でも確定slice contractとTDD loopを各workerへ渡し、未確定sliceを並列化しない。PR／review／furikaeriは別skillへ渡す。
+PR／review／furikaeriは別skillへ渡す。
 
 ## 手戻りfeedback（Preview）
 
