@@ -13,7 +13,7 @@ UI設計案や同等の記録から、利用者、主要タスク、画面構成
 
 ## 試作と確認
 
-1. 新規のオフラインHTMLには `<python> <skill>/scripts/init_prototype.py --title "画面名" --output path/to/prototype.html` を使う。既存ファイルは上書きしない。`assets/starter.html` は必要な部分だけ使い、画面の構成と文言を設計に合わせる。
+1. 既存の画面資産を使わず、オフラインHTMLを新規に起こす場合は `<python> <skill>/scripts/init_prototype.py --title "画面名" --output path/to/prototype.html` で土台を作る。既存ファイルは上書きしない。`assets/starter.html` は必要な部分だけ使い、画面の構成と文言を設計に合わせる。
 2. 固定の例示値、模擬データ、実行しない計算・保存は該当箇所に明記する。実行できない操作は無効にするか、操作結果にも模擬と示す。例示値や入力変更前の結果を、現入力から計算した値として見せない。共通資産に案件の実データを入れない。
 3. HTMLは `<python> <skill>/scripts/validate_prototype.py path/to/prototype.html` で基本検証し、ブラウザで主要操作、状態遷移、エラー、キーボード操作、フォーカス、対象画面幅を試す。静的検証・ブラウザで確かめた範囲と、利用者本人の反応を区別する。
 
