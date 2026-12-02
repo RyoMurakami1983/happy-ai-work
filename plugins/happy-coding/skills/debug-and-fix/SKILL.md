@@ -5,96 +5,31 @@ description: 特定の不具合、回帰、flaky failure、性能劣化につい
 
 # Debug and Fix
 
-ユーザーの症状そのものをred/greenで判定できるfeedback loopを、必要な調査と往復しながら作る。修正依頼として起動したら、根本原因、最小修正、元症状と回帰範囲の再検証まで閉じる。
+開始時に症状と期待動作、環境・入力・version・発生頻度、成功条件、修正の依頼範囲、既知の正常状態か比較対象を固定する。flaky／hang／性能劣化では試行数か時間budgetと、修正前後の判定基準も決める。診断依頼では修正せず、GitHub Actionsだけの失敗は利用可能なら `ci-debug` を先に使う。
 
-## 完了契約
+## 症状を検出できる再現ループ
 
-開始時に次を短く固定する。
+関連コード、既存test、設定、履歴、redact済みlog、公式docsの読み取りと再現を短く往復し、観測事実と仮説を分ける。計画の有無にかかわらず、再現・検証commandの実行前に[検証の通知と報告](../implement/references/verification-communication.md)を読み、必要な通知と終了報告を行う。
 
-- 観測された症状と期待する挙動
-- 環境、入力、version、発生頻度
-- 成功条件
-- 修正が依頼範囲に含まれること
-- 既知の正常状態または比較対象
-- flaky / hang / performanceでは試行回数または時間budgetと、修正前後を比較する判定基準
+通常の入口から、別のエラーと区別して元症状を検出し、修正後も同じ条件でred／greenを判定できるcommandを選ぶか作る。failing test、HTTP／CLI／fixture／snapshot、headless browserやtrace replay、最小harness、property／fuzz loop、bisection、旧版比較の順を目安に、無人で反復でき、なるべく高速で決定的な方法を使う。各試行にwall-clock timeoutを設け、timeout時はkill前に必要最小限のstack、dump、traceなどを採取し、子process treeまで回収する。pass・通常failure・timeout／hangを別々に記録する。
 
-診断だけを依頼された場合は修正しない。このskillは「直して」「解決して」「改善して」または同等の修正依頼に使う。GitHub Actionsだけの失敗は、利用可能なら `ci-debug` を先に使う。
+flakyではseed・time・filesystem・networkを固定するか、同じ刺激の反復、stress、隔離した並列実行で再現率を測る。baselineに試行数、failure／hang数、timeout、seed、elapsedを残し、修正前後を同じ試行数か時間budgetで比較する。単発成功でgreenとしない。性能ではlog追加前にbenchmark、profiler、query planなどでbaselineを取る。
 
-## 1. 症状を調べ、Red-capable loopを作る
+red未確認なら調査中とし、推測だけの修正へ進まない。残りbudgetと権限の範囲で読み取り調査と実験を進める。budget切れや情報・権限の不足で止まる場合は、事実、未検証の仮説、試行結果、次の識別probeを示し、再現環境、redact済みartifact、追加budgetやinstrumentation許可など必要なものだけを求める。
 
-再現commandを決めるためのread-only調査（関連コード、既存test、設定、履歴、redact済みlog、公式docs）はred確認前から行ってよい。調査と再現を短く往復し、既知の事実と未検証の仮説を分ける。再現できないことを理由に読取調査まで止めず、調査のためという理由で本番instrumentationやdata mutationへ権限を広げない。
+## 原因を絞る
 
-計画の有無にかかわらず、再現・検証コマンドを実行する前に[検証の通知と報告](../implement/references/verification-communication.md)を読み、必要な事前通知と終了報告を行う。
+- 入力、設定、呼び出し元、data、stepを一つずつ減らし、残ったどの要素を外してもgreenになるところまで縮める。flakyでは同じsampling ruleで削減前後を比べ、単発成功で要素を除外しない。
+- 独立した未知が複数あり、分担の手間を上回る証拠を得られる場合は[並列調査の手順](references/parallel-investigation.md)に従う。red未確認時は読み取りだけを分担し、担当はソースと共有作業ツリーを変更しない。親担当が共通環境と証拠を管理し、各実行は隔離するか親が直列で行う。
+- 証拠が支える範囲で最大3〜5個の仮説を順位付けし、各仮説に原因なら観測される結果を付ける。上位から単一変数のprobeで区別し、否定根拠も記録する。
+- 診断用instrumentationは最小量とし、logでtimingやraceが変わり得ることを考慮する。一時logには除去時に検索できる一意のtagを付ける。secret、個人data、認証headerはlog・artifactに残さず、本番instrumentation・外部変更・data mutationの前に権限を確認する。
 
-次を満たす再実行可能なcommandを既存入口から選ぶか作り、症状を検出できるredを確認する。確認できるまでは調査中として扱う。
+## 修正と検証
 
-- 実際の症状を検出し、別の近接エラーを誤認しない
-- 修正後に同じ条件でgreenを判定できる
-- 可能な限り高速で決定的
-- agentが無人で反復実行できる
-- 各試行にwall-clock timeoutがあり、hang時も必ず終了する
-- timeout時はkill前にstack、dump、trace等の必要最小限の診断artifactを採取し、子process treeまで回収する
-- pass、通常failure、timeout / hangを別の結果として記録する
+bug patternを通るtest seamがあれば、最小再現を修正前にfailing regression testにする。flakyのstress reproducerは決定的なseamに落とせる場合だけ通常suiteへ入れ、それ以外は診断用か隔離suiteに置き、default CIへ混ぜない。浅いseamしかない場合は無理にtestを書かず、architecture gapを記録する。
 
-優先順の例:
+単一writerが根本原因に効く最小修正を行い、複数仮説の修正、無関係なrefactor、silent fallbackを混ぜない。high-riskな修正は必要に応じて `deep-review` へ渡す。
 
-1. 既存または追加したfailing test
-2. HTTP / CLI / fixture / snapshotの再現command
-3. headless browserやtrace replay
-4. 最小harness、property / fuzz loop、bisection、旧版とのdifferential run
+regression testか代替verificationと、影響範囲のfocused gateを通す。縮小前の元scenarioでも症状が再現しないことを確認する。flaky／性能では同じ試行数か時間budgetでbaselineと比較する。greenにならなければ新しい証拠で仮説を見直す。完了時に一時log、harness、debug artifactを除去するか明示した場所に隔離する。
 
-flaky bugでは単発成功をgreenとしない。seed、time、filesystem、networkを固定するか、同じ刺激の反復・stress・隔離した並列実行で再現率を測る。baselineとしてattempt数、failure / hang数、timeout、seed、elapsedを記録し、修正前後を同じ試行数または同じ時間budgetで比較する。性能問題ではlogを増やす前にbenchmark / profiler / query planのbaselineを取る。
-
-budget内でredを作れない場合は「直った」と判定しない。得られた事実、未検証の仮説、試した内容と次の識別probeを示す。許可済みread-only調査で埋まる不足は調べ、追加実験は残りbudgetと権限の範囲で行う。budgetを使い切った、または必要な情報・権限がない場合は、再現環境、redact済みartifact、次の調査budgetやinstrumentation許可など必要なものだけを求める。推測だけの修正へ進まない。
-
-## 2. 再現を最小化する
-
-loopを反復し、入力、設定、呼び出し元、data、stepを1つずつ減らす。flaky症状では各削減候補を同じsampling ruleで比較し、1回のgreenだけで要素を除外しない。残った各要素を外すとgreenになるところまで縮める。最小再現は後の回帰test候補にする。
-
-## 3. 独立した問いを分担する
-
-明確なコンパイルエラー、単一テストの失敗、担当箇所が分かる局所不具合は単独で調べる。実行経路や環境差などに独立した未知があり、分担の手間を上回る証拠を得られるときは、[並列調査の手順](references/parallel-investigation.md)に沿って問いと停止条件を分ける。
-
-症状を再現できるまでは、再現条件を探す読み取り調査だけを分担する。調査担当はソースや共有作業ツリーを変更しない。親担当が共通の再現環境を管理して証拠を統合する。実行を伴う検証は隔離し、隔離できなければ親担当が直列で行う。
-
-## 4. 仮説を順位付けして反証する
-
-証拠に支えられる範囲で最大3〜5個の相互に区別できる仮説を作り、各仮説に「原因なら、どのprobeで何が起きるか」を付ける。個数を満たすために推測を水増ししない。単一変数のprobeで上位から検証し、否定した仮説も短く残す。
-
-instrumentationは境界を区別する最小量にする。temporary logには一意のtagを付け、完了時に検索して除去する。多数決ではなく、対立仮説を区別するevidenceで決める。
-
-## 5. Regression testと最小修正
-
-実際のbug patternを通る正しいtest seamがあれば、修正前に最小再現をfailing regression testへ変える。flaky stress reproducerは、決定的なseamへ落とせた場合だけ通常suiteへ入れる。決定的にできないharnessは診断用または隔離suiteへ置き、default CIへ混ぜない。浅すぎるseamしかなく偽の安心になる場合は無理にtestを書かず、そのarchitecture gapを記録する。
-
-根本原因に直接効く最小修正を単一writerが行う。複数仮説の修正、無関係なrefactor、silent fallbackを混ぜない。
-
-## 6. 元症状でgreenを確認する
-
-完了前に次を確認する。
-
-- regression testまたは代替verificationが通る
-- 最小化前の元scenarioでも症状が再現しない
-- 影響範囲のfocused gateが通る
-- flaky / performanceではbaselineと同じ試行数または時間budgetで改善を確認した
-- temporary log、harness、debug artifactを除去または明示的な場所へ隔離した
-
-修正でgreenにならなければ、更新されたevidenceを使って仮説工程へ戻る。調査報告だけで完了扱いにしない。
-
-## Handoff
-
-- 症状と期待値
-- red/green commandと結果
-- 最小再現
-- 調べた仮説と否定根拠
-- 根本原因
-- 修正
-- regression / original scenario / focused gateの結果
-- 残存riskと再発時の最初のcommand
-
-## 安全上の注意
-
-- secret、個人data、認証headerをlogやartifactへ残さない。
-- 本番へのinstrumentation、外部変更、data mutationは権限を確認する。
-- log追加でtimingやraceが変わる可能性を考慮する。
-- high-riskな修正は必要に応じて `deep-review` へ渡す。
+報告には症状と期待値、red／green commandと結果、最小再現、調べた仮説と否定根拠、根本原因と修正、各検証の結果、残存riskと再発時の最初のcommandを残す。
