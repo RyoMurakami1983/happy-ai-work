@@ -5,20 +5,10 @@ description: .NET Framework 4.xのlegacy実装を残しながらモダン.NETへ
 
 # .NET Framework bridge
 
-`netstandard2.0`を常に正解とせず、legacy依存、consumer target、runtime load、配布単位を調べて最小の移行境界を選ぶ。
+利用側ごとにtarget framework、Framework固有API・UI型・ベンダーSDKへの依存、設定、ネイティブDLLとプロセスのビット数、配布単位を確認する。[互換方式の比較](references/compatibility-options.md)に沿って `netstandard2.0`、multi-target、同一プロセスのadapter、別プロセスとのIPCを比べ、両側で動く最小の境界を選ぶ。
 
-## ワークフロー
+共有するのは両側に必要な契約・DTO・列挙型・純粋な検証に絞る。各側から共有契約への一方向の参照とし、新しいUIやアプリ層に旧実装型を持ち込まない。設定とI/Oはホストが扱い、境界には値か明示的なインターフェースを渡す。既存DLLの直接参照を暫定的に残す場合は、置き換える条件を示す。
 
-1. Framework固有API、vendor SDK、UI型、configuration、native dependency、process bitnessを棚卸しする。
-2. 双方が共有すべきものをcontract、DTO、enum、純粋なvalidationへ限定する。
-3. [compatibility-options.md](references/compatibility-options.md)を使い、`netstandard2.0`、multi-target、adapter、IPCの候補を比較する。
-4. 参照方向を一方通行にし、legacy実装型をmodern UI／application層へ漏らさない。
-5. configurationとI/Oはhost側で読み、共有境界には値または明示的なinterfaceを渡す。
-6. 両targetのcompile／testに加え、実行時load、設定、native DLL、bitness、installerを代表環境で確認する。
+両targetでビルドとテストを行う。代表環境では各プロセスが想定のビット数で起動し、アセンブリ・ネイティブDLL・設定を読み込めるか確認する。インストーラーを使う場合はその配置結果で試す。
 
-## 境界
-
-- 完全書き換えや大規模process分割は`technical-design`へ渡す。
-- WPFの画面構造は`wpf`、一般的なSDK／project診断は`dotnet`を使う。
-- 共有層を便利な共通libraryへ肥大化させない。
-- direct DLL referenceを恒久的なarchitectureとして曖昧に残さない。
+全面的な書き換えや大規模なプロセス分割は `technical-design`、WPFの画面構造は `wpf`、一般的なSDK・project診断は `dotnet` へ渡す。
