@@ -36,6 +36,7 @@ uv run --script scripts/validate_quality.py
 
 - 通常改善、Constitution amendment、governance driftは`CONSTITUTION.md`と日常summaryに従って区別する。安全、評価整合性、人間の所有権、修復可能性を利便性で緩和しない。
 - Copilot固有のagentファイルや`copilot-authoring`は移植しない。skill作成・更新は公式`skill-creator`を使う。
+- スキルの新規作成・蒸留では、想定読者が知っている専門語に説明を託す案を積極的に試す。その語だけでは伝わらない適用条件、例外時の行動、完了の確かめ方は具体的に書く。
 - Copilot由来のskillは意図を保ち、Codexの `AGENTS.md`、skills、plugins、subagentsへ再設計する。
 - 固定 `agents/*.agent.md` を増やさない。独立レビューは必要時に動的subagentで行う。
 - 公開skillは1つのprimary purposeに絞る。詳細知識は`references/`へ置き、独立した利用目的がないleaf skillを増やさない。
