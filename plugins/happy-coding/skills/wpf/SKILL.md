@@ -5,19 +5,10 @@ description: WPFアプリのXAML、binding、resource、MVVM、UI thread、設�
 
 # WPF
 
-XAMLを独立言語として一般化せず、WPFのproperty system、binding、resource、threading、lifetimeの文脈で扱う。
+target framework、WPF SDK、既存のMVVM・DI・画面遷移・リソース・UIテストの構成を確認する。一般的な.NET変更は `dotnet` へ渡す。WinUI、MAUI、Avaloniaでは各基盤の手順に従う。
 
-## ワークフロー
+[XAMLとMVVM](references/xaml-and-mvvm.md)に沿って、画面状態ごとにView・ViewModel・サービス・ドメインのどこが所有するかを決め、二重に持たない。フォーカス移動などView固有のイベントはコードビハインドで扱える。binding・command・入力検証の契約を定め、画面の寿命とDispatcher経由でUIを更新する箇所を確認する。
 
-1. target framework、WPF SDK、既存MVVM framework、DI、navigation、resource構成、UI test基盤を確認する。
-2. ViewとViewModelの責務、binding contract、command、validation、dispatcher境界を固定する。詳細は[xaml-and-mvvm.md](references/xaml-and-mvvm.md)を読む。
-3. 画面状態をコードビハインド、ViewModel、service、domainのどこが所有するか決め、同じ状態を重複保持しない。
-4. secretや個人情報を含む設定では、保存先・脅威モデル・復旧方法を決めてから[secure-config.md](references/secure-config.md)を読む。
-5. build／unit testに加え、変更したbinding、validation、keyboard操作、DPI／theme等の該当UIシナリオを確認する。
+設定に秘密や個人情報を含むときは、[設定の保護](references/secure-config.md)に沿って、何から守るか、保存先、復旧方法を決める。資格情報をソースや通常の設定JSONに置かず、独自暗号は使わない。
 
-## 境界
-
-- WinUI、MAUI、AvaloniaへWPF固有手順をそのまま適用しない。
-- 単純なView専用イベントまで機械的にViewModelへ移さない。
-- binding errorを無視せず、実行時traceまたはUI testで観測する。
-- credentialを独自暗号、source、通常の設定JSONへ保存しない。
+ビルドと単体テストに加え、変更したbindingのエラーを実行時トレースかUIテストで確認する。入力検証、キーボード操作、DPI・テーマも変更が影響する場面で試す。
