@@ -111,6 +111,7 @@ codex plugin add happy-improvement@happy-ai-work-marketplace
 - [technical-feasibility-research](plugins/happy-preview/skills/technical-feasibility-research/SKILL.md): 未知の外部技術を同じ要件・証拠基準で比較し、利益と負担を含む採用・見送りの推奨を提示
 - [to-prototype](plugins/happy-preview/skills/to-prototype/SKILL.md): UI設計案を操作可能なオフラインHTMLで試し、利用者の反応を設計へ戻す
 - [project-protection](plugins/happy-preview/skills/project-protection/SKILL.md): ローカル起点でmain直接操作・秘密混入の事故防止設定を計画・診断（実利用検証中）
+- [software-tutorial-video](plugins/happy-preview/skills/software-tutorial-video/SKILL.md): 初見の利用者向けに短い操作動画を作成し、字幕と強調を比較して選んだ案で仕上げる（[試用条件](docs/software-tutorial-video-preview.md)）
 
 初版は基本検証と模擬依頼を確認済みで、実制作での検証はこれからです。試用時は「作りたかったもの、実際の成果、困った点、次に直すこと」を残します。記録に実名や実案件の未加工データは不要です。
 
