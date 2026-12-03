@@ -28,6 +28,6 @@ description: 合意済みの目的・要件を、ドメイン用語、目的別�
 
 モデルは既存正本へ反映し、なければ`docs/domain/NNN_DOMAIN_MODEL.md`へ保存する。同案件のPRD・設計と番号をそろえ、新規は既存番号を調べる。[保存の例外](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)に該当するときは`artifacts: conversation-only`と具体的な`exception reason:`を示す。文書不要指定が保存必須条件と競合する場合は、その点だけ確認する。
 
-長期的なドメイン境界・業務所有責任の採用理由はrepoのADR規約と[ADRの記録](references/ADR-FORMAT.md)に従い残す。長期的な技術構造・互換性・移行・運用に関わる判断はADRを要する判断として`technical-design`へ渡す。
+長期的なドメイン境界・業務所有責任の採用理由はrepoのADR規約と[ADRの記録](references/ADR-FORMAT.md)に従い残す。長期的な技術構造・互換性・移行・運用（long-lived structure／compatibility／migration／operations）に関わる判断はADRを要する判断として`technical-design`へ渡す。
 
 用語の一貫性、合意根拠への追跡、各例の整合、要件・技術の無断確定や未決混入がないことを確認する。実在パス、目的・要件→モデル→条件、確定／提案、コード差異、未決と戻り先を示し、残る構造判断は`technical-design`へ渡す。

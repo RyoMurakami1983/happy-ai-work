@@ -35,13 +35,13 @@ description: 合意済みの目的・要件から、module責務、public interf
 
 ## 採否と確定
 
-合意した成功条件で構造案と成立前提を比べ、証拠が足りなければ許可範囲で小さく比較検証する。根拠が揃えば一本に絞り、実証した範囲を明記する。複数案の実装を一律に始めない。重大な判断は採用案・却下案・理由・既知riskを残す。長期的な構造、互換性、移行、運用に影響する判断のADRはrepo規約に従って必ず作る。
+合意した成功条件で構造案と成立前提を比べ、証拠が足りなければ許可範囲で小さく比較検証する。根拠が揃えば一本に絞り、実証した範囲を明記する。複数案の実装を一律に始めない。重大な判断は採用案・却下案・理由・既知riskを残す。長期的な構造・互換性・移行・運用（long-lived structure／compatibility／migration／operations）に影響する判断のADRはrepo規約に従って必ず作る。
 
 実質的な複数案、採用案変更、案固有の制約が恒久成果物に入り得る場合、設計判断に基づくAGENTS.md等の長期指示の更新には、引き継ぎ前に[採用事項の確定手順](references/finalization-contract.md)を適用する。恒久成果物に渡す判断を根拠付け、必要な比較経緯は設計書かADRへ残す。該当しない局所変更や誤記修正では省く。
 
 ## 保存と引き継ぎ
 
-Markdown正本を保存する。既定は `docs/design/NNN_TECHNICAL_DESIGN.md`。新規のHTML併用は `docs/design/NNN_design/` に `NNN_TECHNICAL_DESIGN.md`、`NNN_DESIGN.html`、必要な図・編集元・検証記録をまとめられる。repo規約と既存公開pathを優先し、移動は依頼された場合に相対リンク・生成処理・Artifacts・既知の参照元も更新する。番号は同案件のPRD/grill/planと共有し、既存番号がなければrepo内の最大番号+1。用語集は[保存条件](../domain-modeling/references/CONTEXT-FORMAT.md)に従う。
+Markdown正本を保存する（saved-by-default）。既定は `docs/design/NNN_TECHNICAL_DESIGN.md`。新規のHTML併用は `docs/design/NNN_design/` に `NNN_TECHNICAL_DESIGN.md`、`NNN_DESIGN.html`、必要な図・編集元・検証記録をまとめられる。repo規約と既存公開pathを優先し、移動は依頼された場合に相対リンク・生成処理・Artifacts・既知の参照元も更新する。番号は同案件のPRD/grill/planと共有し、既存番号がなければrepo内の最大番号+1。用語集は[保存条件](../domain-modeling/references/CONTEXT-FORMAT.md)に従う。
 
 正本の冒頭に目的、主な選択・理由・代償、重要risk、未決事項、利用者が判断することを置き、詳細の根拠・contract・AC・失敗時挙動へつなぐ。見出しは規模に合わせる。概要・詳細・HTMLの要約と図で決定状態、対象外、Unknowns、保証範囲を照合する。静的検証、図の視認、ブラウザ動作、独立レビュー、利用者評価の結果は分け、版・hash一致から意味の一致やレビューPASSを推定しない。
 
@@ -51,4 +51,4 @@ Markdown正本を保存する。既定は `docs/design/NNN_TECHNICAL_DESIGN.md`�
 
 ## 手戻りfeedback（Preview）
 
-実際の手戻り・修正指示からHappy AI Workの指示・境界・検証に再利用できる改善が見えた場合だけ、完了報告（未完了ならblockerと再開点）の後で利用可能な `happy-improvement` の `happy-add-issue`「手戻りfeedback（Preview）」へ候補を渡す。単発の好み・誤字・通常のTDDは対象外。原因をskillへ自動帰属せず、同じ出来事は工程をまたいでも一候補とし、提示・保留・辞退済みの候補は再提示しない。試用は自動投稿や完了条件にせず、候補なし・試用希望なし・skill未導入なら追加確認や導入待ちをせず閉じる。
+実際の手戻り・修正指示からHappy AI Workの指示・境界・検証に再利用できる改善が見えた場合だけ、完了報告（未完了ならblockerと再開点）の後で利用可能な `happy-improvement`の`happy-add-issue`「手戻りfeedback（Preview）」へ候補を渡す。単発の好み・誤字・通常のTDDは対象外。原因をskillへ自動帰属せず、同じ出来事は工程をまたいでも一候補とし、提示・保留・辞退済みの候補は再提示しない。試用は自動投稿や完了条件にせず、候補なし・試用希望なし・`happy-add-issue`が未導入の場合は追加確認・導入待ちを増やさず元の作業を閉じる。

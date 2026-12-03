@@ -22,7 +22,7 @@ description: >
 
 新規UI・操作／遷移変更では[ui-design](../ui-design/SKILL.md)と関連原則・チェックリストを参照し、UX原則・操作設計は同skill、構造は `technical-design` に委ね、採用された操作設計を実装・検証へ移す。十分な設計は再利用し、参照だけの再設計・承認待ち・文書を増やさない。軽微な文言修正は影響点だけ確認し、非UI変更では起動しない。
 
-[垂直スライスと短縮条件](references/vertical-slice.md)で実依存・順序・検証・戻り条件を決め、互換性・移行・運用・複数repoや後続判断が関わる場合は[計画の詳細](references/planning.md)を読む。[成果物規約](references/WORK_ARTIFACTS.md)に従い、既定で `docs/plan/NNN_PLAN.md` へ保存する。既存plan・契約・HITLは今回の許可と現状に照合し、旧planも再作成・移動せず使う。例外に合う明確な低risk変更が会話内で完結する場合は、変更と検証結果を短く返す。図入りHTMLを併用するときは[HTML計画](references/html-plan.md)を読む。
+[垂直スライスと短縮条件](references/vertical-slice.md)で実依存・順序・検証・戻り条件を決め、互換性・移行・運用・複数repoや後続判断が関わる場合は[計画の詳細](references/planning.md)を読む。[成果物規約](references/WORK_ARTIFACTS.md)に従い、既定で `docs/plan/NNN_PLAN.md` へ保存する（saved-by-default）。既存plan・契約・HITLは今回の許可と現状に照合し、旧planも再作成・移動せず使う。例外に合う明確な低risk変更が会話内で完結する場合は、変更と検証結果を短く返す。図入りHTMLを併用するときは[HTML計画](references/html-plan.md)を読む。
 
 検証コマンド選定前に[検証ガイド](references/verification-communication.md)を読み、範囲・所要時間・実行順・開始前通知・外部ツールの模擬方法を決める。repo instructions・local hooks・workflow・git状態・build／test／launchを確認する。interactive appは[bootstrap checklist](references/interactive-app-bootstrap-checklist.md)、比較用ハーネスが必要なら[比較条件](references/interactive-app-comparable-harness-contract.md)を参照する。複数repoで `plan.md` に `dependencies.contracts.requires` がある場合だけ `checkpoints/contract_verify.py` を使う。
 
@@ -50,4 +50,4 @@ description: >
 
 ## 手戻りfeedback（Preview）
 
-実際の手戻りや利用者の修正指示に、Happy AI Workの指示・境界・検証へ再利用できる候補があるときだけ、作業の完了報告（未完了ならblockerと再開点）の後に `happy-add-issue` の「手戻りfeedback（Preview）」へ渡す。単発の好み・誤字・通常のTDDは対象外で、原因をskillに自動帰属しない。同じ出来事は設計と実装をまたいでも一候補とし、提示済み・保留・辞退済みは再提示しない。この試用導線を完了条件や自動投稿にせず、候補なし・利用者辞退・skill未導入なら追加確認や導入待ちを挟まず閉じる。
+実際の手戻りや利用者の修正指示に、Happy AI Workの指示・境界・検証へ再利用できる候補があるときだけ、作業の完了報告（未完了ならblockerと再開点）の後に利用可能な `happy-improvement`の`happy-add-issue` の「手戻りfeedback（Preview）」へ渡す。単発の好み・誤字・通常のTDDは対象外で、原因をskillに自動帰属しない。同じ出来事は設計と実装をまたいでも一候補とし、提示済み・保留・辞退済みは再提示しない。この試用導線を完了条件や自動投稿にせず、候補なし・利用者辞退・`happy-add-issue`が未導入の場合は追加確認・導入待ちを増やさず元の作業を閉じる。

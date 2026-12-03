@@ -24,5 +24,5 @@ description: 文書や既存repoを根拠に要件をインタビューし、用
 合意・用語・確認と保留の根拠・未決事項を渡す。判断を左右する未知には確認先・検証方法・再開条件・保留する判断を添える。相手の理解や待ち時間への効果は観測範囲で述べる。
 
 - 用語・定義・意味境界は `domain-modeling` の用語整理と[保存条件](../domain-modeling/references/CONTEXT-FORMAT.md)に従う。業務ルール・例外候補は合意記録に残し、モデル境界・不変条件・遷移が設計を左右するときだけモデル化へ渡す。
-- 目的・要件のPRD化と合意・保存は `to-prd`、構造判断は `technical-design` へ。後続PRDに根拠・未決事項・重要判断を引き継げるなら一本化する。それ以外は `docs/grill_results/NNN_GRILL_WITH_DOCS_RESULT.md` に保存し、同案件のPRD・設計・計画と番号をそろえる。
+- 目的・要件のPRD化と合意・保存は `to-prd`、構造判断は `technical-design` へ。後続PRDに根拠・未決事項・重要判断を引き継げるなら一本化する。それ以外は既定（saved-by-default）で `docs/grill_results/NNN_GRILL_WITH_DOCS_RESULT.md` に保存し、同案件のPRD・設計・計画と番号をそろえる。
 - 保存を省く場合は[共通成果物契約](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)の保存必須条件と例外を確認し、例外時は `artifacts: conversation-only` と具体的な `exception reason:` を渡す。

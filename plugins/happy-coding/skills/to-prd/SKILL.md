@@ -21,7 +21,7 @@ description: 会話と確認済み資料の文脈から目的、目的達成の�
 
 局所変更は短いMarkdownでよい。既存の見出しを活かし、対応を追える範囲で統合・省略する。必要なら[PRDの雛形](assets/NNN_PRD_TEMPLATE.md)を参照する。利用者の形式指定とrepo規約を優先する。複数目的の対応や関係者レビューにはオフラインHTMLの併用を推奨する。作る場合だけ[HTML PRD](references/html-prd.md)を読み、要点・対応表・必要な利用者の流れや要求の図・正本全文を用意する。正本の目的→要件→AC、対象外、根拠、合意状態、blocking Unknownsと照合し、正本変更時は入力・図も揃えて再生成する。
 
-[共通成果物契約](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)に従い、既定で `docs/prd/NNN_PRD.md` に保存する。NNNは同案件のgrill / design / planと共有し、新規はrepo内の最大番号+1。用語集は[保存条件](../domain-modeling/references/CONTEXT-FORMAT.md)に従う。HTML併用時は正本を移動せず `docs/prd/NNN_presentation.json` と `docs/prd/NNN_prd/NNN_PRD.html` 等を追加する。
+[共通成果物契約](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)に従い、既定で `docs/prd/NNN_PRD.md` に保存する（saved-by-default）。NNNは同案件のgrill / design / planと共有し、新規はrepo内の最大番号+1。用語集は[保存条件](../domain-modeling/references/CONTEXT-FORMAT.md)に従う。HTML併用時は正本を移動せず `docs/prd/NNN_presentation.json` と `docs/prd/NNN_prd/NNN_PRD.html` 等を追加する。
 
 渡す前に、根拠のある合意事項だけが確定していること、目的→要件→観測可能なACと不足の影響を追えること、Out of Scopeが空でないこと、未決事項がUnknownsにあり、新しい技術構造や実装計画を決めていないことを確認する。blocking Unknownsが残る成果物は草案と明記し、該当要求を確定入力にせず実装を自動開始させない。
 
