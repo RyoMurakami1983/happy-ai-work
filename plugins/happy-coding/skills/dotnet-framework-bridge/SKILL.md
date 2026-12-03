@@ -5,10 +5,10 @@ description: .NET Framework 4.xのlegacy実装を残しながらモダン.NETへ
 
 # .NET Framework bridge
 
-利用側ごとにtarget framework、Framework固有API・UI型・ベンダーSDKへの依存、設定、ネイティブDLLとプロセスのビット数、配布単位を確認する。[互換方式の比較](references/compatibility-options.md)に沿って `netstandard2.0`、multi-target、同一プロセスのadapter、別プロセスとのIPCを比べ、両側で動く最小の境界を選ぶ。
+利用側ごとにtarget framework、Framework固有API・UI型・ベンダーSDK、設定、ネイティブDLLとプロセスのビット数、配布単位を確認する。[互換方式の比較](references/compatibility-options.md)で `netstandard2.0`、multi-target、同一プロセスのadapter、別プロセスとのIPCを比べ、両側で動く最小の境界を選ぶ。
 
-共有するのは両側に必要な契約・DTO・列挙型・純粋な検証に絞る。各側から共有契約への一方向の参照とし、新しいUIやアプリ層に旧実装型を持ち込まない。設定とI/Oはホストが扱い、境界には値か明示的なインターフェースを渡す。既存DLLの直接参照を暫定的に残す場合は、置き換える条件を示す。
+共有契約はインターフェース・DTO・列挙型・純粋な検証に絞る。依存は各側から共有契約への一方向とし、旧実装型を新UI・アプリ層から隔離する。設定とI/Oはホストが扱い、境界には値か明示的なインターフェースを渡す。暫定的な既存DLLの直接参照には置換条件を示す。
 
-両targetでビルドとテストを行う。代表環境では各プロセスが想定のビット数で起動し、アセンブリ・ネイティブDLL・設定を読み込めるか確認する。インストーラーを使う場合はその配置結果で試す。
+両targetでビルド・テストする。代表環境（インストーラー使用時は配置後）で実際に起動した各プロセスのビット数を実測し、想定と照合する。アセンブリ・ネイティブDLL・設定の読み込みも確認する。
 
-全面的な書き換えや大規模なプロセス分割は `technical-design`、WPFの画面構造は `wpf`、一般的なSDK・project診断は `dotnet` へ渡す。
+全面書き換え・大規模なプロセス分割は `technical-design`、WPF画面構造は `wpf`、一般のSDK・project診断は `dotnet` へ渡す。

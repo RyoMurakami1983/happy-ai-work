@@ -3,12 +3,10 @@ name: html-questionnaire
 description: 回答をJSONで受け取れるオフラインHTML質問票を作る。質問内容が決まり、フォームでまとめて渡したいときに使う。
 ---
 
-# HTML質問票
+質問確定後、単一のオフラインHTMLを作る。1〜2件の追加確認は会話で済むならそのまま進める。
 
-回答者へ渡す質問内容が決まったら、案件のPython定義から単一のHTMLファイルを生成する。質問の発見や要件の合意はこのskillの仕事ではない。1〜2件の追加確認を会話で行う場合はフォームを作らない。
+1. 案件repoに[質問定義](references/definition.md)を書く。同じ質問のIDと選択肢コードは後続版でも維持し、意味が変わった質問には新しいIDを付ける。
+2. 案件repoのPython実行入口と入出力パスで `<python> <skill>/scripts/render_questionnaire.py questions.py questions.html` を実行する。入力は `QUESTIONNAIRE` のPythonリテラル読み込みのみ。
+3. HTMLをローカルで開き、必須欄が空なら確定できないこと、補足欄が該当する選択肢でのみ必須になることを確認する。回答プレビュー、コピー（自動が使えなければ手動）、JSONダウンロードを試し、`form_id` と質問IDを定義と照合する。
 
-1. 質問文、選択肢、必須条件、補足欄を案件側の定義へ記す。[定義形式](references/definition.md)を使い、同じ質問のIDと選択肢コードを後続版でも保つ。変更された質問には新しいIDを使う。
-2. 利用先repoのPython実行入口を使い、`<python> <skill>/scripts/render_questionnaire.py path/to/questions.py path/to/questions.html`の形で実行する。入力・出力は案件repoのパスを使う。生成器はPythonリテラルのみ受け付け、定義ファイルのコードを実行しない。
-3. 出力HTMLをローカルで開き、必須・条件付き補足、回答プレビュー、コピーまたは手動コピー、JSONダウンロードを確認する。回答JSONの`form_id`と質問IDが定義に対応することを確かめる。
-
-共通の`assets/`と`scripts/`には案件名、業務データ、回答を入れない。出力HTMLと回答JSONの保存場所は案件repoの規則に従う。生成HTMLは外部送信しないが、回答者によるコピー・添付とファイル保管の扱いは案件ごとに説明する。
+案件名・業務データ・回答は共通の `assets/`・`scripts/` の外に置く。HTMLと回答JSONは案件repoの規則に従って保存する。回答者によるコピー・添付と保管方法を説明する。
