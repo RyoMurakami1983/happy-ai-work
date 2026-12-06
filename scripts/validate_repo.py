@@ -11,6 +11,8 @@ from pathlib import Path
 import validate_constitution
 import validate_eval_manifest_links
 import validate_evals
+import yaml
+from yaml.resolver import BaseResolver
 
 ROOT = Path(__file__).resolve().parent.parent
 OWNED_ROOTS = (
@@ -173,6 +175,42 @@ def validate_json(failures: list[str]) -> None:
             fail(f"{name}: skills path is incorrect", failures)
 
 
+def skill_frontmatter_errors(text: str, folder_name: str) -> list[str]:
+    lines = text.splitlines()
+    if not lines or lines[0] != "---":
+        return ["missing YAML frontmatter"]
+    try:
+        end = lines.index("---", 1)
+    except ValueError:
+        return ["YAML frontmatter has no closing delimiter"]
+
+    try:
+        header = yaml.compose("\n".join(lines[1:end]), Loader=yaml.SafeLoader)
+    except yaml.YAMLError:
+        return ["invalid YAML frontmatter"]
+    if not isinstance(header, yaml.MappingNode) or header.tag != BaseResolver.DEFAULT_MAPPING_TAG:
+        return ["YAML frontmatter must be a mapping"]
+
+    fields: dict[str, str | None] = {}
+    for key, value in header.value:
+        if not isinstance(key, yaml.ScalarNode) or key.tag != BaseResolver.DEFAULT_SCALAR_TAG:
+            return ["YAML frontmatter keys must be strings"]
+        if key.value in fields:
+            return ["duplicate keys in YAML frontmatter"]
+        fields[key.value] = (
+            value.value
+            if isinstance(value, yaml.ScalarNode) and value.tag == BaseResolver.DEFAULT_SCALAR_TAG
+            else None
+        )
+
+    errors = []
+    if fields.get("name") != folder_name:
+        errors.append("name does not match folder")
+    if not (fields.get("description") or "").strip():
+        errors.append("description must be a nonempty string")
+    return errors
+
+
 def validate_skills(failures: list[str]) -> None:
     skill_files = list(ROOT.glob("plugins/*/skills/*/SKILL.md"))
     preview_names = {
@@ -220,14 +258,8 @@ def validate_skills(failures: list[str]) -> None:
         folder_name = skill_file.parent.name
         if not NAME_RE.fullmatch(folder_name):
             fail(f"{skill_file}: invalid skill folder name", failures)
-        if not text.startswith("---\n"):
-            fail(f"{skill_file}: missing YAML frontmatter", failures)
-            continue
-        frontmatter = text.split("---", 2)[1]
-        if f"name: {folder_name}" not in frontmatter:
-            fail(f"{skill_file}: name does not match folder", failures)
-        if "description:" not in frontmatter:
-            fail(f"{skill_file}: description is missing", failures)
+        for error in skill_frontmatter_errors(text, folder_name):
+            fail(f"{skill_file}: {error}", failures)
         if "[TODO" in text:
             fail(f"{skill_file}: unfinished TODO placeholder", failures)
 

@@ -112,3 +112,56 @@ class PreviewDistributionTests(unittest.TestCase):
                 failures: list[str] = []
                 validate_repo.validate_skills(failures)
             self.assertTrue(any("duplicate skills" in failure for failure in failures))
+
+
+class SkillFrontmatterTests(unittest.TestCase):
+    def check_frontmatter(self, text: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            skill = root / "plugins" / "happy-preview" / "skills" / "sample" / "SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text(text, encoding="utf-8")
+            with patch.object(validate_repo, "ROOT", root):
+                failures: list[str] = []
+                validate_repo.validate_skills(failures)
+            prefix = f"{skill}: "
+            return [failure.removeprefix(prefix) for failure in failures if failure.startswith(prefix)]
+
+    def test_accepts_scalar_descriptions_and_ignores_body(self) -> None:
+        for fields in (
+            "name: sample\ndescription: A useful workflow.",
+            "name: 'sample'\ndescription: >\n  A useful workflow.\n  Includes spaces.",
+            'name: "sample"\ndescription: |\n  A line containing ---\n  ---',
+        ):
+            with self.subTest(fields=fields):
+                self.assertEqual(
+                    self.check_frontmatter(f"---\n{fields}\n---\n\nname: different\n---\n"),
+                    [],
+                )
+
+    def test_requires_exact_top_level_string_fields(self) -> None:
+        for fields, expected in (
+            ("name: sample-extra\ndescription: Use it.", "name does not match folder"),
+            ("# name: sample\nname: wrong\ndescription: Use it.", "name does not match folder"),
+            ("options:\n  name: sample\ndescription: Use it.", "name does not match folder"),
+            ("name: sample\n# description: Use it.", "description must be a nonempty string"),
+            ("name: sample\noptions:\n  description: Use it.", "description must be a nonempty string"),
+            ("name: sample\ndescription: false", "description must be a nonempty string"),
+            ("name: sample\ndescription: '  '", "description must be a nonempty string"),
+        ):
+            with self.subTest(fields=fields):
+                self.assertIn(expected, self.check_frontmatter(f"---\n{fields}\n---\n"))
+
+    def test_rejects_invalid_frontmatter(self) -> None:
+        for text, expected in (
+            ("name: sample\ndescription: Use it.\n", "missing YAML frontmatter"),
+            ("---\nname: sample\ndescription: Use it.\n", "YAML frontmatter has no closing delimiter"),
+            ("---\n[unterminated\n---\n", "invalid YAML frontmatter"),
+            ("---\n- name: sample\n- description: Use it.\n---\n", "YAML frontmatter must be a mapping"),
+            (
+                "---\nname: sample\n'name': sample\ndescription: Use it.\n---\n",
+                "duplicate keys in YAML frontmatter",
+            ),
+        ):
+            with self.subTest(text=text):
+                self.assertIn(expected, self.check_frontmatter(text))

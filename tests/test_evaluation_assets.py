@@ -78,9 +78,10 @@ class EvaluationAssetTests(unittest.TestCase):
             [],
             0,
             stdout=(
-                " M evals/records/old.json\n"
-                "D  evals/schema/case.schema.json\n"
-                " R evals/skill-eval/cases.v1.json\n"
+                b" M evals/records/old.json\0"
+                b"D  evals/schema/case.schema.json\0"
+                b" R evals/skill-eval/draft.json\0evals/skill-eval/cases.v1.json\0"
+                b"A  evals/records/new.json\0"
             ),
         )
         with (
@@ -91,12 +92,37 @@ class EvaluationAssetTests(unittest.TestCase):
             validate_evals.validate_append_only(failures)
         self.assertEqual(len(failures), 3)
 
+    def test_append_only_policy_rejects_staged_rename_of_versioned_case(self) -> None:
+        original = "evals/sample/cases.v1.json"
+        renamed = "evals/sample/renamed draft.json"
+
+        def git_status(
+            command: list[str], **_kwargs: object
+        ) -> subprocess.CompletedProcess[str | bytes]:
+            output = (
+                f"R  {renamed}\0{original}\0".encode()
+                if "-z" in command
+                else f"R  {original} -> {renamed}\n"
+            )
+            return subprocess.CompletedProcess(command, 0, stdout=output)
+
+        with (
+            mock.patch.object(validate_evals.subprocess, "run", side_effect=git_status),
+            mock.patch.dict(validate_evals.os.environ, {"GITHUB_ACTIONS": "false"}),
+        ):
+            failures: list[str] = []
+            validate_evals.validate_append_only(failures)
+        self.assertEqual(
+            failures, [f"versioned eval assets are immutable; existing file changed in worktree: {original}"]
+        )
+
     def test_append_only_policy_rejects_committed_changes_in_ci(self) -> None:
-        clean = subprocess.CompletedProcess([], 0, stdout="")
+        clean = subprocess.CompletedProcess([], 0, stdout=b"")
+        original = "evals/sample \u96fb/cases.v1.json"
         committed = subprocess.CompletedProcess(
             [],
             0,
-            stdout="M\tevals/records/old.json\nA\tevals/records/new.json\n",
+            stdout=f"R100\0{original}\0evals/sample/draft.json\0A\0evals/records/new.json\0".encode(),
         )
         with (
             mock.patch.object(validate_evals.subprocess, "run", side_effect=[clean, committed]),
@@ -109,14 +135,15 @@ class EvaluationAssetTests(unittest.TestCase):
             validate_evals.validate_append_only(failures)
         self.assertEqual(len(failures), 1)
         self.assertIn("origin/main...HEAD", failures[0])
+        self.assertIn(original, failures[0])
 
     def test_append_only_push_uses_event_before_sha_and_rejects_type_change(self) -> None:
         before = "a" * 40
-        clean = subprocess.CompletedProcess([], 0, stdout="")
+        clean = subprocess.CompletedProcess([], 0, stdout=b"")
         committed = subprocess.CompletedProcess(
             [],
             0,
-            stdout="T\tevals/schema/record.schema.json\n",
+            stdout=b"T\0evals/schema/record.schema.json\0",
         )
         with tempfile.TemporaryDirectory(dir=ROOT) as directory:
             event = Path(directory) / "event.json"

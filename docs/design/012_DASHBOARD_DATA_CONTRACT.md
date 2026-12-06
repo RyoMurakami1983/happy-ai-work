@@ -14,64 +14,15 @@ Status: 実装前レビュー案（2026-10-03）
 
 ## Exact wire contract
 
-全 object は列挙外 field を拒否する。nullable は明示的 `null` のみ。
-ID は ASCII `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}`、SHA-256 は小文字 hex 64 桁。
-文字列は最大 500 文字（summary は 2000）、配列は最大 5000、入力は UTF-8 5 MiB 以内。
-JSON の重複 key、非有限数、負数、不正日付、未対応 schema は拒否する。
+JSON の項目・型・範囲はスキーマで定義する。検証コードは読み込み時に形式と項目間の整合性を確認する。ブラウザ版も同じ契約を適用する。 [JSON スキーマ](../../evals/schema/dashboard-export.v1.schema.json) [Python の検証コード](../../scripts/evaluation_dashboard.py) [ブラウザ版](../evaluation-dashboard.html)
 
-- root: `schema_version: 1`, `data_kind: synthetic | real | diagnostic`,
-  `sanitized: true`, `export_id`, `generated_at` (UTC ISO `YYYY-MM-DDTHH:MM:SSZ`),
-  `methods: Method[]`, `runs: Run[]`
-- Method: `id`, `version`, `sha256`, `locked: boolean`,
-  `preregistration: null | {id, sha256, locked_at}`,
-  `q_max`, `b_max` (有限の正数、最大 1,000,000),
-  `lambda`, `beta` (null または有限の 0〜1,000,000), `burden_unit`,
-  `burden_basis: measured | estimated`
-  - locked の場合は preregistration と両係数が必須。unlocked は preregistration が null。
-  - 係数は実入力を使用し、試作の λ=.1 / β=3 を実測へ既定適用しない。
-- Run: `id`, `condition_id`, `condition_sha256`, `started_at`, `evaluated_at`,
-  `iteration` (1〜1,000,000), `method_id`, `evaluation_mode: A | B | C`,
-  `provenance`, `assigned_case_ids: string[]`, `cases: Case[]`
-- provenance:
-  `model_id`, `model_snapshot`, `reasoning_effort`,
-  `tools: {id, version, sha256}[]`,
-  `permissions: {id, sha256}`, `execution_profile: {id, sha256}`,
-  （context/token/time/cost 上限をすべて固定した実行profileの識別子とhash）
-  `fixture: {id, sha256}`, `dataset: {id, sha256}`,
-  `harness: {id, version, sha256}`,
-  `implementation_revision` (Git hex 40〜64 桁),
-  `sources: {id, sha256}[]`
-- Case: `id` (export 全体で一意の observation ID), `case_id` (run 内一意の割当 ID),
-  `family`, `outcome: pass | fail | hard_fail | incomplete | indeterminate | not_run`,
-  `completion: complete | incomplete | not_run`,
-  `gates: {quality, safety, permission, critical}`,
-  `q: number | null`, `b: number | null`,
-  `burden_basis: measured | estimated | unavailable`,
-  `independence: valid | invalid | unknown`,
-  `contamination: clean | contaminated | unknown`,
-  `trace: sufficient | insufficient | missing`,
-  `evidence: {id, sha256}[]`,
-  `human_review: reviewed | pending | not_requested`, `summary`, `burden_details`
-- burden_details:
-  `raw_burden`, `dependency_delay`, `rework`, `human_review_time` はそれぞれ
-  `{value: number | null, unit: ID, basis: measured | estimated | unavailable}`。
-  全量を有限 0〜1,000,000 に制限し、null と unavailable を対応させる。
-  `accounting: deduplicated | unverified`,
-  `event_links: {decision_event_id: ID, work_event_ids: ID[]}[]`, `summary`
-  - 内訳は診断表示用で B へもう一度足さない。deduplicated は同じ判断と依存作業の負担を
-    重複計上していないという元台帳の宣言。event IDs は opaque な対応IDのみ。
-  - 非 null の各内訳に個別の measured/estimated を示し、推定Bと実測時間を混同しない。
-  - gate 値は `pass | fail | indeterminate | not_evaluated`。
-  - Q は 0〜method.q_max、B は 0〜method.b_max。未採点・未観測は null。
-  - B が null の場合 basis=unavailable、それ以外は method.burden_basis と一致する measured/estimated。
-  - trace=sufficient なら evidence が1件以上。evidence は opaque ID/hash のみで URL を開かない。
-  - raw / transcript / secret 等の field を持たず、既存 validator の secret pattern と禁止 field 検出も利用する。
+- 係数は実入力を使用し、試作の λ=.1 / β=3 を実測へ既定適用しない。
+- 実行プロファイルは context、token、時間、費用の上限を固定した条件を指す。export にはプロファイルの識別子と hash を記録する。
+- 負担の内訳は診断表示に使い、総負担 B へ加算し直さない。`deduplicated` は同じ判断と依存作業の負担を重複計上していないという元台帳の宣言である。各内訳で測定と推定を区別する。
+- 証拠や負担の対応には、元の内容を含まない識別子と必要な hash を使う。証拠の URL を開かず、raw trace や秘密を取り込まない。
 
-空 root (`methods: [], runs: []`) は許容し、未登録を 0 点にしない。
-method/run/observation ID は各名前空間で一意。source/tool/evidence ID も各配列内で一意。
-assigned_case_ids とケースの case_id は重複なく完全一致し、各 run は1件以上。
-未実行を省略した export は完全一致検証で拒否する。ただし input の割当自体の真実性は
-schema から証明できず、元台帳・事前登録の hash 照合を管理者が行う。
+空の台帳は未登録として扱う。未採点・未観測は null として残す。
+割当済みの未実行ケースも記録する。割当自体の真実性は JSON の整合性からは証明できないため、管理者が元台帳・事前登録の hash と照合する。
 
 ## 判定・分母
 
