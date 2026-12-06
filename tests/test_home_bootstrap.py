@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = (
-    ROOT / "plugins" / "happy-core" / "skills" / "home-bootstrap" / "scripts" / "home_bootstrap.py"
+    ROOT / "plugins/happy-core/skills/configure-codex-home-agents-and-hooks/scripts/home_bootstrap.py"
 )
 SPEC = importlib.util.spec_from_file_location("home_bootstrap", SCRIPT)
 if SPEC is None or SPEC.loader is None:

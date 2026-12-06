@@ -41,7 +41,7 @@ uv run --script scripts/validate_quality.py
 - 固定 `agents/*.agent.md` を増やさない。独立レビューは必要時に動的subagentで行う。
 - 公開skillは1つのprimary purposeに絞る。詳細知識は`references/`へ置き、独立した利用目的がないleaf skillを増やさない。
 - 構想段階の未完成案はplugin外の`incubator/`で扱い、`SKILL.md`やmarketplace entryを置かない。基本検証を通った試用skillは`happy-preview`で任意配布し、通常配布への昇格は`docs/adr/0004-preview-plugin-distribution.md`に従う。
-- home設定を無断で変更しない。`home-bootstrap` はdry-run、差分、backup、明示承認を必須とする。
+- home設定を無断で変更しない。`configure-codex-home-agents-and-hooks` はdry-run、差分、backup、明示承認を必須とする。
 - 日本語を正本とし、英語版を必須にしない。
 - 変更範囲に合うfocused checkを先に実行する。
 - 検証は合意した対象・影響・権限の範囲で自動進行し、個々のtestで許可を聞き直さない。所有者の社内利用向け性能基準と適用範囲は[採用記録](docs/design/021_PR_DELIVERY_PROMOTION.md)を参照する。

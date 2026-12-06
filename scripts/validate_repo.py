@@ -75,9 +75,14 @@ RETIRED_CODING_SKILLS = {
     "implementation-eval-gate",
 }
 REQUIRED_CORE_SKILLS = {
-    "mokuteki-to-michi", "sennosen-to-gonosen",
-    "iwakan-to-omoi", "home-bootstrap", "toi-to-mikiwame", "tanka-to-haiku",
-    "yohaku", "kime-zanshin",
+    "choose-path-to-goal",
+    "configure-codex-home-agents-and-hooks",
+    "identify-decision-critical-unknowns",
+    "preserve-room-to-think-and-change",
+    "refine-without-losing-meaning",
+    "sequence-handoffs-and-dependencies",
+    "understand-intent-behind-concerns",
+    "verify-completion-and-recover-from-failure",
 }
 REQUIRED_IMPROVEMENT_SKILLS = {
     "improvement-loop", "happy-add-issue", "skill-eval", "furikaeri",
