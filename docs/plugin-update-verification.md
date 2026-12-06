@@ -20,16 +20,7 @@ core/codingは既存skill修正、previewはpr-delivery等の追加を識別す�
 
 ## PRでversionの上げ忘れを自動検出する
 
-`quality` CIはPRの作成・更新時に`validate_plugin_versions.py`を自動実行する。開発者が確認commandを実行し忘れても、配布内容を変更してversionを据え置いたPRは検査が失敗する。PRタイトルには依存しない。
-
-- 対象: `plugins/<name>/`配下の全tracked file。SKILL.md、reference文書、plugin内README、script、agent設定、asset、manifestの変更・追加・削除・移動を含む
-- 対象外: repo直下README、`docs/`などplugin外だけの変更
-- 既存plugin: manifestの数値`MAJOR.MINOR.PATCH`をPR baseより増やす。`+metadata`だけの変更、据置、減少は失敗。比較は文字列順ではなく数値順。現行配布形式に合わせ、このgateではprerelease suffixを扱わない
-- 新規plugin: directory名とmanifest名の一致、有効な数値versionを必須にする。比較元のない新規identityとして扱う
-- 全削除: 廃止としてversion増加は不要。catalogとの整合は既存repo validatorで確認する。fileが残るのにmanifestだけない状態は失敗
-- 移動: file renameを追加・削除として比較し、移動元・移動先の存続pluginを両方確認する。plugin directoryのrenameでmanifest名を据え置くと失敗。名前も変える場合は旧identityの廃止＋新identityの追加としてreviewする
-
-PR固有の変更はbase/headの共通祖先からheadまでで求め、versionの期待値は現在のPR base commitから取得する。これによりbase側だけの変更をPRの変更に数えず、古いbranchでbase以下のversionを再利用することも防ぐ。GitHubの仮merge commitや作業中fileではなく、eventが渡すbase/head SHAを使う。履歴不足や参照不明は失敗にする。
+`quality` CIはPRの作成・更新時に、配布内容を変えた既存pluginの数値versionがPRのマージ先より上がっているかを検査する。 [検査対象と比較条件](../scripts/validate_plugin_versions.py)
 
 ローカルでもcommit済み変更を比較できる:
 
@@ -65,14 +56,14 @@ python scripts/verify_plugin_update.py --plugin happy-core --source "$Source/plu
 python scripts/verify_plugin_update.py --plugin happy-coding --source "$Source/plugins/happy-coding" --installed "$InstalledCoding"
 ```
 
-scriptはrepoルートから実行する。Python標準libraryのみを使う。manifestと対象skillの固定allowlistだけを読み、相対path・存在・SHA-256を出す。廃止pathは固定allowlistの存在だけを確認し、内容を読んだりdirectoryを列挙したりしない。設定やhome、cacheを変更しない。version値はsourceとinstalled双方のmanifestからローカルで確認し、記録する。manifest自体のhashも比較する。
+repoルートから実行する。照合は読み取り専用で、対象ファイルの相対path・存在・SHA-256を出力する。sourceとinstalledのmanifest versionはローカルで確認して記録する。 [照合対象と判定条件](../scripts/verify_plugin_update.py)
 
-- `samples_match`（exit 0）: 対象fileのbytes一致と、指定した廃止pathの不在だけを意味する。plugin全体・実home・会話での読込成功ではない
-- `mismatch`（exit 1）: 内容差、missing、読取不可、root外symlink、廃止pathの残存等。必要fileが双方missingでも一致にせず、廃止pathが双方に残っていても一致にしない
-- `not_checked`（exit 1）: `--installed`を省略。導入先未確認。未導入かどうかはplugin一覧で別に判断する
-- `session_load`は常に`not_checked`。このscriptでは会話での読込を証明できない
+- `samples_match`（exit 0）は、対象ファイルの内容一致と、指定された廃止pathの不在を示す。
+- `mismatch`（exit 1）は、照合条件を満たさなかったことを示す。出力のpathごとの結果を確認する。
+- `not_checked`（exit 1）は、`--installed`が省略されて導入先が未照合であることを示す。導入有無はplugin一覧で確認する。
+- `session_load`は`not_checked`。読込元は新しい会話で実測する。 [手順3](#3-新しい会話と実homeは別確認)
 
-[#59](https://github.com/RyoMurakami1983/happy-ai-work/issues/59)の統合計画の更新確認では、happy-codingの対象に`references/planning.md`、`references/html-plan.md`、`assets/NNN_PLAN_TEMPLATE.md`、`assets/plan.html`、`scripts/render_plan.py`を含む（いずれも`skills/implement/`配下）。既存sampleが一致していても、この計画referenceやassetだけが古ければ不一致となる。`absent_paths`ではsourceとinstalledの`skills/implementation-plan`がともに不在であることを要求し、空directory、旧`SKILL.md`の残存、dangling symlinkも更新済みと扱わない。これは指定した1つの廃止pathの確認であり、他の旧fileや手動copyを全探索するものではない。
+統合計画の更新では、計画のサンプルと廃止pathの両方を照合する。 [#59](https://github.com/RyoMurakami1983/happy-ai-work/issues/59)
 
 happy-previewは任意導入のまま。試用希望と導入が確認できた場合だけ、`--plugin happy-preview`、対応するsource、installedPathで比較する。未導入なら「未導入・更新対象外」と記録し、チェックを通すために導入しない。
 
@@ -160,6 +151,6 @@ ADR 0012の再配置と、その後のID変更を経て使う呼出し先を示�
 - **任意pluginが未導入**: 更新確認のために追加しない。「未導入・更新対象外」と記録する。実務側のfeedback導線は元の仕事を閉じる契約だが、実Codexでの挙動は別に確認する。
 - **任意pluginが導入済み**: 確認した実際のinstalledPathで`--plugin happy-improvement`を指定して比較する。core/codingの比較成功で代用しない。
 
-固定allowlistは、新判断軸と今回整えた実務本文、移動先のfurikaeriを含む。coreの旧furikaeriと旧識別子も残存検知する。これは選択fileのbytesと指定旧pathの不在を調べるだけで、自動選択・新会話での読込・実home適用・全file一致は判定しない。
+再配置では、移動先のサンプルと移動元の指定旧pathを照合する。自動選択、新しい会話での読込、実homeへの適用は手順3で確かめる。 [照合対象](../scripts/verify_plugin_update.py)
 
 導入先を変更せずに行った合成fixtureによる比較testと、実導入の確認を混同しない。実Codexは今回モデル開始前の起動障害で検証未完了。変更された配布物の読込回帰が確認されたという意味でもない。

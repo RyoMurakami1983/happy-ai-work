@@ -58,4 +58,4 @@ recordの`artifact_hashes`はrepo内に存在する公開artifact pathとSHA-256
 
 スキル更新後も過去recordの証拠を保持する場合は、`evals/history/<record-id>.json` にrecord自体のSHA-256（`record_sha256`）と、元artifact pathから `evals/` 内の `snapshots/` 配下の保存実体への対応（`artifacts`）を追加できる。validatorはrecordが当時のままか確認し、元の期待hashでsnapshotを検証する。これは過去の評価を現行版の成功として扱う仕組みではない。対応のないartifactと新しいrecordは現行実体に照合する。record、履歴対応表、snapshotはappend-onlyとし、旧record・旧manifestを書き換えない。
 
-履歴対応表の初回作成時に、そのrecordが参照する変更可能な実装・指示をすべて保存する。今回変更するファイルだけの部分保存にすると、後日の変更時にimmutableな対応表を拡張できない。既存の固定case・schema・manifestは元の実体を保持する。
+あとからsnapshotを追加する場合は、未登録のartifactとの対応を、`evals/history/<record-id>/` 内の新しいJSONに記録する。追加分にも元recordのSHA-256を記録する。既存の固定case・schema・manifestは元の実体を保持する。

@@ -369,48 +369,55 @@ def validate_record(path: Path, failures: list[str], schema: dict[str, Any]) -> 
 
 
 def immutable_eval_path(changed_path: str) -> bool:
-    normalized = changed_path.replace("\\", "/")
     return (
-        normalized.startswith("evals/records/")
-        or normalized.startswith("evals/history/")
-        or (normalized.startswith("evals/") and "/snapshots/" in normalized)
-        or normalized.startswith("evals/schema/")
-        or re.fullmatch(r"evals/[^/]+/cases\.v[0-9]+\.json", normalized) is not None
+        changed_path.startswith("evals/records/")
+        or changed_path.startswith("evals/history/")
+        or (changed_path.startswith("evals/") and "/snapshots/" in changed_path)
+        or changed_path.startswith("evals/schema/")
+        or re.fullmatch(r"evals/[^/]+/cases\.v[0-9]+\.json", changed_path) is not None
     )
 
 
-def inspect_append_only_status(output: str, failures: list[str], *, source: str) -> None:
-    for line in output.splitlines():
-        fields = line.split("\t")
-        if len(fields) >= 2 and fields[0] and fields[0][0] in {"A", "M", "D", "R", "T"}:
-            status = fields[0]
-            paths = fields[1:]
+def inspect_append_only_status(
+    output: bytes, failures: list[str], *, source: str, porcelain: bool = False
+) -> None:
+    if output and not output.endswith(b"\0"):
+        failures.append(f"could not parse append-only asset status in {source}")
+        return
+    records = iter(output.decode("utf-8", errors="surrogateescape").split("\0")[:-1])
+    for record in records:
+        if porcelain:
+            status, path = record[:2], record[3:]
         else:
-            status = line[:2]
-            paths = [line[3:]] if len(line) > 3 else []
+            status, path = record, next(records, "")
+        paths = [path]
+        if "R" in status or "C" in status:
+            paths.append(next(records, ""))
+        if not all(paths):
+            failures.append(f"could not parse append-only asset status in {source}")
+            return
         if not any(marker in status for marker in ("M", "D", "R", "T")):
             continue
         for changed_path in paths:
-            normalized = changed_path.replace("\\", "/")
             if immutable_eval_path(changed_path):
+                label = changed_path if changed_path.isprintable() else repr(changed_path)
                 failures.append(
                     "versioned eval assets are immutable; "
-                    f"existing file changed in {source}: {normalized}"
+                    f"existing file changed in {source}: {label}"
                 )
 
 
 def validate_append_only(failures: list[str]) -> None:
     worktree = subprocess.run(
-        ["git", "status", "--porcelain=v1", "--", "evals"],
+        ["git", "status", "--porcelain=v1", "-z", "--", "evals"],
         cwd=ROOT,
         check=False,
         capture_output=True,
-        text=True,
     )
     if worktree.returncode != 0:
         failures.append("could not inspect append-only record status")
         return
-    inspect_append_only_status(worktree.stdout, failures, source="worktree")
+    inspect_append_only_status(worktree.stdout, failures, source="worktree", porcelain=True)
 
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return
@@ -419,11 +426,10 @@ def validate_append_only(failures: list[str]) -> None:
     if comparison is None:
         return
     committed = subprocess.run(
-        ["git", "diff", "--name-status", "--find-renames", comparison, "--", "evals"],
+        ["git", "diff", "--name-status", "-z", "--find-renames", comparison, "--", "evals"],
         cwd=ROOT,
         check=False,
         capture_output=True,
-        text=True,
     )
     if committed.returncode != 0:
         failures.append(f"could not compare append-only assets against {comparison}")

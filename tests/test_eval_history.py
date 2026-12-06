@@ -97,7 +97,7 @@ class EvaluationHistoryTests(unittest.TestCase):
     def test_history_and_snapshots_are_append_only(self) -> None:
         failures: list[str] = []
         validate_evals.inspect_append_only_status(
-            "M\tevals/history/example.json\nD\tevals/example/snapshots/v1/skill.md\n",
+            b"M\0evals/history/example.json\0D\0evals/example/snapshots/v1/skill.md\0",
             failures,
             source="test",
         )
