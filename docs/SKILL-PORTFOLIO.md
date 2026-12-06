@@ -17,7 +17,7 @@
 
 ## プレビュー配布
 
-`yohaku`と`kime-zanshin`はADR 0012に基づきhappy-coreへ配置を変更する。本文の再定義と効果検証は別変更であり、移動を実利用検証PASSとは扱わない。基本検証後の試用と正式化は[ADR 0004](adr/0004-preview-plugin-distribution.md)に従う。
+余白と極めと残心はADR 0012に基づきhappy-coreへ移動した。本文の再定義と効果検証は別変更であり、移動を実利用検証PASSとは扱わない。基本検証後の試用と正式化は[ADR 0004](adr/0004-preview-plugin-distribution.md)に従う。
 
 `to-prototype`はUI設計案の操作と状態を実装前に試し、反応を設計へ戻すプレビューskill。初版は共通のHTML土台と初期化・基本検証だけを提供し、案件の画面構成を共通テンプレートで固定しない。
 
@@ -25,13 +25,13 @@
 
 ## 極めと残心の境界
 
-`kime-zanshin`は、受理・進行・確定・失敗／結果不明をつなぎ、相手が待つ・進む・戻るを判断できる応答と終わり方を扱うcore skill（配置のみ変更、効果は未実証）。表現・構造を研ぐ`tanka-to-haiku`、情報量と見せ方を整える`yohaku`とは目的を分ける。UI状態・技術contract・実装検証の具体策は既存coding skillが所有し、非機能品質全般を新skillへ集約しない。[試用・比較・撤回条件](design/023_KIME_ZANSHIN_PREVIEW.md)に沿い、独立skillとしての価値は実利用と比較で判断する。
+`verify-completion-and-recover-from-failure`は、受理・進行・確定・失敗／結果不明をつなぎ、相手が待つ・進む・戻るを判断できる応答と終わり方を扱うcore skill（配置のみ変更、効果は未実証）。表現・構造を研ぐ`refine-without-losing-meaning`、情報量と見せ方を整える`preserve-room-to-think-and-change`とは目的を分ける。UI状態・技術contract・実装検証の具体策は既存coding skillが所有し、非機能品質全般を新skillへ集約しない。[試用・比較・撤回条件](design/023_KIME_ZANSHIN_PREVIEW.md)に沿い、独立skillとしての価値は実利用と比較で判断する。
 
-## Yohakuの境界
+## 余白の境界
 
-`yohaku`は、人が正しく理解・判断・行動できる情報量と見せ方を整える。文章の企画や主張・構成の深い推敲は対象外とし、領域固有の判断・検証は対象skillが担当する。実装の簡素化は依頼範囲にある場合だけ扱う。
+`preserve-room-to-think-and-change`は、人が正しく理解・判断・行動できる情報量と見せ方を整える。文章の企画や主張・構成の深い推敲は対象外とし、領域固有の判断・検証は対象skillが担当する。実装の簡素化は依頼範囲にある場合だけ扱う。
 
-homeの常設原則は`home-bootstrap/assets/AGENTS.md`、読者に合わせた調整はYohakuへ分ける。両者は単独でも使え、他の圧縮skillを必須にしない。配置と試用条件は[設計記録](design/005_YOHAKU.md)を参照する。
+homeの常設原則は`configure-codex-home-agents-and-hooks/assets/AGENTS.md`、読者に合わせた調整は余白へ分ける。両者は単独でも使え、他の圧縮skillを必須にしない。配置と試用条件は[設計記録](design/005_YOHAKU.md)を参照する。
 
 ## 配布変更（2026-11-03）
 

@@ -76,7 +76,7 @@ scriptはrepoルートから実行する。Python標準libraryのみを使う。
 
 happy-previewは任意導入のまま。試用希望と導入が確認できた場合だけ、`--plugin happy-preview`、対応するsource、installedPathで比較する。未導入なら「未導入・更新対象外」と記録し、チェックを通すために導入しない。
 
-短歌と俳句のcore移動では、coreの`skills/tanka-to-haiku/SKILL.md`と`agents/openai.yaml`を比較し、previewの`skills/tanka-to-haiku`がsource/installed双方で不在か確認する。旧directoryだけの残存も不一致になる。12件の本文凝縮も対象SKILL.mdをallowlistへ追加している。これは選んだfileの一致確認で、plugin全体の一致ではない。[配布版・既存利用者の移行](design/018_SKILL_COMPRESSION_AND_TANKA_MIGRATION.md)を参照し、旧namespaceを使う呼出しをcoreへ変更する。preview未導入者へ検査のためだけに導入しない。preview導入済みでも実path未確認なら移動元の除去は未確認と記録する。
+happy-coreの8件のID移行では、新IDの`SKILL.md`とallowlist対象の`agents/openai.yaml`を比較し、旧IDのdirectoryがsourceとinstalledの両方にないことを確認する。旧directoryだけが残っている場合も不一致になる。明示呼出しとリンクは[新旧IDの対応表](../README.md#happy-coreのid移行)に沿って更新する。旧previewから移動した短歌と俳句は、導入済みのpreview側で`skills/tanka-to-haiku`の不在も確認する。導入済みpreviewの実pathを確認できなければ、移動元の除去は未確認と記録する。
 
 ## 2. 対応する方法で更新する
 
@@ -109,7 +109,7 @@ codex plugin add happy-coding@happy-ai-work-marketplace --json
 - #46: installedの`implement`/`debug-and-fix`/`dotnet`と通知referenceを確認し、新しい会話で検証の事前通知・終了報告の指示が読み込まれるか確認する。長時間試験を実行する必要はない。実際の通知品質の観測は#44/#45で別に扱う
 - #47: 新しい会話で`happy-coding:pr-delivery`の利用可能性・読込元を確認する。preview側の旧登録が残っていないことも確認する。読込確認のためにPRをmergeしない。明示指定での読込と自動選択は別に記録する
 - #59: 新しい会話で`implement`の統合計画referenceが利用され、旧`implementation-plan`が独立したskillとして残っていないかを別に確認する。source/installedのsample一致と廃止pathの不在だけでは、この会話での状態は未確認
-- coreのhome-bootstrap配布templateが更新されても、実homeへ自動反映されない。実home適用はこの更新確認の対象外。別途依頼時にdry-run・差分・backup・明示承認を経る。通知指示の配布template、実home適用、新しい会話での有効化を混同しない
+- coreの`configure-codex-home-agents-and-hooks`で実homeへ配布templateを適用するには、別途依頼を受けてdry-run・差分・backup・明示承認を経る。通知指示の配布template、実home適用、新しい会話での有効化は別々に確認する
 - 読込元を確認できない、CLIが未対応、認証/接続で止まる場合は「未確認」と停止理由を残す。hash一致だけで完了へ繰り上げない
 
 ## 次回にも使う短い記録
@@ -143,15 +143,15 @@ cloud上の開発と合成fixtureのテストは、実利用先の更新を証�
 
 ## スキル再配置の移行確認（ADR 0012）
 
-このPRは未マージの検討版。配布commitは最終採用時に確定し、versionはそのcommitのmanifestで確認する。以下は配布・更新の契約であり、利用先での読込や品質効果の実証ではない。
+ADR 0012の再配置と、その後のID変更を経て使う呼出し先を示す。配布versionは対象commitのmanifestで確認し、新しい会話での読込は手順3で確かめる。
 
 | 移動前 | 移動後 |
 | --- | --- |
 | happy-core:workspace-bootstrap / github-issue | happy-coding:同じID |
 | happy-core:improvement-loop / happy-add-issue / skill-eval / furikaeri | happy-improvement:同じID |
-| happy-preview:yohaku / kime-zanshin | happy-core:同じID |
-| happy-core:interview-me | happy-core:toi-to-mikiwame |
-| happy-core:sen-no-sen-to-go-no-sen | happy-core:sennosen-to-gonosen |
+| happy-preview:yohaku / kime-zanshin | happy-core:preserve-room-to-think-and-change / verify-completion-and-recover-from-failure |
+| happy-core:interview-me / toi-to-mikiwame | happy-core:identify-decision-critical-unknowns |
+| happy-core:sen-no-sen-to-go-no-sen / sennosen-to-gonosen | happy-core:sequence-handoffs-and-dependencies |
 
 旧IDのaliasはない。保存済みの明示呼出し、リンク、個別コピーは利用者が管理する範囲で確認し、新配置へ切り替える。移動元pluginも更新し、旧登録が残る場合は対象skillだけを無効化・削除する。他のpreview skillやhome設定は削除しない。cacheを手で編集して移行済みにしない。
 

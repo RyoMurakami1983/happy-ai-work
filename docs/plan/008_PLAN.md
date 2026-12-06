@@ -40,8 +40,8 @@ Issue [#33](https://github.com/RyoMurakami1983/happy-ai-work/issues/33) の共�
 
 - Type: AFK
 - Depends on: なし
-- Done: `home-bootstrap/assets/AGENTS.md` の第一項目に段階判断があり、既存方針と6項目を保持する。
-- Test surface: 配布テンプレート、`home_bootstrap.py --dry-run`、既存home-bootstrap test。
+- Done: Codexホーム用の配布テンプレートの第一項目に段階判断があり、既存方針と6項目を保持する。 [配布テンプレート](../../plugins/happy-core/skills/configure-codex-home-agents-and-hooks/assets/AGENTS.md)
+- Test surface: 配布テンプレート、`home_bootstrap.py --dry-run`、既存のCodexホーム導入テスト。
 - First test: 更新後の管理領域を一時ファイルへ反映し、管理外内容を保持する既存testを確認する。
 - RED command: 該当なし。文言変更のため、新しい文字列一致testを作らない。
 - RED expectation: 該当なし。
@@ -64,7 +64,7 @@ Issue [#33](https://github.com/RyoMurakami1983/happy-ai-work/issues/33) の共�
 
 ## Individual Home Application
 
-実ホームはrepo外の別対象。利用者が適用を明示した場合、`home-bootstrap` のdry-runで対象と差分を示し、承認範囲に従ってbackup付きで適用・再読する。配布テンプレートの更新だけではこの段階を完了扱いにしない。
+実ホームはrepo外の別対象。利用者が適用を明示した場合、`configure-codex-home-agents-and-hooks` のdry-runで対象と差分を示し、承認範囲に従ってbackup付きで適用・再読する。配布テンプレートの更新だけではこの段階を完了扱いにしない。
 
 ## Verification So Far
 

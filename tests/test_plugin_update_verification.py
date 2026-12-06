@@ -26,7 +26,7 @@ class PluginUpdateVerificationTests(unittest.TestCase):
         self.source = Path(self.directory.name) / "source"
         self.installed = Path(self.directory.name) / "installed"
         self.populate_samples("happy-core")
-        self.skill = "skills/home-bootstrap/assets/AGENTS.md"
+        self.skill = "skills/configure-codex-home-agents-and-hooks/assets/AGENTS.md"
 
     def populate_samples(self, plugin):
         for root in (self.source, self.installed):
@@ -49,13 +49,26 @@ class PluginUpdateVerificationTests(unittest.TestCase):
                 with self.subTest(plugin=plugin, absent_path=relative):
                     self.assertFalse((root / plugin / relative).exists())
 
-    def test_core_rename_checks_new_files_and_rejects_old_entrypoint(self):
-        self.assertIn("skills/toi-to-mikiwame/SKILL.md", SAMPLES["happy-core"])
+    def test_core_rename_checks_new_files_and_rejects_old_entrypoints(self):
+        renames = {
+            "home-bootstrap": "configure-codex-home-agents-and-hooks",
+            "iwakan-to-omoi": "understand-intent-behind-concerns",
+            "kime-zanshin": "verify-completion-and-recover-from-failure",
+            "mokuteki-to-michi": "choose-path-to-goal",
+            "sennosen-to-gonosen": "sequence-handoffs-and-dependencies",
+            "tanka-to-haiku": "refine-without-losing-meaning",
+            "toi-to-mikiwame": "identify-decision-critical-unknowns",
+            "yohaku": "preserve-room-to-think-and-change",
+        }
+        for old, new in renames.items():
+            with self.subTest(skill=new):
+                self.assertIn(f"skills/{new}/SKILL.md", SAMPLES["happy-core"])
+                self.assertIn(f"skills/{new}/agents/openai.yaml", SAMPLES["happy-core"])
+                self.assertIn(f"skills/{old}", ABSENT_PATHS["happy-core"])
         self.assertIn("skills/interview-me", ABSENT_PATHS["happy-core"])
 
     def test_rearchitecture_samples_and_retired_paths_are_covered(self):
         expected = {
-            "happy-core": ("iwakan-to-omoi", "mokuteki-to-michi", "sennosen-to-gonosen"),
             "happy-coding": ("interview-with-docs", "to-prd", "technical-design"),
             "happy-improvement": ("furikaeri",),
         }
@@ -78,13 +91,11 @@ class PluginUpdateVerificationTests(unittest.TestCase):
         self.assertTrue(set(PLANNING_SAMPLES).issubset(SAMPLES["happy-coding"]))
         self.assertIn("skills/implementation-plan", ABSENT_PATHS["happy-coding"])
 
-    def test_stale_or_missing_moved_skill_cannot_match_core(self):
-        for relative in ("skills/tanka-to-haiku/SKILL.md", "skills/tanka-to-haiku/agents/openai.yaml",
-                         "skills/yohaku/SKILL.md", "skills/kime-zanshin/SKILL.md",
-                         "skills/kime-zanshin/agents/openai.yaml"):
+    def test_stale_or_missing_core_sample_cannot_match(self):
+        for relative in SAMPLES["happy-core"]:
             with self.subTest(file=relative):
                 path = self.installed / relative
-                path.write_text("stale preview copy", encoding="utf-8")
+                path.write_text("stale core copy", encoding="utf-8")
                 report = self.report()
                 self.assertEqual(report["status"], "mismatch")
                 self.assertEqual([entry["file"] for entry in report["files"] if not entry["matches"]], [relative])

@@ -43,19 +43,19 @@ plugin配下を変更したPRでは、CIが対象pluginのversion増加を自動
 
 | 判断軸 | 見るもの |
 | --- | --- |
-| [目的と道](plugins/happy-core/skills/mokuteki-to-michi/SKILL.md) | 到達したい状態から、限られた力で届く道を選び直せているか |
-| [先の先と後の先](plugins/happy-core/skills/sennosen-to-gonosen/SKILL.md) | 相手に価値が届くまでの流れを見て、今すり合わせること・進めること・待つことを選べているか |
-| [問いと見極め](plugins/happy-core/skills/toi-to-mikiwame/SKILL.md) (`toi-to-mikiwame`) | 何を確かめれば選べるか、十分に分かっているか |
-| [違和感と想い](plugins/happy-core/skills/iwakan-to-omoi/SKILL.md) | 自他の望みや引っかかりを見落としていないか |
-| [余白](plugins/happy-core/skills/yohaku/SKILL.md) | 必要十分なものを保ち、次に考え・選び・変える余地があるか |
-| [極めと残心](plugins/happy-core/skills/kime-zanshin/SKILL.md) | 必要な時機に結果が届き、その後を確かめ立て直せるか |
-| [短歌と俳句](plugins/happy-core/skills/tanka-to-haiku/SKILL.md) | 核と関係が、意味を薄めない形で届くか |
+| [目的と道](plugins/happy-core/skills/choose-path-to-goal/SKILL.md) | 到達したい状態から、限られた力で届く道を選び直せているか |
+| [先の先と後の先](plugins/happy-core/skills/sequence-handoffs-and-dependencies/SKILL.md) | 相手に価値が届くまでの流れを見て、今すり合わせること・進めること・待つことを選べているか |
+| [問いと見極め](plugins/happy-core/skills/identify-decision-critical-unknowns/SKILL.md) | 何を確かめれば選べるか、十分に分かっているか |
+| [違和感と想い](plugins/happy-core/skills/understand-intent-behind-concerns/SKILL.md) | 自他の望みや引っかかりを見落としていないか |
+| [余白](plugins/happy-core/skills/preserve-room-to-think-and-change/SKILL.md) | 必要十分なものを保ち、次に考え・選び・変える余地があるか |
+| [極めと残心](plugins/happy-core/skills/verify-completion-and-recover-from-failure/SKILL.md) | 必要な時機に結果が届き、その後を確かめ立て直せるか |
+| [短歌と俳句](plugins/happy-core/skills/refine-without-losing-meaning/SKILL.md) | 核と関係が、意味を薄めない形で届くか |
 
-[home-bootstrap](plugins/happy-core/skills/home-bootstrap/SKILL.md)は判断軸ではなく、共通方針をhomeへ安全に届ける導入機能です。home設定は別途明示承認の対象です。
+[Home Bootstrap](plugins/happy-core/skills/configure-codex-home-agents-and-hooks/SKILL.md)は、共通方針をhomeへ安全に届ける導入機能です。home設定は別途明示承認の対象です。
 
 各判断軸の本文を正本とし、この一覧は選ぶための見取り図です。全軸を毎回使う順序表ではありません。実務で必要な軸を読み、観察できる過程と結果に照らして使います。コア同士の一律の優先順位は設けず、依頼の目的・制約に照らし、所有者の判断が必要な衝突は確認します。coreはpreview対象外ですが、採用と実利用での効果実証は別です。
 
-旧previewの短歌と俳句・余白・極めと残心を利用していた場合はcoreとpreviewを更新し、明示呼出しのnamespaceをcoreへ変更してください。古い登録が残れば旧skillのみ無効化・削除し、他のpreview skillまで削除しないでください。短歌と俳句の[過去の移行と検証範囲](docs/design/018_SKILL_COMPRESSION_AND_TANKA_MIGRATION.md)は当時の記録として維持します。
+旧previewの短歌と俳句・余白・極めと残心を利用していた場合はcoreとpreviewを更新し、明示呼出しを`happy-core`の[新しいID](#happy-coreのid移行)へ変更してください。古い登録が残れば旧skillのみ無効化・削除し、他のpreview skillまで削除しないでください。短歌と俳句の[過去の移行と検証範囲](docs/design/018_SKILL_COMPRESSION_AND_TANKA_MIGRATION.md)は当時の記録です。
 
 ### happy-coding
 
@@ -133,7 +133,7 @@ WPF・WebView2・TypeScript連携の初版は[試用条件と検証範囲](docs/
 
 Codex全体へ適用する指示は、通常 `~/.codex/AGENTS.md` に置きます。Windowsでは `%USERPROFILE%\.codex\AGENTS.md` です。
 
-`home-bootstrap` は既存内容を全置換せず、管理対象マーカー内だけを更新します。最初に必ずdry-runします。
+`configure-codex-home-agents-and-hooks` は既存内容を全置換せず、管理対象マーカー内だけを更新します。最初に必ずdry-runします。
 
 基本方針には、相談・Issue選択・要求合意と実装開始の許可を区別する指示を置きます。工程の詳細はskillsが担当し、PRDから直接実装へ渡す場合も、省略理由を説明してその内容での実装可否を確認します。同じ範囲で取得済みの許可は聞き直しません。垂直スライスと短縮条件は[共通reference](plugins/happy-coding/skills/implement/references/vertical-slice.md)を参照します。
 
@@ -142,7 +142,7 @@ Codex全体へ適用する指示は、通常 `~/.codex/AGENTS.md` に置きま�
 初回導入またはGit設定の依頼時には、CodexのGit設定へ貼り付ける3つの指示文と自動マージの設定を案内します。共通方針だけの更新ではその差分に絞ります。Hooksは未設定を許容し、候補の影響と差分を確認してから明示承認された項目だけを設定します。
 
 ```powershell
-uv run --no-project --python 3.14 python plugins/happy-core/skills/home-bootstrap/scripts/home_bootstrap.py --dry-run
+uv run --no-project --python 3.14 python plugins/happy-core/skills/configure-codex-home-agents-and-hooks/scripts/home_bootstrap.py --dry-run
 ```
 
 ## 開発
@@ -166,18 +166,29 @@ ADR 0012 に基づく配置変更と、後続の「違和感と想い」の定�
 - `workspace-bootstrap`、`github-issue`: happy-core → happy-coding。
 - `improvement-loop`、`happy-add-issue`、`skill-eval`: happy-core → 任意導入のhappy-improvement。
 - `yohaku`、`kime-zanshin`: happy-preview → happy-core。
-- core/coding/previewを更新し、明示呼出しのnamespaceを新配置へ切り替えてください。移動元の古い登録が残る場合はそのskillのみ無効化・削除し、他のpreview skillまで削除しないでください。自動削除は保証されません。
+- core/coding/previewを更新し、明示呼出しを新配置のnamespaceとIDへ切り替えてください。移動元の古い登録が残る場合はそのskillのみ無効化・削除し、他のpreview skillまで削除しないでください。自動削除は保証されません。
 - 改善・評価・Happy AI Workへのfeedback専用skillが必要な利用者だけhappy-improvementを追加します。一般利用者への自動導入やアクセス制限は行いません。
 - `furikaeri`: happy-core → happy-improvement。IDは維持し、表示名を「ふりかえり」にします。coreには判断軸`iwakan-to-omoi`（違和感と想い）を追加しました。その後、余白とコア全体の役割・境界も同じPRで整理しました。
 
 ### 任意導入の機能境界と未確認
 
-`furikaeri`と`improvement-loop`は同じ任意pluginに置きます。coreの`iwakan-to-omoi`は改善pluginを呼ばず単独で判断軸として使えます。furikaeriは実務に即した判断を本文へ織り込み、coreの参照や導入を前提にしません。導入済みCodexでの動作と効果は未確認です。
+`furikaeri`と`improvement-loop`は同じ任意pluginに置きます。coreの`understand-intent-behind-concerns`は改善pluginを呼ばず単独で判断軸として使えます。furikaeriは実務に即した判断を本文へ織り込み、coreの参照や導入を前提にしません。導入済みCodexでの動作と効果は未確認です。
 
 通常の実装backlogを整理する`github-issue`はhappy-codingへ移し、標準のcore＋coding導入で配布します。軽いHappy AI Work feedbackへの委譲先`happy-add-issue`は任意plugin側です。未導入なら導入待ちせず元の仕事を閉じる本文上の契約はありますが、実行時の動作は未検証です。
 
-### 問いと見極めの名称移行
+### happy-coreのID移行
 
-旧`interview-me`は`toi-to-mikiwame`（問いと見極め）へ改名しました。旧IDのaliasはありません。利用先に残る明示呼出しは`$toi-to-mikiwame`へ更新してください。過去の評価記録の名称は当時のまま保持しています。
+スキルの用途がIDから伝わるように、8件の識別子を更新しました。保存済みの明示呼出しやリンクは新IDに置き換えてください。
 
-移動・改名の対応表と未導入時の確認範囲は[今回の移行確認](docs/plugin-update-verification.md#スキル再配置の移行確認adr-0012)を参照してください。
+| 表示名 | 旧ID | 新ID |
+| --- | --- | --- |
+| 目的と道 | `mokuteki-to-michi` | `choose-path-to-goal` |
+| 問いと見極め | `toi-to-mikiwame` | `identify-decision-critical-unknowns` |
+| 違和感と想い | `iwakan-to-omoi` | `understand-intent-behind-concerns` |
+| 先の先と後の先 | `sennosen-to-gonosen` | `sequence-handoffs-and-dependencies` |
+| 極めと残心 | `kime-zanshin` | `verify-completion-and-recover-from-failure` |
+| 余白 | `yohaku` | `preserve-room-to-think-and-change` |
+| 短歌と俳句 | `tanka-to-haiku` | `refine-without-losing-meaning` |
+| Home Bootstrap | `home-bootstrap` | `configure-codex-home-agents-and-hooks` |
+
+以前の `interview-me` も `identify-decision-critical-unknowns` に置き換えてください。旧IDのaliasは配布しません。更新の確認範囲は[配布・更新の確認手順](docs/plugin-update-verification.md#スキル再配置の移行確認adr-0012)を参照してください。
