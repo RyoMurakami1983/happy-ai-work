@@ -357,7 +357,8 @@ def plan(root: Path, initialize: bool = False, migrate_legacy: bool = False) -> 
     body = {'target': str(root), 'detected': state, 'trusted_bundle': str(bundle),
             'migrate_legacy': migrate_legacy, 'changes': changes, 'conflicts': conflicts,
             'scanner': {
-                'candidate': scanner, 'managed': managed, 'minimum_version': '.'.join(map(str, SCANNER['MINIMUM_GITLEAKS'])),
+                'candidate': scanner, 'managed': managed,
+                'minimum_version': '.'.join(map(str, SCANNER['MINIMUM_GITLEAKS'])),
                 'download_if_needed': None if managed else release,
                 'install_directory': str(tools),
             }}
