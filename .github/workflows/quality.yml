@@ -58,6 +58,7 @@ jobs:
           }
           $destination >> $env:GITHUB_PATH
           "GITLEAKS_TEST_BINARY=$binary" >> $env:GITHUB_ENV
+          "GITLEAKS_TEST_ARCHIVE=$archive" >> $env:GITHUB_ENV
       - run: uv run --script scripts/validate_quality.py
       - run: python scripts/validate_constitution.py --check-remote
         env:
