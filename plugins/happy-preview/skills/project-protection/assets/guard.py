@@ -9,7 +9,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-
 GITLEAKS_VERSION = '8.30.1'
 MINIMUM_GITLEAKS = (8, 24, 0)
 # Official release archive SHA-256 followed by the SHA-256 of its executable.
