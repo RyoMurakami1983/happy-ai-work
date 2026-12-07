@@ -20,6 +20,76 @@ protection = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(protection)
 
 
+GLOBAL_DISPATCH_ENTRY = rb"""#!/bin/sh
+exec "${0%/*}/dispatch" "${0##*/}" "$@"
+"""
+GLOBAL_DISPATCH = (
+    rb"""#!/bin/sh
+event=$1
+shift
+
+if ! common_dir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+    # Git can invoke reference-transaction while its repository is being initialized.
+    if test "$event" = pre-push; then
+        printf '%s\n' 'Git main push guard: unable to resolve the repository Git directory.' >&2
+        exit 1
+    fi
+    common_dir=${GIT_COMMON_DIR:-${GIT_DIR:-}}
+    test -n "$common_dir" || exit 0
+fi
+original_hook="$common_dir/hooks/$event"
+
+if test "$event" = pre-push; then
+    # Keep the original bytes and arguments available for the repository hook.
+    input=$(mktemp) || exit 1
+    trap 'rm -f -- "$input"' EXIT
+    trap 'exit 1' HUP INT TERM
+    cat >"$input" || exit 1
+
+    while IFS=' ' read -r local_ref local_oid remote_ref remote_oid; do
+        if test "$remote_ref" = refs/heads/main; then
+"""
+    b"            printf '%s\\n' 'Git main push guard: updates to refs/heads/main are blocked. "
+    b"Push a feature branch and open a pull request.' >&2\n"
+    rb"""            exit 1
+        fi
+    done <"$input"
+
+    if test -f "$original_hook" && test -x "$original_hook"; then
+        "$original_hook" "$@" <"$input"
+        exit $?
+    fi
+    exit 0
+fi
+
+if test -f "$original_hook" && test -x "$original_hook"; then
+    exec "$original_hook" "$@"
+fi
+
+case "$event" in
+    push-to-checkout)
+        # Git uses this hook instead of its built-in updateInstead behavior.
+        cd "$GIT_WORK_TREE" || exit 1
+        git update-index -q --ignore-submodules --refresh || exit 1
+        git diff-files --quiet --ignore-submodules -- || exit 1
+        if git rev-parse --verify --quiet HEAD >/dev/null; then
+            base=HEAD
+        else
+            base=$(git hash-object -t tree --stdin </dev/null) || exit 1
+        fi
+        git diff-index --quiet --cached --ignore-submodules "$base" -- || exit 1
+        exec git read-tree -u -m "$1"
+        ;;
+    proc-receive|fsmonitor-watchman)
+        # These hook protocols need a real handler when selected.
+        exit 1
+        ;;
+esac
+exit 0
+"""
+)
+
+
 def scanner_result(status, path=None, version=None):
     return {'status': status, 'path': str(path) if path is not None else None, 'version': version}
 
@@ -511,6 +581,149 @@ class ProtectionTests(unittest.TestCase):
         self.assertEqual(self.install()['local_configuration'], 'pass')
         self.assertFalse((self.root / '.git/hooks/pre-commit').exists())
 
+    def configure_global_dispatch(self):
+        self.git('init', '--template=', '-b', 'main')
+        directory = Path(self.temp.name) / 'main-push-guard'
+        directory.mkdir()
+        files = {'dispatch': GLOBAL_DISPATCH, 'pre-commit': GLOBAL_DISPATCH_ENTRY,
+                 'pre-push': GLOBAL_DISPATCH_ENTRY, 'post-checkout': GLOBAL_DISPATCH_ENTRY}
+        for name, content in files.items():
+            path = directory / name
+            path.write_bytes(content)
+            path.chmod(0o755)
+        self.git('config', '--global', 'core.hooksPath', directory.as_posix())
+        return directory
+
+    def test_global_dispatch_activates_only_requested_repo_hooks(self):
+        dispatcher = self.configure_global_dispatch()
+        global_config = Path(os.environ['GIT_CONFIG_GLOBAL'])
+        config = self.root / '.git/config'
+        original_global = global_config.read_bytes()
+        original_local = config.read_bytes()
+        original_dispatcher = {file.name: file.read_bytes() for file in dispatcher.iterdir()}
+        hooks = self.root / '.git/hooks'
+        hooks.mkdir(exist_ok=True)
+        other_hook = hooks / 'post-checkout'
+        other_hook.write_bytes(b'#!/bin/sh\nexit 0\n')
+        other_hook.chmod(0o755)
+        original_other_hook = other_hook.read_bytes()
+
+        self.assertTrue(protection.plan(self.root)['conflicts'])
+        proposal = protection.plan(self.root, via_global_dispatch=True)
+        self.assertEqual(proposal['conflicts'], [])
+        report = protection.apply(self.root, proposal['plan_hash'], via_global_dispatch=True)
+        self.assertEqual(report['local_configuration'], 'pass')
+        self.assertEqual(protection.doctor(self.root, via_global_dispatch=True)['local_configuration'], 'pass')
+        bundle = Path(proposal['trusted_bundle'])
+        self.assertEqual((bundle / 'global-dispatch-active').read_bytes(), b'active\n')
+        self.assertTrue((hooks / 'pre-commit').is_file())
+        self.assertTrue((hooks / 'pre-push').is_file())
+        self.assertEqual(other_hook.read_bytes(), original_other_hook)
+        self.assertEqual(config.read_bytes(), original_local)
+        self.assertEqual(global_config.read_bytes(), original_global)
+        self.assertEqual({file.name: file.read_bytes() for file in dispatcher.iterdir()}, original_dispatcher)
+
+    def test_global_dispatch_refuses_unmanaged_repo_hook(self):
+        self.configure_global_dispatch()
+        config = self.root / '.git/config'
+        original = config.read_bytes()
+        hook = self.root / '.git/hooks/pre-commit'
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_bytes(b'#!/bin/sh\nexit 0\n')
+        hook.chmod(0o755)
+        original_hook = hook.read_bytes()
+
+        proposal = protection.plan(self.root, via_global_dispatch=True)
+        self.assertTrue(proposal['conflicts'])
+        with self.assertRaises(RuntimeError):
+            protection.apply(self.root, proposal['plan_hash'], via_global_dispatch=True)
+        self.assertEqual(config.read_bytes(), original)
+        self.assertEqual(hook.read_bytes(), original_hook)
+        self.assertFalse((hook.parent / 'pre-push').exists())
+
+    @unittest.skipUnless(sys.platform == 'win32', 'Windows junction integration')
+    def test_global_dispatch_refuses_junction_at_repo_hooks(self):
+        self.configure_global_dispatch()
+        hook_directory = self.root / '.git/hooks'
+        outside = Path(self.temp.name) / 'outside-hooks'
+        outside.mkdir()
+        self.assertEqual(hook_directory.parent.resolve(), (self.root / '.git').resolve())
+        self.assertFalse(hook_directory.exists())
+        result = subprocess.run(
+            ['cmd.exe', '/d', '/c', 'mklink', '/J', str(hook_directory), str(outside)],
+            text=True, capture_output=True, timeout=15,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+        try:
+            proposal = protection.plan(self.root, via_global_dispatch=True)
+            self.assertTrue(any('hooks directory' in error for error in proposal['conflicts']))
+            with self.assertRaises(RuntimeError):
+                protection.apply(self.root, proposal['plan_hash'], via_global_dispatch=True)
+            self.assertEqual(list(outside.iterdir()), [])
+        finally:
+            hook_directory.rmdir()
+
+    def test_global_dispatch_refuses_changed_global_dispatcher(self):
+        dispatcher = self.configure_global_dispatch()
+        config = self.root / '.git/config'
+        original = config.read_bytes()
+        proposal = protection.plan(self.root, via_global_dispatch=True)
+        self.assertEqual(proposal['conflicts'], [])
+
+        (dispatcher / 'dispatch').write_bytes(GLOBAL_DISPATCH + b'\n')
+        changed = protection.plan(self.root, via_global_dispatch=True)
+        self.assertTrue(changed['conflicts'])
+        with self.assertRaises(RuntimeError):
+            protection.apply(self.root, proposal['plan_hash'], via_global_dispatch=True)
+        self.assertEqual(config.read_bytes(), original)
+        self.assertFalse((self.root / '.git/hooks/pre-commit').exists())
+
+    def test_global_dispatch_requires_a_fresh_plan_after_target_changes(self):
+        self.configure_global_dispatch()
+        config = self.root / '.git/config'
+        original = config.read_bytes()
+        proposal = protection.plan(self.root, via_global_dispatch=True)
+        (self.root / 'package.json').write_text('{}')
+        changed = protection.plan(self.root, via_global_dispatch=True)
+        self.assertEqual(changed['conflicts'], [])
+        self.assertNotEqual(changed['plan_hash'], proposal['plan_hash'])
+        with self.assertRaises(RuntimeError):
+            protection.apply(self.root, proposal['plan_hash'], via_global_dispatch=True)
+        self.assertEqual(config.read_bytes(), original)
+        self.assertFalse((self.root / '.git/hooks/pre-commit').exists())
+
+    def test_global_dispatch_rejects_altered_path_spelling_and_repository_redirects(self):
+        dispatcher = self.configure_global_dispatch()
+        global_config = Path(os.environ['GIT_CONFIG_GLOBAL'])
+        self.git('config', '--global', 'core.hooksPath', dispatcher.as_posix() + ' ')
+        configured = global_config.read_bytes()
+        proposal = protection.plan(self.root, via_global_dispatch=True)
+        self.assertTrue(proposal['conflicts'])
+        self.assertEqual(configured, global_config.read_bytes())
+        with patch.dict(os.environ, {'GIT_DIR': str(self.root / '.git')}):
+            with self.assertRaisesRegex(RuntimeError, 'Git directory overrides'):
+                protection.plan(self.root, via_global_dispatch=True)
+
+    def test_global_dispatch_scanner_startup_failure_leaves_hooks_inactive(self):
+        self.configure_global_dispatch()
+        config = self.root / '.git/config'
+        original = config.read_bytes()
+        proposal = protection.plan(self.root, via_global_dispatch=True)
+        failed = scanner_result('error', self.scanner) | {'reason': 'Gitleaks could not start'}
+        with (
+            patch.object(protection, 'scanner_status', return_value=failed),
+            patch.object(protection, 'download_scanner') as download,
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'Gitleaks could not start'):
+                protection.apply(self.root, proposal['plan_hash'], via_global_dispatch=True)
+            download.assert_not_called()
+
+        bundle = Path(proposal['trusted_bundle'])
+        self.assertEqual(config.read_bytes(), original)
+        self.assertFalse((bundle / 'global-dispatch-active').exists())
+        self.assertFalse((self.root / '.git/hooks/pre-commit').exists())
+        self.assertFalse((self.root / '.git/hooks/pre-push').exists())
+
     def commit_dummy_scanner_rule(self):
         (self.root / '.gitleaks.toml').write_text(
             "[[rules]]\nid = 'synthetic-test'\ndescription = 'not a real secret'\n"
@@ -535,6 +748,50 @@ class ProtectionTests(unittest.TestCase):
         self.assertEqual(report['scanner']['status'], 'ready')
         self.assertEqual(Path(report['scanner']['path']).resolve(), binary)
         self.assertFalse((self.bundle() / 'tools' / binary.name).exists())
+        self.assert_real_scanner_git_hooks('Push destination main is blocked')
+
+    @unittest.skipUnless(os.environ.get('GITLEAKS_TEST_BINARY'), 'optional real Gitleaks integration')
+    def test_global_dispatch_real_scanner_staged_dummy_and_push_history(self):
+        self.assets_patch.stop()
+        self.scanner_patch.stop()
+        binary = Path(os.environ['GITLEAKS_TEST_BINARY']).resolve(strict=True)
+        os.environ['PATH'] = str(binary.parent) + os.pathsep + os.environ['PATH']
+        self.configure_global_dispatch()
+        config = self.root / '.git/config'
+        global_config = Path(os.environ['GIT_CONFIG_GLOBAL'])
+        original_config = config.read_bytes()
+        original_global = global_config.read_bytes()
+        self.assertTrue(protection.plan(self.root)['conflicts'])
+        def cli(action, *options):
+            result = subprocess.run(
+                [sys.executable, '-I', '-B', str(SKILL / 'scripts/project_protection.py'),
+                 action, str(self.root), '--via-global-dispatch', *options],
+                capture_output=True, encoding='utf-8', timeout=90,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+            return json.loads(result.stdout)
+
+        proposal = cli('plan')
+        self.assertEqual(proposal['conflicts'], [])
+        self.assertFalse(proposal['global_dispatch']['active'])
+        report = cli('bootstrap', '--apply', proposal['plan_hash'])
+        self.assertEqual(report['local_configuration'], 'pass')
+        self.assertEqual(cli('doctor')['local_configuration'], 'pass')
+        self.assertEqual(Path(report['scanner']['path']).resolve(), binary)
+
+        marker = Path(proposal['trusted_bundle']) / 'global-dispatch-active'
+        marker.unlink()
+        self.assertEqual(cli('doctor')['local_configuration'], 'fail')
+        self.git('commit', '--allow-empty', '-m', 'interrupted setup', expected=1,
+                 expected_error='global dispatch is not active')
+        retry = cli('plan')
+        self.assertEqual(cli('bootstrap', '--apply', retry['plan_hash'])['local_configuration'], 'pass')
+        self.assert_real_scanner_git_hooks('Git main push guard: updates to refs/heads/main are blocked')
+
+        self.assertEqual(config.read_bytes(), original_config)
+        self.assertEqual(global_config.read_bytes(), original_global)
+
+    def assert_real_scanner_git_hooks(self, main_push_error):
         self.git(
             'commit', '--allow-empty', '-m', 'reject main commit',
             expected=1, expected_error='Ordinary commits on main are blocked',
@@ -553,7 +810,7 @@ class ProtectionTests(unittest.TestCase):
         self.assertEqual(self.git('--git-dir', remote, 'rev-parse', 'refs/heads/feature'), clean_head)
         self.git(
             'push', remote, 'HEAD:refs/heads/main',
-            expected=1, expected_error='Push destination main is blocked',
+            expected=1, expected_error=main_push_error,
         )
         self.git('--git-dir', remote, 'show-ref', '--verify', '--quiet', 'refs/heads/main', expected=1)
         dummy.write_text('PROTECTION_TEST_' + 'DUMMY')

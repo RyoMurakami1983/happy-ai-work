@@ -8,6 +8,7 @@ import json
 import os
 import runpy
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
@@ -19,6 +20,15 @@ from urllib.request import urlopen
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 SCANNER = runpy.run_path(str(ASSETS / 'guard.py'))
+GLOBAL_ENTRY = 'b234d804efc54f77621e332039ff5ff99b2f64a566c9edfc6fb16755b59920f5'
+GLOBAL_DISPATCH_DIGESTS = {
+    'dispatch': '6276f1d6b486a8423fa1b7a84ff2e9d8c2c7f040391bb35d219d3c9e18356779',
+    'pre-commit': GLOBAL_ENTRY,
+    'pre-push': GLOBAL_ENTRY,
+}
+DELEGATED_EVENTS = ('pre-commit', 'pre-push')
+DISPATCH_MARKER = 'global-dispatch-active'
+DISPATCH_ENABLED = b'active\n'
 PREVIOUS_BUNDLE = 'b0dacd51e14a75c9a4bc6f9983efc87da0338f266fe556be31de4f3c063920d8'
 PREVIOUS_DIGESTS = {
     'manifest.json': PREVIOUS_BUNDLE,
@@ -35,7 +45,16 @@ LEGACY_DIGESTS = {
 
 
 def linked(path: Path) -> bool:
-    return path.is_symlink() or (hasattr(path, 'is_junction') and path.is_junction())
+    if path.is_symlink():
+        return True
+    if hasattr(path, 'is_junction'):
+        return path.is_junction()
+    if sys.platform == 'win32':
+        try:
+            return path.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+        except FileNotFoundError:
+            pass
+    return False
 
 
 def linked_ancestor(path: Path) -> bool:
@@ -274,8 +293,118 @@ def install_scanner(bundle: Path, release: dict, files: dict[str, bytes]) -> Non
         temporary.unlink()
 
 
-def plan(root: Path, initialize: bool = False, migrate_legacy: bool = False) -> dict:
+
+def global_dispatch_directory(root: Path, state: dict) -> Path:
+    if not state['repository']:
+        raise RuntimeError('Global dispatch requires an existing Git repository')
+    config = subprocess.run(
+        [git_executable(root), '-C', str(root), 'config', '--show-scope', '--show-origin',
+         '--get-all', 'core.hooksPath'],
+        capture_output=True, text=True, encoding='utf-8', timeout=10,
+    )
+    record, newline, rest = config.stdout.partition('\n')
+    actual_path = record.rpartition('\t')[2]
+    if (config.returncode or not newline or rest or not record.startswith('global\tfile:')
+            or record.removeprefix('global\t') != state['hooks_config']
+            or actual_path != state['hooks_path']):
+        raise RuntimeError('Global dispatch requires exactly one file-backed global core.hooksPath')
+    directory = Path(state['hooks_path'] or '')
+    if not directory.is_absolute() or linked_ancestor(directory) or not directory.is_dir():
+        raise RuntimeError('Global hooks directory must be an absolute directory without symlinks/junctions')
+    worktrees = {root, *(Path(path).resolve() for path in state['worktrees'])}
+    if any(directory.resolve().is_relative_to(worktree) for worktree in worktrees):
+        raise RuntimeError('Global hooks directory is inside a worktree')
+    for name, digest in GLOBAL_DISPATCH_DIGESTS.items():
+        hook = directory / name
+        if (linked(hook) or not hook.is_file() or not os.access(hook, os.X_OK)
+                or hashlib.sha256(hook.read_bytes()).hexdigest() != digest):
+            raise RuntimeError(f'Unrecognized global hook dispatcher asset: {name}')
+    return directory
+
+
+def delegate_script(bundle: Path, event: str) -> bytes:
+    return (
+        '#!/bin/sh\n'
+        'base="$' f'{{0%/*}}/../project-protection/{bundle.name}"\n'
+        f'if ! test -f "$base/{DISPATCH_MARKER}" || '
+        f'! IFS= read -r activation <"$base/{DISPATCH_MARKER}" || test "$activation" != active; then\n'
+        '    printf "%s\\n" "Project Protection: global dispatch is not active; inspect the plan." >&2\n'
+        '    exit 1\n'
+        'fi\n'
+        f'exec "$base/hooks/{event}" "$@"\n'
+    ).encode()
+
+
+def plan_delegates(root: Path, state: dict, bundle: Path, changes: list, conflicts: list) -> dict:
+    report = {'directory': None, 'active': False}
+    try:
+        directory = global_dispatch_directory(root, state)
+    except (OSError, RuntimeError) as error:
+        conflicts.append(str(error))
+        return report
+    report['directory'] = str(directory)
+    marker = bundle / DISPATCH_MARKER
+    marked = os.path.lexists(marker)
+    if linked_ancestor(marker) or (marked and (not marker.is_file() or marker.read_bytes() != DISPATCH_ENABLED)):
+        conflicts.append('Invalid global dispatch activation marker; reconcile manually')
+    elif not marked and len(state['worktrees']) > 1:
+        conflicts.append('Global dispatch activation would affect multiple worktrees; reconcile manually')
+    destination = Path(state['common_directory']) / 'hooks'
+    if linked_ancestor(destination) or (destination.exists() and not destination.is_dir()):
+        conflicts.append('Repository hooks directory is not a trusted directory')
+        return report
+    for event in DELEGATED_EVENTS:
+        path = destination / event
+        content = delegate_script(bundle, event)
+        if linked(path):
+            conflicts.append(f'{event}: repository delegate is a symlink/junction')
+        elif path.exists():
+            if not path.is_file() or path.read_bytes() != content or not os.access(path, os.X_OK):
+                conflicts.append(f'{event}: existing repository hook must be preserved')
+        elif marked:
+            conflicts.append(f'{event}: active repository delegate is missing')
+        else:
+            changes.append({'path': str(path), 'content': content.decode()})
+    if not marked:
+        changes.append({'operation': 'activate verified repository delegates', 'marker': str(marker)})
+    report['active'] = marked and not conflicts
+    return report
+
+
+def activate_delegates(root: Path, proposal: dict) -> None:
+    bundle = Path(proposal['trusted_bundle'])
+    scanner = scanner_status(root, bundle)
+    if scanner['status'] != 'ready':
+        raise RuntimeError(scanner.get('reason', 'Gitleaks is not ready; global dispatch was not activated'))
+    remaining = plan(root, via_global_dispatch=True)
+    expected = dict(proposal['detected'])
+    expected['legacy_hooks'] = sorted(set(expected['legacy_hooks']).union(DELEGATED_EVENTS))
+    destination = remaining['global_dispatch']
+    if (remaining['conflicts'] or any('path' in item for item in remaining['changes'])
+            or expected != remaining['detected']
+            or destination['directory'] != proposal['global_dispatch']['directory']):
+        raise RuntimeError('Hooks or Git configuration changed; global dispatch was not activated')
+    if destination['active']:
+        return
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=bundle.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(DISPATCH_ENABLED)
+        if linked_ancestor(bundle):
+            raise RuntimeError('Trusted bundle changed; global dispatch was not activated')
+        os.link(temporary, bundle / DISPATCH_MARKER)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def plan(
+    root: Path, initialize: bool = False, migrate_legacy: bool = False, *, via_global_dispatch: bool = False,
+) -> dict:
     root = root.resolve()
+    if via_global_dispatch and any(os.environ.get(key) for key in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR')):
+        raise RuntimeError('Global dispatch requires an explicit checkout without Git directory overrides')
     state = inventory(root)
     conflicts = []
     changes = []
@@ -295,18 +424,21 @@ def plan(root: Path, initialize: bool = False, migrate_legacy: bool = False) -> 
     legacy = state['hooks_path'] == '.githooks' and local_only
     previous = bundle.parent / PREVIOUS_BUNDLE
     previous_active = local_only and state['hooks_path'] == (previous / 'hooks').as_posix()
-    if migrate_legacy and not legacy:
+    if not via_global_dispatch and migrate_legacy and not legacy:
         conflicts.append('--migrate-legacy requires the single local v1 .githooks setting')
-    if legacy and migrate_legacy:
+    if via_global_dispatch:
+        if initialize or migrate_legacy:
+            conflicts.append('Global dispatch cannot be combined with --init or --migrate-legacy')
+    elif legacy and migrate_legacy:
         conflicts.extend(legacy_conflicts(root))
     elif previous_active:
         conflicts.extend(previous_bundle_conflicts(previous))
     elif config and (not local_only or state['hooks_path'] != hooks_path):
         conflicts.append('existing hooksPath: reconcile manually; v1 requires explicit --migrate-legacy')
-    activation = state['hooks_path'] != hooks_path
+    activation = not via_global_dispatch and state['hooks_path'] != hooks_path
     if activation and len(state['worktrees']) > 1:
         conflicts.append('activation would change shared worktree configuration: reconcile manually')
-    if state['legacy_hooks']:
+    if not via_global_dispatch and state['legacy_hooks']:
         conflicts.append('existing Git hooks: reconcile manually')
     # A separate Git directory inside a trackable checkout is not a trusted store.
     common = bundle.parent.parent
@@ -334,6 +466,8 @@ def plan(root: Path, initialize: bool = False, migrate_legacy: bool = False) -> 
                 conflicts.append('trusted bundle is not a directory')
             else:
                 allowed = set(files) | {'hooks'}
+                if via_global_dispatch:
+                    allowed.add(DISPATCH_MARKER)
                 if managed and release:
                     allowed.update({'managed-gitleaks', 'tools', 'tools/LICENSE', f"tools/{release['name']}"})
                 for path in bundle.rglob('*'):
@@ -354,6 +488,7 @@ def plan(root: Path, initialize: bool = False, migrate_legacy: bool = False) -> 
         changes.insert(0, {'operation': 'git init --template= -b main (do not copy template hooks)'})
     if activation:
         changes.append({'operation': 'git config --local core.hooksPath', 'value': hooks_path})
+    global_dispatch = plan_delegates(root, state, bundle, changes, conflicts) if via_global_dispatch else None
     body = {'target': str(root), 'detected': state, 'trusted_bundle': str(bundle),
             'migrate_legacy': migrate_legacy, 'changes': changes, 'conflicts': conflicts,
             'scanner': {
@@ -362,7 +497,9 @@ def plan(root: Path, initialize: bool = False, migrate_legacy: bool = False) -> 
                 'download_if_needed': None if managed else release,
                 'install_directory': str(tools),
             }}
-    if previous_active:
+    if via_global_dispatch:
+        body['global_dispatch'] = global_dispatch
+    elif previous_active:
         body['previous_bundle'] = str(previous)
     if legacy and migrate_legacy:
         body['legacy_files'] = 'preserved, not executed or chained; remove separately after review'
@@ -412,14 +549,18 @@ def activate_hooks(root: Path, expected: dict, migrate_legacy: bool = False) -> 
                     lock.unlink()
 
 
-def apply(root: Path, approved_hash: str, initialize: bool = False, migrate_legacy: bool = False) -> dict:
+def apply(
+    root: Path, approved_hash: str, initialize: bool = False, migrate_legacy: bool = False,
+    *, via_global_dispatch: bool = False,
+) -> dict:
     root = root.resolve()
-    proposal = plan(root, initialize, migrate_legacy)
+    proposal = plan(root, initialize, migrate_legacy, via_global_dispatch=via_global_dispatch)
     if proposal['conflicts'] or proposal['plan_hash'] != approved_hash:
         raise RuntimeError('Conflicting or changed plan; inspect and approve a fresh plan')
     bundle = Path(proposal['trusted_bundle'])
     scanner_files = prepare_scanner(root, bundle, proposal)
-    if plan(root, initialize, migrate_legacy)['plan_hash'] != approved_hash:
+    fresh = plan(root, initialize, migrate_legacy, via_global_dispatch=via_global_dispatch)
+    if fresh['plan_hash'] != approved_hash:
         raise RuntimeError('Plan changed during Gitleaks preparation; inspect and approve a fresh plan')
     if not proposal['detected']['repository']:
         git(root, 'init', '--template=', '-b', 'main')
@@ -429,29 +570,36 @@ def apply(root: Path, approved_hash: str, initialize: bool = False, migrate_lega
     for change in proposal['changes']:
         if 'path' in change:
             path = Path(change['path'])
+            if via_global_dispatch and linked_ancestor(path):
+                raise RuntimeError('Planned asset became a symlink/junction; global dispatch was not activated')
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open('xb') as stream:
                 stream.write(change['content'].encode())
             if path.parent.name == 'hooks':
                 path.chmod(0o755)
-    if proposal['detected']['hooks_path'] != (bundle / 'hooks').as_posix():
+    if via_global_dispatch:
+        activate_delegates(root, proposal)
+    elif proposal['detected']['hooks_path'] != (bundle / 'hooks').as_posix():
         activate_hooks(root, expected, migrate_legacy)
-    return doctor(root)
+    return doctor(root, via_global_dispatch=via_global_dispatch)
 
 
-def doctor(root: Path) -> dict:
+def doctor(root: Path, *, via_global_dispatch: bool = False) -> dict:
     root = root.resolve()
-    proposal = plan(root)
+    proposal = plan(root, via_global_dispatch=via_global_dispatch)
     runtime = 'python' if sys.platform == 'win32' else 'python3'
     scanner = scanner_status(root, Path(proposal['trusted_bundle']))
     tools = {runtime: bool(shutil.which(runtime)), 'gitleaks': scanner['status'] == 'ready'}
-    return {'target': str(root), 'applicability': proposal['detected'],
+    report = {'target': str(root), 'applicability': proposal['detected'],
             'local_configuration': 'pass' if not proposal['changes'] and not proposal['conflicts'] else 'fail',
             'conflicts': proposal['conflicts'],
             'missing_files': [x['path'] for x in proposal['changes'] if 'path' in x],
             'tools': tools, 'scanner': scanner, 'secret_scan': 'not_run',
             'local_validation': 'not_run',
             'remote_protection': 'unverified' if proposal['detected']['remotes'] else 'remote_not_created'}
+    if via_global_dispatch:
+        report['global_dispatch'] = proposal['global_dispatch']
+    return report
 
 
 def main() -> int:
@@ -459,7 +607,9 @@ def main() -> int:
     parser.add_argument('command', choices=['plan', 'bootstrap', 'doctor'])
     parser.add_argument('target', type=Path)
     parser.add_argument('--init', action='store_true', help='Include git init for a local folder')
-    parser.add_argument('--migrate-legacy', action='store_true', help='Explicitly replace the known v1 local setting')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--migrate-legacy', action='store_true', help='Explicitly replace the known v1 local setting')
+    mode.add_argument('--via-global-dispatch', action='store_true', help='Use the verified global main-push dispatcher')
     parser.add_argument('--apply', metavar='PLAN_HASH', help='Apply this reviewed plan only')
     args = parser.parse_args()
     root = args.target.resolve()
@@ -467,11 +617,15 @@ def main() -> int:
         if args.command == 'doctor':
             if args.apply or args.init or args.migrate_legacy:
                 parser.error('doctor is read-only')
-            result = doctor(root)
+            result = doctor(root, via_global_dispatch=args.via_global_dispatch)
         elif args.apply:
-            result = apply(root, args.apply, args.init, args.migrate_legacy)
+            result = apply(
+                root, args.apply, args.init, args.migrate_legacy, via_global_dispatch=args.via_global_dispatch,
+            )
         else:
-            result = plan(root, args.init, args.migrate_legacy)
+            result = plan(
+                root, args.init, args.migrate_legacy, via_global_dispatch=args.via_global_dispatch,
+            )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:

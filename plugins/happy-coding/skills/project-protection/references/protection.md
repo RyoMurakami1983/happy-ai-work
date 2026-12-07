@@ -10,7 +10,7 @@ mainからfeatureへのpushは許可する。main以外の削除には履歴scan
 既存hookの自動chain・上書き、global設定の変更はしない。
 worktreeでは共通local設定を変更すると他worktreeにも影響する。planの対象と共有範囲を説明する。
 実行資産とmanifestは共通Git管理ディレクトリの `project-protection/<内容hash>/` に置き、追跡しない。
-`core.hooksPath` はその `hooks/` の絶対pathを指す。hookは自身のpathからguardを参照し、
+標準方式では `core.hooksPath` にその `hooks/` の絶対pathを指定する。hookは自身のpathからguardを参照し、
 Pythonの `-I` でcheckoutやPYTHONPATHからのimportを除外する。`.githooks` や
 `.project-protection` がbranchで置換・削除されたり、post-checkoutを追加されても実行しない。
 通常の `.git/` または全worktreeの外のGit管理領域を使い、追跡可能なディレクトリやsymlink／junctionを拒否する。
@@ -21,11 +21,25 @@ branchによる書換えから分離する設計であり、所有者や同じ�
 管理外変更はバックアップし、所有者が比較・調整してから新しい計画を作る。
 既存内容を削除して再導入する操作を暗黙に行わない。直前の既知バンドルからは、資産の一致と単一のリポジトリ設定を確認し、新しい変更計画を承認して更新する。旧資産は残す。
 
+## PC共通フック経由
+
+`--via-global-dispatch` は、配布元で確認済みのPC共通フックが有効な既存リポジトリに使う。このフックはGitの共通管理領域にあるリポジトリ固有のフックへ処理を渡す。globalの `core.hooksPath` が唯一の設定値で、共通の `pre-commit`・`pre-push` と転送スクリプトの内容が認識済みの版に完全一致する場合だけ使う。名前やパスの一致だけでは適用しない。フラグを省略すると標準方式で動く。
+
+1. `plan <root> --via-global-dispatch` で差分と影響するworktreeを確認する。
+2. 承認した差分を `bootstrap <root> --via-global-dispatch --apply <plan_hash>` で適用する。共通Git管理領域の既定 `hooks/` にこのスキルの `pre-commit`・`pre-push` を置き、保護資産を準備する。Gitleaksを起動確認したあとに有効化の印を置く。Git設定とPC共通フックは変更しない。
+3. `doctor <root> --via-global-dispatch` でPC共通フック、リポジトリ側フック、有効化の状態、Gitleaksの起動を確認する。
+
+有効化の印がないか不正な場合、配置済みのリポジトリ側フックはGit操作を拒否する。途中で停止したら新しい計画を出し、競合が解消したことを確認して再開する。導入後にリポジトリ側フック自体が削除された場合は、PC共通フックがその処理の転送を省き、`doctor` が欠落を検出する。
+
+PC共通の `pre-push` は `main` 宛ての更新を先に拒否する。許可した更新では、元の引数と標準入力をそのままリポジトリ側のフックへ渡す。他のイベントのフックは既存のまま扱う。
+
+対象の `pre-commit`・`pre-push` に管理外のファイルがある場合、設定やファイルの参照先に安全でないリンクがある場合、設定競合がある場合は停止する。複数worktreeがある状態での初回有効化も手動調整へ戻す。
+
 ## 秘密検査
 
 GitフックからGitleaks 8.24.0以降を使う。planはGitleaksを起動・取得せず、探索で見つかった候補と不足時の公式配布版・取得先・配置先を示す。bootstrapはフックと同じ探索処理で候補の起動と版を確認し、互換版を再利用する。
 
-不足または旧版の場合は承認済み計画にある公式配布版を取得する。公式アーカイブと実行ファイルの固定SHA-256を照合し、一時ディレクトリで起動してから、Git管理領域の保護資産に配置する。配置後に同じ探索処理で起動を再確認し、その後でGit設定を有効にする。取得・検証・起動に失敗した場合は既存Git設定を変更しない。配置した管理版はフックとdoctorが照合する。変更・欠落した管理版は手動調整へ戻す。 [公式配布](https://github.com/gitleaks/gitleaks/releases/expanded_assets/v8.30.1)
+不足または旧版の場合は承認済み計画にある公式配布版を取得する。公式アーカイブと実行ファイルの固定SHA-256を照合し、一時ディレクトリで起動してから、Git管理領域の保護資産に配置する。配置後に同じ探索処理で起動を再確認し、その後で保護を有効にする。取得・検証・起動に失敗した場合は既存Git設定を変更しない。配置した管理版はフックとdoctorが照合する。変更・欠落した管理版は手動調整へ戻す。 [公式配布](https://github.com/gitleaks/gitleaks/releases/expanded_assets/v8.30.1)
 実秘密を入力例・ログ・テストへ書かない。フックは出力を抑制しredactも指定する。
 失敗・ツール不在は成功扱いしない。検出と実行エラーは同じ拒否結果になる。
 検査成功は選択した設定・ルール・対象範囲で検出されなかったことを示すだけで、すべての秘密情報の不在を保証しない。
@@ -61,18 +75,16 @@ doctorの非破壊を確認する。実Gitleaks・GitHub API・Windows・利用�
 
 新規Git初期化では計画に示す `git init --template= -b main` を使い、利用者のinitテンプレートから
 未確認のhookをコピーしない。この選択も承認した計画の一部とする。
-既存のworktree内 `.githooks` は新規導入で有効化も変更もしない。Git既定の `hooks/`、
-既存hooksPath、trusted bundle内の管理対象以外のファイルは競合とする。
+既存のworktree内 `.githooks` は新規導入で有効化も変更もしない。標準方式では、Git既定の `hooks/` と既存hooksPathを競合とする。どちらの方式でも、保護バンドル内の管理対象以外のファイルは競合とする。
 Git configのinclude／includeIfは、今は無効でもbranch変更後にhook設定を有効化し得るので手動調整へ戻す。
 無関係なincludeも自動変更せず、現行設定を保つ。
 
-planは共通Gitディレクトリと全worktreeのpathを示す。複数worktreeがすでにありhooksPathが
-未導入の場合は、共有設定の初回変更を停止して手動調整へ戻す。導入済みrepoから作る新worktreeは
+planは共通Gitディレクトリと全worktreeのpathを示す。複数worktreeがすでにある場合、共有の保護を初めて有効にする操作は停止して手動調整へ戻す。導入済みrepoから作る新worktreeは
 同じbundleを使う。各worktreeのdoctorでworktree固有のoverrideも確認し、1か所のpassを他worktreeの合格と呼ばない。
 既存worktreeを一律に変更する機能は持たない。
 remoteの存在はoriginに限定せず全remote名で確認し、URLは出力しない。
 
-設定ファイルまたは祖先ディレクトリのsymlinkは競合とする。設定有効化ではGitの
+設定ファイルまたは祖先ディレクトリのsymlinkは競合とする。標準方式で設定を有効にする際はGitの
 `config.lock` を排他的に取得し、資産書込後のGit状態と資産を再検査する。別の設定変更や
 既存ロックがあれば設定を保存したまま停止する。作成済み資産は削除して巻き戻さず、部分導入と
 競合を再診断する。Gitのロックを無視する任意プロセスによるファイル差替えまで防ぐセキュリティ境界ではない。
