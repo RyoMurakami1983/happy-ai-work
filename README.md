@@ -63,6 +63,10 @@ plugin配下を変更したPRでは、CIが対象pluginのversion増加を自動
 
 - `workspace-bootstrap`: repo用 `AGENTS.md` と最小基盤を対話的に準備
 
+- [Project Protection](plugins/happy-coding/skills/project-protection/SKILL.md) ローカルGitでmainへの直接操作と秘密情報の混入を防ぐ設定を診断・導入する。
+
+Project Protectionを利用していた場合は、happy-codingとhappy-previewを更新し、明示呼出しを `happy-coding:project-protection` へ変更してください。既存リポジトリのフックは個別に診断し、移行候補では承認した計画を適用してください。
+
 - 要求から実装: `interview-with-docs`、`domain-modeling`、`to-prd`、`technical-design`、`implement`
 - 回答フォーム: [html-questionnaire](plugins/happy-coding/skills/html-questionnaire/SKILL.md)（決まった質問からオフラインHTMLを生成し、回答をJSONで受け取る）
 - 言語／ecosystem: `dotnet`、`python`、`typescript`、`rust`、`dotnet-framework-bridge`、`nuget-local`
@@ -110,7 +114,6 @@ codex plugin add happy-improvement@happy-ai-work-marketplace
 - [linux-deploy](plugins/happy-preview/skills/linux-deploy/SKILL.md): Linuxへの配置・更新を実測、データ権限の検証、失敗診断・再実行まで扱う
 - [technical-feasibility-research](plugins/happy-preview/skills/technical-feasibility-research/SKILL.md): 未知の外部技術を同じ要件・証拠基準で比較し、利益と負担を含む採用・見送りの推奨を提示
 - [to-prototype](plugins/happy-preview/skills/to-prototype/SKILL.md): UI設計案を操作可能なオフラインHTMLで試し、利用者の反応を設計へ戻す
-- [project-protection](plugins/happy-preview/skills/project-protection/SKILL.md): ローカル起点でmain直接操作・秘密混入の事故防止設定を計画・診断（実利用検証中）
 - [software-tutorial-video](plugins/happy-preview/skills/software-tutorial-video/SKILL.md): 初見の利用者向けに短い操作動画を作成し、字幕と強調を比較して選んだ案で仕上げる（[試用条件](docs/software-tutorial-video-preview.md)）
 
 初版は基本検証と模擬依頼を確認済みで、実制作での検証はこれからです。試用時は「作りたかったもの、実際の成果、困った点、次に直すこと」を残します。記録に実名や実案件の未加工データは不要です。

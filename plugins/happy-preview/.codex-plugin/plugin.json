@@ -9,7 +9,7 @@
   "interface": {
     "displayName": "Happy Preview（試用版）",
     "shortDescription": "実利用検証中のskillsを試し、正式採用へ改善する",
-    "longDescription": "通常配布前の実務skillsを試用する任意導入plugin。エージェントチーム編成、Linuxデプロイ、技術実現性調査、UI試作、プロジェクト保護、WPF・WebView2・TypeScript連携設計、ソフトウェア操作動画制作を収録。実利用での効果は検証中です。",
+    "longDescription": "通常配布前の実務skillsを試用する任意導入plugin。エージェントチーム編成、Linuxデプロイ、技術実現性調査、UI試作、WPF・WebView2・TypeScript連携設計、ソフトウェア操作動画制作を収録。実利用での効果は検証中です。",
     "developerName": "RyoMurakami1983",
     "category": "Productivity",
     "capabilities": [],

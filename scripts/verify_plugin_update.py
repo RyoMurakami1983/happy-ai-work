@@ -45,6 +45,14 @@ SAMPLES = {
         "skills/pr-delivery/SKILL.md",
         "skills/pr-delivery/agents/openai.yaml",
         "skills/pr-delivery/references/conditional-delete.md",
+        "skills/project-protection/SKILL.md",
+        "skills/project-protection/agents/openai.yaml",
+        "skills/project-protection/assets/guard.py",
+        "skills/project-protection/assets/hooks/pre-commit",
+        "skills/project-protection/assets/hooks/pre-push",
+        "skills/project-protection/references/arm-validation.md",
+        "skills/project-protection/references/protection.md",
+        "skills/project-protection/scripts/project_protection.py",
         "skills/implement/SKILL.md",
         "skills/implement/references/planning.md",
         "skills/implement/references/html-plan.md",
@@ -90,7 +98,10 @@ ABSENT_PATHS = {
         "skills/yohaku",
     ),
     "happy-coding": ("skills/implementation-plan",),
-    "happy-preview": ("skills/tanka-to-haiku", "skills/pr-delivery", "skills/yohaku", "skills/kime-zanshin"),
+    "happy-preview": (
+        "skills/tanka-to-haiku", "skills/pr-delivery", "skills/yohaku", "skills/kime-zanshin",
+        "skills/project-protection",
+    ),
 }
 
 

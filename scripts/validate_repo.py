@@ -49,6 +49,7 @@ REQUIRED_CODING_SKILLS = {
     "github-issue",
     "workspace-bootstrap",
     "pr-delivery",
+    "project-protection",
     "ci-debug",
     "debug-and-fix",
     "deep-review",

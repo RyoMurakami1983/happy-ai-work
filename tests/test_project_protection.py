@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / 'plugins/happy-preview/skills/project-protection'
+SKILL = ROOT / 'plugins/happy-coding/skills/project-protection'
 spec = importlib.util.spec_from_file_location('project_protection', SKILL / 'scripts/project_protection.py')
 assert spec and spec.loader
 protection = importlib.util.module_from_spec(spec)
