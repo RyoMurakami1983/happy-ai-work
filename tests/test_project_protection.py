@@ -93,9 +93,11 @@ class ProtectionTests(unittest.TestCase):
     def write_scanner(self, body):
         self.scanner_script.write_text(body, encoding='utf-8')
 
-    def git(self, *args, expected=0):
+    def git(self, *args, expected=0, expected_error=None):
         result = subprocess.run(['git', '-C', str(self.root), *args], text=True, capture_output=True)
         self.assertEqual(result.returncode, expected, result.stderr)
+        if expected_error is not None:
+            self.assertIn(expected_error, result.stderr)
         return result.stdout.strip()
 
     def install(self):
@@ -471,35 +473,60 @@ class ProtectionTests(unittest.TestCase):
         found = shutil.which('gitleaks')
         assert found is not None
         self.assertEqual(Path(found).resolve(), binary)
-        self.install()
+        self.assertEqual(self.install()['local_configuration'], 'pass')
+        self.git(
+            'commit', '--allow-empty', '-m', 'reject main commit',
+            expected=1, expected_error='Ordinary commits on main are blocked',
+        )
         self.git('switch', '-c', 'feature')
         (self.root / '.gitleaks.toml').write_text(
             "[[rules]]\nid = 'synthetic-test'\ndescription = 'not a real secret'\n"
-            "regex = '''PROTECTION_TEST_DUMMY'''\n")
+            "regex = '''[P]ROTECTION_TEST_DUMMY'''\n")
         self.git('add', '.gitleaks.toml')
-        self.git('-c', 'core.hooksPath=/dev/null', 'commit', '-m', 'test config')
-        baseline = self.commit()
+        self.git('commit', '-m', 'test config')
+        self.commit()
         dummy = self.root / 'dummy'
         dummy.write_text('clean content')
         self.git('add', 'dummy')
         self.git('commit', '-m', 'clean baseline')
-        # Worktree-only dummy must not be mistaken for staged content.
+        remote = (Path(self.temp.name) / 'remote.git').as_posix()
+        self.git('init', '--bare', '--template=', '-b', 'main', remote)
+        self.git('push', remote, 'HEAD:refs/heads/feature')
+        clean_head = self.git('rev-parse', 'HEAD')
+        self.assertEqual(self.git('--git-dir', remote, 'rev-parse', 'refs/heads/feature'), clean_head)
+        self.git(
+            'push', remote, 'HEAD:refs/heads/main',
+            expected=1, expected_error='Push destination main is blocked',
+        )
+        self.git('--git-dir', remote, 'show-ref', '--verify', '--quiet', 'refs/heads/main', expected=1)
         dummy.write_text('PROTECTION_TEST_' + 'DUMMY')
         self.git('commit', '--allow-empty', '-m', 'unstaged dummy allowed')
         self.git('add', 'dummy')
         dummy.write_text('clean content')
-        # Staged dummy must be rejected even when the worktree is clean.
-        self.git('commit', '-m', 'reject staged dummy', expected=1)
+        scan_failure = 'Secret scan failed or found a secret'
+        self.git('commit', '-m', 'reject staged dummy', expected=1, expected_error=scan_failure)
         self.git('-c', 'core.hooksPath=/dev/null', 'commit', '-m', 'dummy middle commit')
         self.git('add', 'dummy')
         self.git('commit', '-m', 'remove dummy from tip')
-        oid = self.git('rev-parse', 'HEAD')
-        self.hook(f"HEAD {oid} refs/heads/feature {'0' * 40}\n", 1)
-        self.hook(f"HEAD {oid} refs/heads/feature {baseline}\n", 1)
-        # Scanner configuration errors must fail closed as well.
+        self.git(
+            'push', remote, 'HEAD:refs/heads/feature',
+            expected=1, expected_error=scan_failure,
+        )
+        self.assertEqual(self.git('--git-dir', remote, 'rev-parse', 'refs/heads/feature'), clean_head)
+        self.git(
+            'push', remote, 'HEAD:refs/heads/new-feature',
+            expected=1, expected_error=scan_failure,
+        )
+        self.git('--git-dir', remote, 'show-ref', '--verify', '--quiet', 'refs/heads/new-feature', expected=1)
         (self.root / '.gitleaks.toml').write_text('invalid TOML [')
-        self.git('commit', '--allow-empty', '-m', 'scanner error', expected=1)
-        self.hook(f"HEAD {oid} refs/heads/feature {baseline}\n", 1)
+        self.git(
+            'commit', '--allow-empty', '-m', 'scanner error',
+            expected=1, expected_error=scan_failure,
+        )
+        self.git(
+            'push', remote, 'HEAD:refs/heads/feature',
+            expected=1, expected_error=scan_failure,
+        )
 
     def test_remote_url_is_not_printed(self):
         self.install()

@@ -28,6 +28,36 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python scripts/validate_plugin_versions.py --base "$BASE_SHA" --head "$HEAD_SHA"
+      - name: Install pinned Gitleaks for Windows integration tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GITLEAKS_VERSION: '8.30.1'
+          GITLEAKS_ARCHIVE_SHA256: d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e
+        run: |
+          $asset = "gitleaks_$($env:GITLEAKS_VERSION)_windows_x64.zip"
+          $archive = Join-Path $env:RUNNER_TEMP $asset
+          $destination = Join-Path $env:RUNNER_TEMP "gitleaks-$($env:GITLEAKS_VERSION)"
+          Invoke-WebRequest -Uri "https://github.com/gitleaks/gitleaks/releases/download/v$($env:GITLEAKS_VERSION)/$asset" -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $env:GITLEAKS_ARCHIVE_SHA256) {
+            throw 'Gitleaks archive checksum mismatch'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $destination
+          $binary = Join-Path $destination 'gitleaks.exe'
+          $version = & $binary version
+          if ($LASTEXITCODE -ne 0 -or $version -ne $env:GITLEAKS_VERSION) {
+            throw 'Unexpected Gitleaks version'
+          }
+          if (-not (Get-Command sh.exe -ErrorAction SilentlyContinue)) {
+            $gitRoot = Split-Path (Split-Path (Get-Command git.exe).Source)
+            $shellDirectory = Join-Path $gitRoot 'bin'
+            if (-not (Test-Path -LiteralPath (Join-Path $shellDirectory 'sh.exe'))) {
+              throw 'Git for Windows sh.exe not found'
+            }
+            $shellDirectory >> $env:GITHUB_PATH
+          }
+          $destination >> $env:GITHUB_PATH
+          "GITLEAKS_TEST_BINARY=$binary" >> $env:GITHUB_ENV
       - run: uv run --script scripts/validate_quality.py
       - run: python scripts/validate_constitution.py --check-remote
         env:
