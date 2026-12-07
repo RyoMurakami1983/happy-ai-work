@@ -1,5 +1,6 @@
 """Acceptance tests use temporary repositories and a deterministic scanner double."""
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -12,11 +13,15 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / 'plugins/happy-preview/skills/project-protection'
+SKILL = ROOT / 'plugins/happy-coding/skills/project-protection'
 spec = importlib.util.spec_from_file_location('project_protection', SKILL / 'scripts/project_protection.py')
 assert spec and spec.loader
 protection = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(protection)
+
+
+def scanner_result(status, path=None, version=None):
+    return {'status': status, 'path': str(path) if path is not None else None, 'version': version}
 
 
 class FixtureWindowsError(PermissionError):
@@ -56,6 +61,10 @@ class ProtectionTests(unittest.TestCase):
         self.assets_patch = patch.object(protection, 'ASSETS', assets)
         self.assets_patch.start()
         self.addCleanup(self.assets_patch.stop)
+        self.scanner_patch = patch.object(
+            protection, 'scanner_status', return_value=scanner_result('ready', self.scanner, '8.30.1'))
+        self.scanner_patch.start()
+        self.addCleanup(self.scanner_patch.stop)
         overrides = {
             'GIT_CONFIG_GLOBAL': str(Path(self.temp.name) / 'global'),
             'GIT_CONFIG_NOSYSTEM': '1',
@@ -73,11 +82,10 @@ class ProtectionTests(unittest.TestCase):
         empty.mkdir(exist_ok=True)
         guard = load_guard()
         installed_guard = SKILL / 'assets/guard.py'
-        # Retain Git for the read-only doctor, isolate only its scanner lookup.
-        find = shutil.which
-        with patch.object(protection.shutil, 'which',
-                          side_effect=lambda name: find(name, path=str(empty)) if name == 'gitleaks' else find(name)):
-            self.assertFalse(protection.doctor(self.root)['tools']['gitleaks'])
+        with patch.object(protection, 'scanner_status', return_value=scanner_result('missing')):
+            report = protection.doctor(self.root)
+        self.assertFalse(report['tools']['gitleaks'])
+        self.assertEqual(report['scanner']['status'], 'missing')
         with patch.dict(os.environ, {'PATH': str(empty)}), patch.object(guard, 'git', return_value='feature'), \
                 patch.object(guard.sys, 'argv', ['guard.py', 'pre-commit']):
             self.assertIsNone(shutil.which('gitleaks'))
@@ -93,9 +101,11 @@ class ProtectionTests(unittest.TestCase):
     def write_scanner(self, body):
         self.scanner_script.write_text(body, encoding='utf-8')
 
-    def git(self, *args, expected=0):
+    def git(self, *args, expected=0, expected_error=None):
         result = subprocess.run(['git', '-C', str(self.root), *args], text=True, capture_output=True)
         self.assertEqual(result.returncode, expected, result.stderr)
+        if expected_error is not None:
+            self.assertIn(expected_error, result.stderr)
         return result.stdout.strip()
 
     def install(self):
@@ -255,6 +265,45 @@ class ProtectionTests(unittest.TestCase):
         self.assertTrue(protection.plan(self.root, migrate_legacy=True)['conflicts'])
         self.assertFalse((self.root / 'PWNED').exists())
         self.assertEqual((self.root / '.git/config').read_bytes(), config)
+
+    def test_previous_trusted_bundle_migrates_only_with_known_bytes(self):
+        self.git('init', '--template=', '-b', 'main')
+        files = protection.desired()
+        files.pop('manifest.json')
+        files['guard.py'] += b'\n# previous bundle\n'
+        digests = {name: protection.hashlib.sha256(content).hexdigest() for name, content in files.items()}
+        files['manifest.json'] = json.dumps(digests, sort_keys=True).encode()
+        bundle_id = protection.hashlib.sha256(files['manifest.json']).hexdigest()
+        digests['manifest.json'] = bundle_id
+        previous = self.bundle().parent / bundle_id
+        for name, content in files.items():
+            path = previous / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+            if name.startswith('hooks/'):
+                path.chmod(0o755)
+        self.git('config', '--local', 'core.hooksPath', (previous / 'hooks').as_posix())
+        config = self.root / '.git/config'
+        original_config = config.read_bytes()
+
+        with patch.multiple(protection, PREVIOUS_BUNDLE=bundle_id, PREVIOUS_DIGESTS=digests):
+            proposal = protection.plan(self.root)
+            self.assertEqual(proposal['conflicts'], [])
+            self.assertEqual(Path(proposal['previous_bundle']), previous)
+            guard = previous / 'guard.py'
+            guard.write_bytes(b'changed guard')
+            rejected = protection.plan(self.root)
+            self.assertTrue(any('previous trusted bundle' in message for message in rejected['conflicts']))
+            with self.assertRaises(RuntimeError):
+                protection.apply(self.root, proposal['plan_hash'])
+            self.assertEqual(config.read_bytes(), original_config)
+
+            guard.write_bytes(files['guard.py'])
+            report = protection.apply(self.root, proposal['plan_hash'])
+        self.assertEqual(report['local_configuration'], 'pass')
+        self.assertEqual(self.git('config', '--local', '--get', 'core.hooksPath'),
+                         (self.bundle() / 'hooks').as_posix())
+        self.assertEqual({name: (previous / name).read_bytes() for name in files}, files)
 
     def test_branch_replacements_and_new_post_checkout_never_execute(self):
         self.install()
@@ -462,44 +511,159 @@ class ProtectionTests(unittest.TestCase):
         self.assertEqual(self.install()['local_configuration'], 'pass')
         self.assertFalse((self.root / '.git/hooks/pre-commit').exists())
 
+    def commit_dummy_scanner_rule(self):
+        (self.root / '.gitleaks.toml').write_text(
+            "[[rules]]\nid = 'synthetic-test'\ndescription = 'not a real secret'\n"
+            "regex = '''[P]ROTECTION_TEST_DUMMY'''\n")
+        self.git('add', '.gitleaks.toml')
+        self.git('commit', '-m', 'test config')
+
     @unittest.skipUnless(os.environ.get('GITLEAKS_TEST_BINARY'), 'optional real Gitleaks integration')
     def test_real_scanner_staged_dummy_and_push_history(self):
         self.assets_patch.stop()
+        self.scanner_patch.stop()
         binary = Path(os.environ['GITLEAKS_TEST_BINARY']).resolve(strict=True)
         self.assertEqual(binary.name, self.scanner.name)
         os.environ['PATH'] = str(binary.parent) + os.pathsep + os.environ['PATH']
         found = shutil.which('gitleaks')
         assert found is not None
         self.assertEqual(Path(found).resolve(), binary)
-        self.install()
+        with patch.object(protection, 'download_scanner') as download:
+            report = self.install()
+        download.assert_not_called()
+        self.assertEqual(report['local_configuration'], 'pass')
+        self.assertEqual(report['scanner']['status'], 'ready')
+        self.assertEqual(Path(report['scanner']['path']).resolve(), binary)
+        self.assertFalse((self.bundle() / 'tools' / binary.name).exists())
+        self.git(
+            'commit', '--allow-empty', '-m', 'reject main commit',
+            expected=1, expected_error='Ordinary commits on main are blocked',
+        )
         self.git('switch', '-c', 'feature')
-        (self.root / '.gitleaks.toml').write_text(
-            "[[rules]]\nid = 'synthetic-test'\ndescription = 'not a real secret'\n"
-            "regex = '''PROTECTION_TEST_DUMMY'''\n")
-        self.git('add', '.gitleaks.toml')
-        self.git('-c', 'core.hooksPath=/dev/null', 'commit', '-m', 'test config')
-        baseline = self.commit()
+        self.commit_dummy_scanner_rule()
+        self.commit()
         dummy = self.root / 'dummy'
         dummy.write_text('clean content')
         self.git('add', 'dummy')
         self.git('commit', '-m', 'clean baseline')
-        # Worktree-only dummy must not be mistaken for staged content.
+        remote = (Path(self.temp.name) / 'remote.git').as_posix()
+        self.git('init', '--bare', '--template=', '-b', 'main', remote)
+        self.git('push', remote, 'HEAD:refs/heads/feature')
+        clean_head = self.git('rev-parse', 'HEAD')
+        self.assertEqual(self.git('--git-dir', remote, 'rev-parse', 'refs/heads/feature'), clean_head)
+        self.git(
+            'push', remote, 'HEAD:refs/heads/main',
+            expected=1, expected_error='Push destination main is blocked',
+        )
+        self.git('--git-dir', remote, 'show-ref', '--verify', '--quiet', 'refs/heads/main', expected=1)
         dummy.write_text('PROTECTION_TEST_' + 'DUMMY')
         self.git('commit', '--allow-empty', '-m', 'unstaged dummy allowed')
         self.git('add', 'dummy')
         dummy.write_text('clean content')
-        # Staged dummy must be rejected even when the worktree is clean.
-        self.git('commit', '-m', 'reject staged dummy', expected=1)
+        scan_failure = 'Secret scan failed or found a secret'
+        self.git('commit', '-m', 'reject staged dummy', expected=1, expected_error=scan_failure)
         self.git('-c', 'core.hooksPath=/dev/null', 'commit', '-m', 'dummy middle commit')
         self.git('add', 'dummy')
         self.git('commit', '-m', 'remove dummy from tip')
-        oid = self.git('rev-parse', 'HEAD')
-        self.hook(f"HEAD {oid} refs/heads/feature {'0' * 40}\n", 1)
-        self.hook(f"HEAD {oid} refs/heads/feature {baseline}\n", 1)
-        # Scanner configuration errors must fail closed as well.
+        self.git(
+            'push', remote, 'HEAD:refs/heads/feature',
+            expected=1, expected_error=scan_failure,
+        )
+        self.assertEqual(self.git('--git-dir', remote, 'rev-parse', 'refs/heads/feature'), clean_head)
+        self.git(
+            'push', remote, 'HEAD:refs/heads/new-feature',
+            expected=1, expected_error=scan_failure,
+        )
+        self.git('--git-dir', remote, 'show-ref', '--verify', '--quiet', 'refs/heads/new-feature', expected=1)
         (self.root / '.gitleaks.toml').write_text('invalid TOML [')
-        self.git('commit', '--allow-empty', '-m', 'scanner error', expected=1)
-        self.hook(f"HEAD {oid} refs/heads/feature {baseline}\n", 1)
+        self.git(
+            'commit', '--allow-empty', '-m', 'scanner error',
+            expected=1, expected_error=scan_failure,
+        )
+        self.git(
+            'push', remote, 'HEAD:refs/heads/feature',
+            expected=1, expected_error=scan_failure,
+        )
+
+    @unittest.skipUnless(
+        sys.platform == 'win32' and os.environ.get('GITLEAKS_TEST_ARCHIVE'),
+        'optional verified Windows Gitleaks archive integration',
+    )
+    def test_provisions_verified_scanner_without_ambient_scanner_and_retries_after_bad_archive(self):
+        self.assets_patch.stop()
+        self.scanner_patch.stop()
+        archive = Path(os.environ['GITLEAKS_TEST_ARCHIVE']).resolve(strict=True)
+        entries = [
+            entry for entry in os.environ['PATH'].split(os.pathsep)
+            if not (Path(entry) / self.scanner.name).is_file()
+        ]
+        with patch.dict(os.environ, {'PATH': os.pathsep.join(entries)}):
+            self.assertIsNone(shutil.which('gitleaks'))
+            self.git('init', '--template=', '-b', 'main')
+            config = self.root / '.git/config'
+            original_config = config.read_bytes()
+            with patch.object(protection, 'urlopen', return_value=io.BytesIO(b'damaged archive')) as fetch:
+                proposal = protection.plan(self.root)
+                self.assertEqual(proposal['conflicts'], [])
+                self.assertEqual(config.read_bytes(), original_config)
+                fetch.assert_not_called()
+                with self.assertRaisesRegex(RuntimeError, '(?i)checksum'):
+                    protection.apply(self.root, proposal['plan_hash'])
+                fetch.assert_called_once()
+
+            bundle = Path(proposal['trusted_bundle'])
+            binary = bundle / 'tools' / self.scanner.name
+            self.assertEqual(config.read_bytes(), original_config)
+            self.git('config', '--local', '--get', 'core.hooksPath', expected=1)
+            self.assertFalse(config.with_name('config.lock').exists())
+            self.assertFalse(binary.exists())
+
+            with patch.object(protection, 'urlopen', side_effect=lambda *args, **kwargs: archive.open('rb')) as fetch:
+                retry = protection.plan(self.root)
+                report = protection.apply(self.root, retry['plan_hash'])
+                fetch.assert_called_once()
+            self.assertEqual(report['local_configuration'], 'pass')
+            self.assertEqual(report['scanner']['status'], 'ready')
+            self.assertEqual(Path(report['scanner']['path']).resolve(), binary.resolve())
+            self.assertEqual(report['scanner']['version'], '8.30.1')
+            self.assertTrue((binary.parent / 'LICENSE').is_file())
+            self.assertIsNone(shutil.which('gitleaks'))
+            self.git('switch', '-c', 'feature')
+            self.commit_dummy_scanner_rule()
+            oid = self.commit()
+            remote = (Path(self.temp.name) / 'remote.git').as_posix()
+            self.git('init', '--bare', '--template=', '-b', 'main', remote)
+            self.git('push', remote, 'HEAD:refs/heads/feature')
+            self.assertEqual(self.git('--git-dir', remote, 'rev-parse', 'refs/heads/feature'), oid)
+            dummy = self.root / 'dummy'
+            dummy.write_text('PROTECTION_TEST_' + 'DUMMY')
+            self.git('add', 'dummy')
+            self.git(
+                'commit', '-m', 'reject dummy with provisioned scanner',
+                expected=1, expected_error='Secret scan failed or found a secret',
+            )
+            self.assertEqual(self.git('rev-parse', 'HEAD'), oid)
+
+            binary.parent.rename(Path(self.temp.name) / 'removed-tools')
+            self.assertEqual(protection.doctor(self.root)['scanner']['status'], 'error')
+
+    def test_scanner_startup_error_preserves_configuration_and_allows_retry(self):
+        self.git('init', '--template=', '-b', 'main')
+        config = self.root / '.git/config'
+        original_config = config.read_bytes()
+        proposal = protection.plan(self.root)
+        scanner = scanner_result('error', self.scanner) | {'reason': 'Gitleaks could not start'}
+        with patch.object(protection, 'scanner_status', return_value=scanner), \
+                patch.object(protection, 'download_scanner') as download:
+            with self.assertRaisesRegex(RuntimeError, 'Gitleaks could not start'):
+                protection.apply(self.root, proposal['plan_hash'])
+            download.assert_not_called()
+        self.assertEqual(config.read_bytes(), original_config)
+        self.git('config', '--local', '--get', 'core.hooksPath', expected=1)
+        self.assertFalse(config.with_name('config.lock').exists())
+        self.assertFalse(Path(proposal['trusted_bundle']).exists())
+        report = protection.apply(self.root, proposal['plan_hash'])
+        self.assertEqual(report['local_configuration'], 'pass')
 
     def test_remote_url_is_not_printed(self):
         self.install()
