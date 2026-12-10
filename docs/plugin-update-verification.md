@@ -156,3 +156,7 @@ ADR 0012の再配置と、その後のID変更を経て使う呼出し先を示�
 Project Protectionの通常配布では、happy-coding側でスキル本文、導入スクリプト、フックを含む配布対象8ファイルを照合する。更新したhappy-previewでは旧Project Protectionディレクトリの不在を確認し、新しい会話で `happy-coding:project-protection` の読込元を確認する。
 
 導入先を変更せずに行った合成fixtureによる比較testと、実導入の確認を混同しない。実Codexは今回モデル開始前の起動障害で検証未完了。変更された配布物の読込回帰が確認されたという意味でもない。
+
+## Happy Docsへの移行確認
+
+操作動画スキルの通常配布では、導入した `happy-docs` に `--plugin happy-docs` を指定して照合する。更新した `happy-preview` では旧 `skills/software-tutorial-video` の不在を確認する。新しい会話で `happy-docs:software-tutorial-video` の読込元を確認する。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "操作動画の作成"
+  short_description: "短い操作動画を作成し、字幕と強調の候補を比べて仕上げる"
+  default_prompt: "$happy-docs:software-tutorial-video を使い、初めて使う人向けの短い操作動画を作り、強調の候補を見比べられるようにしてください。"

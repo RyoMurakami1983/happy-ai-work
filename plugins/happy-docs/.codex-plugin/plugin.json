@@ -1,0 +1,18 @@
+{
+  "name": "happy-docs",
+  "version": "0.1.0",
+  "description": "利用者向けの操作手引きや変更案内を作るCodex skills。",
+  "author": {
+    "name": "RyoMurakami1983"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Happy Docs",
+    "shortDescription": "利用者が操作を覚えるための手引きを作る",
+    "longDescription": "利用者向けの操作手引きや変更案内を扱う任意導入plugin。初版は操作動画の作成・編集を収録。",
+    "developerName": "RyoMurakami1983",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": "初めて使う人向けに、操作の流れが伝わる短い動画を作ってください。"
+  }
+}

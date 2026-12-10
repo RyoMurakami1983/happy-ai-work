@@ -1,4 +1,0 @@
-interface:
-  display_name: "操作動画の作成（試用版）"
-  short_description: "短い操作動画を作成し、字幕と強調を比べて仕上げる試用スキル"
-  default_prompt: "$happy-preview:software-tutorial-video を使い、初めて使う人向けの短い操作動画を作り、強調の候補を見比べられるようにしてください。"
