@@ -138,7 +138,7 @@ def validate_json(failures: list[str]) -> None:
         fail("marketplace plugins must be a list", failures)
         return
     if [entry.get("name") if isinstance(entry, dict) else None for entry in entries] != [
-        "happy-core", "happy-coding", "happy-preview", "happy-improvement"
+        "happy-core", "happy-coding", "happy-preview", "happy-improvement", "happy-docs"
     ]:
         fail("marketplace plugin order or names are incorrect", failures)
     for entry in entries:
@@ -157,7 +157,7 @@ def validate_json(failures: list[str]) -> None:
         if not isinstance(policy, dict):
             fail(f"{name}: marketplace policy must be an object", failures)
             policy = {}
-        if name in {"happy-preview", "happy-improvement"} and policy.get("installation") != "AVAILABLE":
+        if name in {"happy-preview", "happy-improvement", "happy-docs"} and policy.get("installation") != "AVAILABLE":
             fail(f"{name}: installation must be opt-in (AVAILABLE)", failures)
         if not {"installation", "authentication"} <= policy.keys():
             fail(f"{name}: marketplace policy is incomplete", failures)

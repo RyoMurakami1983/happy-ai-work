@@ -70,6 +70,13 @@ SAMPLES = {
         "skills/repo-onboarding/SKILL.md",
         "skills/rust/SKILL.md",
     ),
+    "happy-docs": (
+        ".codex-plugin/plugin.json",
+        "skills/software-tutorial-video/SKILL.md",
+        "skills/software-tutorial-video/agents/openai.yaml",
+        "skills/software-tutorial-video/references/ffmpeg-subtitles.md",
+        "skills/software-tutorial-video/references/visual-cues.md",
+    ),
     "happy-preview": (
         ".codex-plugin/plugin.json",
         "skills/technical-feasibility-research/SKILL.md",
@@ -101,6 +108,7 @@ ABSENT_PATHS = {
     "happy-preview": (
         "skills/tanka-to-haiku", "skills/pr-delivery", "skills/yohaku", "skills/kime-zanshin",
         "skills/project-protection",
+        "skills/software-tutorial-video",
     ),
 }
 

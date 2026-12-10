@@ -29,7 +29,9 @@ class PreviewDistributionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             entries = []
-            for name in ("happy-core", "happy-coding", "happy-preview", "happy-improvement"):
+            for name in (
+                "happy-core", "happy-coding", "happy-preview", "happy-improvement", "happy-docs"
+            ):
                 manifest = root / "plugins" / name / ".codex-plugin" / "plugin.json"
                 manifest.parent.mkdir(parents=True)
                 manifest.write_text(

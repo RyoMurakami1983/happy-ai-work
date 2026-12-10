@@ -2,7 +2,7 @@
 
 > 仕事・学習・ライティング・コーディングを継続的に改善する Codex 用 skills／plugins／workspace template の母艦。
 
-CodexデスクトップアプリとCodex CLIで再利用するワークフローを、通常配布の2つのplugin、開発者向けの任意plugin、試用用pluginとして管理します。
+CodexデスクトップアプリとCodex CLIで再利用するワークフローを、標準導入のplugin、用途別の任意plugin、試用用pluginとして管理します。
 
 ## Constitution
 
@@ -16,6 +16,7 @@ CodexデスクトップアプリとCodex CLIで再利用するワークフロー
 | --- | --- |
 | `happy-core` | 判断軸とhome初期化、意思決定、目的と道、先の先と後の先、違和感と想い、余白、極めと残心、短歌と俳句 |
 | `happy-coding` | インタビュー、PRD、設計、実装、言語／framework支援、デバッグ、評価、レビュー、CI対応 |
+| `happy-docs` | 利用者向けの操作手引きや変更案内（任意導入） |
 | `happy-improvement` | スキル開発者向けの強化と改善（任意導入、標準導入に含めない） |
 | `happy-preview` | 正式採用前のskillsを任意導入して試用（実利用検証中） |
 
@@ -103,6 +104,16 @@ Project Protectionを利用していた場合は、happy-codingとhappy-preview�
 codex plugin add happy-improvement@happy-ai-work-marketplace
 ```
 
+### happy-docs（利用者向け資料・任意導入）
+
+- [software-tutorial-video](plugins/happy-docs/skills/software-tutorial-video/SKILL.md) は、初めて使う人向けの短い操作動画を作り、字幕や強調を比較して仕上げます。Captureを収録・基本編集に使い、字幕は指定言語のフォントで仕上げます。 [実制作と検証範囲](docs/software-tutorial-video-preview.md#captureを使った実制作と通常配布)
+
+```sh
+codex plugin add happy-docs@happy-ai-work-marketplace
+```
+
+旧previewの操作動画スキルを利用していた場合は、`happy-preview` を更新して `happy-docs` を導入し、明示呼出しを `$happy-docs:software-tutorial-video` に変更してください。旧登録が残っている場合は、そのスキルだけを無効化・削除してください。
+
 ### happy-preview（試用版）
 
 `pr-delivery`はhappy-codingへ昇格しました。codingとpreviewの両方を更新し、明示呼出しは`happy-coding:pr-delivery`へ変更してください。旧登録が残れば旧skillを無効化・削除し、他の試用skillは維持してください。[採用判断・移行・検証方針](docs/design/021_PR_DELIVERY_PROMOTION.md)を参照してください。
@@ -114,7 +125,6 @@ codex plugin add happy-improvement@happy-ai-work-marketplace
 - [linux-deploy](plugins/happy-preview/skills/linux-deploy/SKILL.md): Linuxへの配置・更新を実測、データ権限の検証、失敗診断・再実行まで扱う
 - [technical-feasibility-research](plugins/happy-preview/skills/technical-feasibility-research/SKILL.md): 未知の外部技術を同じ要件・証拠基準で比較し、利益と負担を含む採用・見送りの推奨を提示
 - [to-prototype](plugins/happy-preview/skills/to-prototype/SKILL.md): UI設計案を操作可能なオフラインHTMLで試し、利用者の反応を設計へ戻す
-- [software-tutorial-video](plugins/happy-preview/skills/software-tutorial-video/SKILL.md): 初見の利用者向けに短い操作動画を作成し、字幕と強調を比較して選んだ案で仕上げる（[試用条件](docs/software-tutorial-video-preview.md)）
 
 初版は基本検証と模擬依頼を確認済みで、実制作での検証はこれからです。試用時は「作りたかったもの、実際の成果、困った点、次に直すこと」を残します。記録に実名や実案件の未加工データは不要です。
 
