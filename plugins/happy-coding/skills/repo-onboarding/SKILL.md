@@ -16,7 +16,11 @@ description: 新しいリポジトリの全体案内や、個別変更に必要�
 
 全体案内では、親／home指示があっても、repo内にrepo管理の有効な`AGENTS.override.md`・`AGENTS.md`・設定済みfallbackがなければ、その事実とrepo固有のbuild／test・重大review制約を永続化する必要性を報告する。導入価値があり`workspace-bootstrap`が使えればhandoff候補にし、使えなければ必要性と専用機能の利用不可を伝える。どちらでもonboarding中は作成しない。
 
-`AGENTS.md`・CI・hookなどの追加依頼は`workspace-bootstrap`へ分け、onboarding中に設定を変更しない。
+調査中は設定を変えない。後続作業も依頼されていれば、対象・既存設定・許可範囲を引き継いで次へ進む。
+
+- repoの `AGENTS.md` や検証手順の整備は [workspace-bootstrap](../workspace-bootstrap/SKILL.md) へ。CIの変更は対象repoの規約に従う。
+- mainへの直接commit・pushや秘密混入を防ぐGitフックは [project-protection](../project-protection/SKILL.md) へ。診断・計画だけなら適用せず、導入時は承認済みの差分だけを適用する。
+- Codexホームのフックは、ホーム設定を明示的に依頼された場合だけ `configure-codex-home-agents-and-hooks` へ渡す。
 
 ## 上流から取り込んだ場合の送信前確認
 
