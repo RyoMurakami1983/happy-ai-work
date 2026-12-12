@@ -77,6 +77,43 @@ class ToPrototypeTests(unittest.TestCase):
             (root / "css/b.css").write_text('p {background:url(https://example.org/image)}', encoding="utf-8")
             self.assertEqual(self.check_page(root, link).returncode, 1)
 
+    def test_css_escapes_resolve_before_checking_imports_and_images(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "more styles.css").write_text(
+                r'p {background: url(first\ image.png), image-set("first\20 image.png" 2x)}',
+                encoding="utf-8",
+            )
+            fragment = r'''<style>
+                @import "more\ styles.css";
+                a {background: url("first\ image.png"), url(last\).png)}
+            </style>'''
+            (root / "first image.png").touch()
+            missing = self.check_page(root, fragment)
+            self.assertIn("last).png", missing.stdout)
+            (root / "last).png").touch()
+            result = self.check_page(root, fragment)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            (root / "more styles.css").write_text(r'@import url(missing\20 file.css);', encoding="utf-8")
+            self.assertIn("missing file.css", self.check_page(root, fragment).stdout)
+
+    def test_decoded_css_paths_still_respect_url_and_bundle_boundaries(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fragment = r'''<style>
+                @import "\68 ttps://example.org/a.css";
+                a {background: url(\2e \2e /outside.png), url("a\\b.png")}
+            </style>'''
+            result = self.check_page(root, fragment)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("https://example.org/a.css", result.stdout)
+            self.assertIn("配布範囲外の参照: ../outside.png", result.stdout)
+            self.assertIn(r"a\b.png", result.stdout)
+
+    def test_css_hex_escapes_and_line_continuations(self) -> None:
+        css = '@import "theme\\\r\n.css";' + r'p {background: url("\000061b\0\d800\110000.png")}'
+        self.assertEqual(VALIDATE.css_references(css), [("theme.css", True), ("ab\ufffd\ufffd\ufffd.png", False)])
+
     def test_shared_assets_require_the_selected_bundle_and_regular_files(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

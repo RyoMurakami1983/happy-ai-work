@@ -33,9 +33,10 @@ RESOURCE_LINK_RELS = {
     "mask-icon",
 }
 CSS_STRING = r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'"""
+CSS_ESCAPE = re.compile(r"\\(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\r\n\f])?|\r\n|[\r\n\f]|(.))", re.DOTALL)
 CSS_TOKEN = re.compile(
     rf"""(?P<comment>/\*.*?\*/)
-    | (?P<url>\burl\(\s*(?P<path>{CSS_STRING}|[^"'()]*?)\s*\))
+    | (?P<url>\burl\((?P<path>\s*{CSS_STRING}\s*|(?:\\.|[^"'()\\])*)\))
     | (?P<string>{CSS_STRING})
     | (?P<import_rule>@import\b)
     | (?P<function>[\w-]*\()
@@ -44,6 +45,16 @@ CSS_TOKEN = re.compile(
     | \S""",
     re.IGNORECASE | re.DOTALL | re.VERBOSE,
 )
+
+
+def decode_css_escape(match: re.Match[str]) -> str:
+    """Decode one CSS escape, removing line continuations in strings."""
+    if not match[1]:
+        return match[2] or ""
+    codepoint = int(match[1], 16)
+    if codepoint == 0 or 0xD800 <= codepoint <= 0xDFFF or codepoint > 0x10FFFF:
+        return "\ufffd"
+    return chr(codepoint)
 
 
 def css_references(css: str) -> list[tuple[str, bool]]:
@@ -61,10 +72,10 @@ def css_references(css: str) -> list[tuple[str, bool]]:
         elif token["url"] or token["string"]:
             image_set = bool(functions) and functions[-1] in {"image-set", "-webkit-image-set"}
             if token["url"] or importing or image_set:
-                value = token["path"] if token["url"] else token["string"]
+                value = token["path"].strip() if token["url"] else token["string"]
                 if value.startswith(("'", '"')):
                     value = value[1:-1]
-                references.append((value, importing))
+                references.append((CSS_ESCAPE.sub(decode_css_escape, value), importing))
         importing = bool(token["import_rule"])
     return references
 
