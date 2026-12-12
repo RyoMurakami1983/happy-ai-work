@@ -3,7 +3,7 @@
 ## 並行性
 
 - 共有可変状態を減らし、所有者とcancel／shutdown境界を明示する。
-- 単発I/Oは`async`／`await`、producer-consumerは`Channel<T>`等、独立状態機械はactor系など、問題形状に合わせる。
+- 対象の言語版・依存で使える手段から選ぶ。単発I/Oの `async`／`await`、producer-consumerの `Channel<T>`、独立した状態機械のactorなどは候補。
 - retry、timeout、idempotency、orderingを別々の契約として扱う。
 - fire-and-forgetは例外とlifetimeを観測できる所有者がいる場合だけ使う。
 

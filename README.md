@@ -123,7 +123,7 @@ codex plugin add happy-docs@happy-ai-work-marketplace
 - [wpf-webview-typescript](plugins/happy-preview/skills/wpf-webview-typescript/SKILL.md): 既存C#とWeb UIの境界、待ち時間、取消し後の入力保持、切断後の再開を設計・検証（実利用検証中）
 - [agent-team](plugins/happy-preview/skills/agent-team/SKILL.md) — 指揮役が最新のLuna・Terra・Sol・Astraから担当ごとのモデルと推論量を選び、必要な独立レビューと受け入れ確認まで進める
 - [linux-deploy](plugins/happy-preview/skills/linux-deploy/SKILL.md) は、実機がなくても配備手順やインストーラーを作成・試験できます。配置・更新の依頼では対象ホストでの実測、実サービス権限での検証、失敗診断・再実行まで扱います。
-- [technical-feasibility-research](plugins/happy-preview/skills/technical-feasibility-research/SKILL.md): 未知の外部技術を同じ要件・証拠基準で比較し、利益と負担を含む採用・見送りの推奨を提示
+- [technical-feasibility-research](plugins/happy-preview/skills/technical-feasibility-research/SKILL.md): 固定技術の可否と根拠を確認。採用判断では同じ条件で候補を比べ、利益・負担と推奨を提示
 - [to-prototype](plugins/happy-preview/skills/to-prototype/SKILL.md): UI設計案を操作可能なオフラインHTMLで試し、利用者の反応を設計へ戻す
 
 初版は基本検証と模擬依頼を確認済みで、実制作での検証はこれからです。試用時は「作りたかったもの、実際の成果、困った点、次に直すこと」を残します。記録に実名や実案件の未加工データは不要です。
