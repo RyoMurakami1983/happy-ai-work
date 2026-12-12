@@ -9,21 +9,23 @@ description: 会話と確認済み資料の文脈から目的、目的達成の�
 
 ## 入力とトレーサビリティ
 
-1. 利用者・状況・問題・根拠、実現したい成果、成功条件、対象外の素材を確認する。認証・認可の変更では actor × action × resource scope のpolicy matrixで許可・拒否、tenant / organization境界、未定義roleの扱いを確認する。未決の権限項目はblocking Unknownsとして `interview-with-docs` へ戻す。
-2. In Scope / Out of Scopeを記し、将来の仮定や合意済み要件の削除・範囲変更は候補に留める。資料に別の達成条件を持つ下位目的があれば上位目的に紐づける。確認済みのuser story / jobは目的を補足し、小規模変更に目的の階層を足さない。
+1. 利用者・状況・問題・根拠、実現したい成果、成功条件を確認する。認証・認可の変更では actor × action × resource scope のpolicy matrixで許可・拒否、tenant / organization境界、未定義roleの扱いを確認する。未決の権限項目は後工程を止める未決事項（blocking Unknowns）に置く。
+2. In Scope / Out of Scopeを記す。対象外が示されていなければ「対象外の明示なし」、除外項目がないと合意した場合だけ「対象外なし」とする。どちらも対象を広げる根拠にしない。将来の仮定や合意済み要件の削除・範囲変更は候補に留める。資料に別の達成条件を持つ下位目的があれば上位目的に紐づける。確認済みのuser story / jobは目的を補足し、小規模変更に目的の階層を足さない。
 3. 目的（実現したい状態・価値）→要件（目的達成に必要な条件）→Acceptance Criteria（受入条件、AC）の対応と出典を追える形にする。ACは前提・操作・外部から観測できる期待結果で合否を判定する。「速い」「使いやすい」等の未合意の閾値・測定条件はUnknownsへ置く。機能の受入結果と利用者価値の実証は別に記録する。
 4. 各目的に必要な要件、各要件にACがあるかを照合し、孤立した要件・不足を解消するか明示する。既存IDを保持し、複数の目的・要件は `P-01` / `R-01` / `AC-01` 等のIDや対応表、小規模なら一文や箇条書きで追えるようにする。
 5. 前提・依存・コードベース確認状況と既決の技術事項（Fixed Constraints）を記す。未採用の技術案は確定制約に入れない。モデル分割・値オブジェクト、architecture・module・interface・DB・API、test seam・vertical slice・実装順・実装ファイルの配置は後工程へ渡す。
 
-未決事項と後工程から戻った要求不足は、影響する目的・要件、次工程を止めるか、確認先を添えてUnknownsに置く。回答が得られてから要求へ反映する。草案を頼まれたら保存まで進む。進め方が未指定で不足が結論を左右するときだけ、草案化か `interview-with-docs` での深掘りかを確認する。追加インタビューは同skillへ渡す。
+未決事項と後工程から戻った要求不足は、影響する目的・要件、次工程を止めるか、確認先を添えてUnknownsに置く。不足があり進め方の指定がなければ、分かる範囲の草案と、資料で解けず結論を左右する問いを一緒に返す。質問不要の指定ならUnknownsに留める。追加の聞き取りは `interview-with-docs` に従い、独立した問いをまとめ、回答を得てから該当要件に反映する。
 
 ## 成果物と確認
 
 局所変更は短いMarkdownでよい。既存の見出しを活かし、対応を追える範囲で統合・省略する。必要なら[PRDの雛形](assets/NNN_PRD_TEMPLATE.md)を参照する。利用者の形式指定とrepo規約を優先する。複数目的の対応や関係者レビューにはオフラインHTMLの併用を推奨する。作る場合だけ[HTML PRD](references/html-prd.md)を読み、要点・対応表・必要な利用者の流れや要求の図・正本全文を用意する。正本の目的→要件→AC、対象外、根拠、合意状態、blocking Unknownsと照合し、正本変更時は入力・図も揃えて再生成する。
 
-[共通成果物契約](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)に従い、既定で `docs/prd/NNN_PRD.md` に保存する（saved-by-default）。NNNは同案件のgrill / design / planと共有し、新規はrepo内の最大番号+1。用語集は[保存条件](../domain-modeling/references/CONTEXT-FORMAT.md)に従う。HTML併用時は正本を移動せず `docs/prd/NNN_presentation.json` と `docs/prd/NNN_prd/NNN_PRD.html` 等を追加する。
+[共通成果物契約](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)に従い、草案も状態を明記し、既定で `docs/prd/NNN_PRD.md` に保存する（saved-by-default）。NNNは同案件のgrill / design / planと共有し、新規はrepo内の最大番号+1。用語集は[保存条件](../domain-modeling/references/CONTEXT-FORMAT.md)に従う。HTML併用時は正本を移動せず `docs/prd/NNN_presentation.json` と `docs/prd/NNN_prd/NNN_PRD.html` 等を追加する。
 
-渡す前に、根拠のある合意事項だけが確定していること、目的→要件→観測可能なACと不足の影響を追えること、Out of Scopeが空でないこと、未決事項がUnknownsにあり、新しい技術構造や実装計画を決めていないことを確認する。blocking Unknownsが残る成果物は草案と明記し、該当要求を確定入力にせず実装を自動開始させない。
+既存ファイルと衝突したら、許可済みの別名があれば新規保存する。上書きが必要なら対象・差分・失われる内容を示し、未承認なら明示承認を求める。待つ間も草案を会話で渡し、保存は保留と伝える。
+
+渡す前に、合意範囲と対象外の根拠、目的→要件→観測可能なACと不足の影響を照合し、新しい技術構造や実装計画を決めていないことを確認する。blocking Unknownsが残る成果物は草案と明記し、該当要求を確定入力にせず、その判断に依存する工程だけを保留する。
 
 ## 引き継ぎ
 

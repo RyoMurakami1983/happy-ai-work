@@ -1,108 +1,38 @@
 # PLAN NNN
 
+必要な節だけ残す。同じ目的、判断、検証コマンドは一度だけ記し、複数の受入条件から参照してよい。
+
 ## GOAL
 
-[達成したい状態を 1-2 文で固定する]
+[誰の何がどう変わるか。変えてはいけないことと対象外]
 
 ## Success Criteria
 
-- [観測可能な完了条件]
-- [観測可能な完了条件]
+- [ ] [受入条件と観測できる結果]
 
-## Out of Scope
+## 実装許可と既決事項
 
-- [今回やらないこと]
-
-## Implementation Permission / Command Status
-
-- 実装許可: [対象・範囲・根拠となる利用者発言。未取得なら未取得]
-- Command status: [確認済み既存command / 作成予定・未実行。検証予定と実績を区別]
-
-## Progress
-
-- [ ] Bootstrap / 前提確認
-- [ ] Slice 1: [最初の tracer bullet]
-- [ ] Slice 2: [次の user-visible behavior]
-- [ ] Completion handoff
-
-## Design Artifacts / Fixed Decisions
-
-- [責務を置く module / component]
-- [触らない境界]
-- [public interface / test surface]
-
-## Finalized Contract / Target Trace（該当時だけ）
-
-設計handoffに`finalized_contract`がある場合だけ、採用済みnormative source、短いexclusion ID、主要な恒久targetからsourceへの対応を記録する。比較案のない局所変更ではこのsectionを省略する。
-
-## Behavior List
-
-- [ ] [public interface 経由で観測する振る舞い]
-- [ ] [境界値または失敗系]
-- [ ] [security boundary が関係する場合の確認]
+- [計画のみ、または実装の範囲と根拠となる利用者発言]
+- [実在する要求・設計・既存計画への参照と、維持する構造・公開契約]
+- [finalized_contract があれば採用根拠と主要な変更先の対応、除外事項の識別子]
 
 ## Vertical Slices
 
-通常はAFK。HITLは利用者の依頼または合意済み受け入れ条件が、人による確認・承認を完了条件として明示する場合だけ使う。
+### [利用者から観測できる変更単位。必要な分だけ繰り返す]
 
-振る舞いを保つ整理やREDの成立しない文書・設定では、First test〜GREENを既存テストや出力比較などの検証方法と期待結果に置き換える。
+- [ ] [完了条件、受入条件との対応、実装順の理由]
+- 依存　[開始条件・未成立時の影響・再開の証拠]
+- 検証　[既存の検査または追加する検査、対象の入口とコマンド、修正前の失敗理由、修正後の期待結果。整理・文書等では代替検証]
+- 受入　[影響する既存の正常系・境界や失敗系と、必要な統合検証]
+- 結果　[予定と実行済みを区別。対象版、実測、残件、再開点]
 
-### Slice 1: [slice 名]
+### 本人確認が合意済みの場合だけ（HITL）
 
-- Type: [AFK / 明示された受け入れ条件がある場合はHITL]
-- Depends on: [依存するslice。なければなし]
-- Done: [この slice が終わったと判断する状態]
-- Test surface: [public interface / test seam]
-- First test: [最初に書く test 観点]
-- RED command: `[command]`
-- RED expectation: [期待する失敗理由]
-- GREEN command: `[command]`
-- Acceptance command: `[command]`
-- Out of scope: [この slice ではやらないこと]
-
-#### HITL Review Contract（明示された場合だけ）
-
-- Basis: [利用者の発言または合意済みの受け入れ条件]
-- Reviewable milestone: [利用者が直接操作できる状態]
-- Launch: `[同じbuildを起動するcommandまたは手順]`
-- Review actions: [利用者が行う代表操作]
-- Expected observations: [操作後に観測すべき結果]
-- Resume condition: [feedback、承認、または再計画の条件]
-
-### Slice 2: [slice 名]
-
-- Type: [AFK / 明示された受け入れ条件がある場合はHITL]
-- Depends on: [依存するslice。なければなし]
-- Done: [この slice が終わったと判断する状態]
-- Test surface: [public interface / test seam]
-- First test: [最初に書く test 観点]
-- RED command: `[command]`
-- RED expectation: [期待する失敗理由]
-- GREEN command: `[command]`
-- Acceptance command: `[command]`
-- Out of scope: [この slice ではやらないこと]
-
-#### HITL Review Contract（明示された場合だけ）
-
-- Basis: [利用者の発言または合意済みの受け入れ条件]
-- Reviewable milestone: [利用者が直接操作できる状態]
-- Launch: `[同じbuildを起動するcommandまたは手順]`
-- Review actions: [利用者が行う代表操作]
-- Expected observations: [操作後に観測すべき結果]
-- Resume condition: [feedback、承認、または再計画の条件]
-
-## Dependencies / Start Conditions（必要な場合）
-
-[実依存と、未成立条件・影響slice・担当・再開の証拠。実装許可と外部の開始条件を分ける]
-
-## Order Rationale
-
-- [なぜこの順序で進めるか]
-- [依存関係やリスク低減の観点]
+[根拠となる発言か受入条件、確認する版・区切り・起動方法、操作と期待結果、再開条件]
 
 ## Risks / Unknowns
 
-- [残っている判断や注意点。なければ「なし」]
+[影響範囲、未決事項。移行・運用なら失敗検知、回復手段と確認方法。長い検証等は所要時間の根拠や試行枠]
 
 ## Artifacts
 
@@ -111,11 +41,8 @@ artifacts:
   - docs/plan/NNN_PLAN.md
 ```
 
-保存済みPRD / design等が実在する場合だけ、そのpathも追加する。
+[実在する成果物だけを記す。完了時は改名後のパスに合わせる]
 
 ## Return Conditions
 
-- FAIL: [未達を確認し、同じ plan のまま implement に戻す条件]
-- UNVERIFIED: [未確認の条件・理由・再開に必要な環境や証拠]
-- Plan adjustment: [契約・依存・許可を保った順序・分割の変更と検証への影響]
-- REPLAN_REQUIRED: [要求 / 構造・公開契約 / 許可の所有者へ戻す条件]
+[未達は FAIL、未確認は UNVERIFIED、契約や権限の変更は REPLAN_REQUIRED。影響する範囲と再開方法を記す。全件 PASS まで完了扱いにしない]

@@ -1,54 +1,53 @@
 ---
 name: implement
-description: >
-  合意済みの要求・設計・issueから実装順とvertical slicesを計画し、許可された範囲をTDDと検証で完了する。
-  実装計画だけの依頼にも使い、その場合は計画で停止する。PR作成は明示依頼時のみ。
+description: 合意済みの要件・設計・Issueや明確な変更依頼から、実装計画、テスト駆動の実装、受け入れ検証まで進める。実装計画だけの依頼にも使う。原因不明の障害調査は debug-and-fix、未決の構造設計は technical-design へ。
 ---
 
-# implement
+# 実装と検証
 
-合意済み要求・設計・Issueから垂直スライスを計画し、許可された実装をTDDと受け入れ検証で閉じる。要求不足は `interview-with-docs` / `to-prd`、新たな構造判断は `technical-design` へ戻す。PR作成まで明示されていれば、検証後に対象repoの手順と利用可能なGitHub操作で作成し、対象ブランチ・差分・URLを確認する。マージには別途許可が必要。PR review対応・pre-PR review・furikaeriは別工程。
+依頼から「誰が何をすると、何がどう変わるか」と「変えてはいけない動作」を押さえる。資料と現物で解ける疑問は自分で解き、任された範囲は検証まで続ける。
 
-## 許可と保留
+## 入口を選ぶ
 
-- **計画のみ**。実装許可を要さず調査・計画で止め、計画・未確定事項・許可状態・次の判断を返す。実装コード・test・設定の変更／実行や `PLAN_DONE` への改名はしない。
-- **実装**。着手直前に利用者の明示依頼・承認を最新制約と照合する。handoffの自己申告、Issue選択、PRD・計画への賛意、設計review PASSは着手許可に含めない。明示済みの範囲は計画承認を挟まず、[短縮条件](references/vertical-slice.md)を満たす工程も再確認せず省略できる。
-- **継続**。目的・AC・公開契約・採用構造・許可範囲・実依存・HITL・回復可能性を保てる順序変更や分割・統合は、理由と影響検証を計画に反映して進める。
-- **保留**。仕様を推測で埋めず、契約変更、仕様の根拠不明、追加権限は `REPLAN_REQUIRED` とする。外部前提待ちも影響するsliceだけを保留し、確認先と再開条件を残して独立した許可済み作業を続ける。外部連絡は許可がある場合に行う。本人確認（HITL）は、利用者が依頼または合意済みACで完了条件に明示した場合だけ根拠を照合し、該当sliceを `HITL pending` とする。
+- **計画のみ**なら調査と計画で終える。実装・テスト・設定の変更や実行、完了への改名はしない。相談、Issueの選択、設計や計画への賛意、担当者の申告だけで実装を始めない。
+- **明確に実装を任された小変更**で、既存の構造に沿い、低リスクで検証方法が明らか、下記の保存条件や引き継ぎもなければ、実装と検証へ直接進む。独立した小変更はまとめてよい。指定も義務もない資料、計画の再承認、専用の報告形式は不要。
+- **保存する計画**は [成果物規約](references/WORK_ARTIFACTS.md) に従い、既定で実装前に `docs/plan/NNN_PLAN.md` に残す（saved-by-default）。複数リポジトリ、公開契約の変更、長期の構造、互換性・移行・運用への影響、作業間の実依存、外部開始条件、合意済みの本人確認、再開に必要な記録があれば小さくても保存する。保存禁止と競合する部分だけ確認する。
 
-## 計画と準備
+迷う場合は[短縮条件](references/vertical-slice.md)、保存・再開時は[計画の詳細](references/planning.md)を使う。既存の計画・引き継ぎは対象版、`artifacts:` の実在パスか省略理由、最新の許可を照合して再利用する。`finalized_contract` があれば、採用した根拠と除外事項を変更先に対応づける。順序や分割を変えても受入条件・契約・採用構造・依存・権限・回復手段を守れるなら、理由と検証への影響を記して進む。
 
-目的・対象・対象外・ACと外部から観測できる振る舞い、許可を示す利用者発言、省略工程と理由、test／build／launchコマンドと戻り先を整理する。`finalized_contract` / `artifacts:` があれば採用した規範・exclusions・unknowns・主要targetとの対応と、保存先または理由付きの会話内例外を引き継ぐ。
+## 変更前後を確かめる
 
-新規UI・操作／遷移変更では[ui-design](../ui-design/SKILL.md)と関連原則・チェックリストを参照し、UX原則・操作設計は同skill、構造は `technical-design` に委ね、採用された操作設計を実装・検証へ移す。十分な設計は再利用し、参照だけの再設計・承認待ち・文書を増やさない。軽微な文言修正は影響点だけ確認し、非UI変更では起動しない。
+1. **対象を絞る。** 適用指示、現状の差分、影響先、必要な検証コマンドを確認する。利用者の作業を保ち、既存データの上書き・削除は対象と失われる内容を示して未承認分だけ明示承認を得る。実装直前に依頼範囲、対象外、観測可能な受入条件、確認方法を対応づける。まず価値や不確かさの大きい振る舞いを、利用者の入口から結果まで通す。干渉しない調査や検証は並行できる。
+2. **変更前を確かめる。** 下表から必要な方法を選ぶ。外部から使える入口で、期待結果と実際の差を確かめる。既存の証拠は対象版・入力・環境・検査内容が一致し、結果を追える場合に使う。別の失敗や未実行を対象の失敗に数えない。
+3. **原因に効く変更を行う。** 検証可能な最小単位で実装し、同じ条件で再確認する。期待値を緩めたり例外を隠したりしない。必要なら振る舞いを保って整理し、影響箇所を再検証する。内部の呼び出し回数を固定せず、模擬するのは外部サービスや時刻などの境界に限る。
+4. **取りこぼしを探す。** 元の操作に加え、壊れ得る既存の正常系と、関係する境界値・失敗系を確認する。焦点を絞った検査から、影響先と規約が求める範囲へ広げる。最終版で同じ条件を満たす検査は一度で兼ねられる。統合や追加修正で影響を受ける結果は取り直し、影響を絞れなければ全体を確認する。
 
-[垂直スライスと短縮条件](references/vertical-slice.md)で実依存・順序・検証・戻り条件を決め、互換性・移行・運用・複数repoや後続判断が関わる場合は[計画の詳細](references/planning.md)を読む。[成果物規約](references/WORK_ARTIFACTS.md)に従い、既定で `docs/plan/NNN_PLAN.md` へ保存する（saved-by-default）。既存plan・契約・HITLは今回の許可と現状に照合し、旧planも再作成・移動せず使う。例外に合う小さな低risk変更（独立した少数のsliceを含む）が会話内で完結する場合は、変更と検証結果を短く返す。図入りHTMLを併用するときは[HTML計画](references/html-plan.md)を読む。
+| 状況 | 変更前後をどう確かめるか |
+| --- | --- |
+| 既存テストで不具合を再現できる | 対象の理由で失敗した実測（RED）をそのまま使い、同じテストで修正後の成功（GREEN）を確認する。テストの追加・編集は不要 |
+| 新しい動作、既存の検査で捉えられない不具合 | 不足する振る舞いに絞ってテストを追加・更新し、RED → GREEN → 必要な整理の順で進む。自動化できなければ再現可能な同じ操作で前後を観測し、限界を記す |
+| すでに期待どおり動く | 入力・版・対象経路を照合する。要件を満たすなら無理に失敗や実装差分を作らない。申告された不具合が再現できない場合は[原因調査](../debug-and-fix/SKILL.md)へ進み、解消扱いしない |
+| 振る舞いを保つ整理、文書・設定 | [既存テストや前後の出力比較](references/safe-refactoring.md)、読み戻し、構文検査などで目的を確かめる。設定が動作を変える場合はその効果も検証する |
 
-検証コマンド選定前に[検証ガイド](references/verification-communication.md)を読み、範囲・所要時間・実行順・開始前通知・外部ツールの模擬方法を決める。repo instructions・local hooks・workflow・git状態・build／test／launchを確認する。interactive appは[bootstrap checklist](references/interactive-app-bootstrap-checklist.md)、比較用ハーネスが必要なら[比較条件](references/interactive-app-comparable-harness-contract.md)を参照する。複数repoで `plan.md` に `dependencies.contracts.requires` がある場合だけ [複数repoの照合](references/planning.md#複数repoの照合)に従い `checkpoints/contract_verify.py` で読み取り検査する。
+## 必要なときに参照する
 
-`artifacts:` の実在パスを照合し、欠落や誤記を調べて根拠のある計画だけ修復する。引き継ぎが `conversation-only` なら例外条件と `exception reason:` を確認する。保存必須なら実装前に保存する。保存禁止と安全な引き継ぎが競合する場合は、その点だけ確認する。今のsliceに必要な準備不足を直し、未確認の契約に基づく実装や無関係な整備を避ける。
+- 断続的な失敗、停止、性能劣化は[再現と検証](../debug-and-fix/SKILL.md)に従い、修正前に判定基準と試行枠を決め、条件を揃えて前後を比較する。既存テストでも単発成功で解消としない。
+- 検証前に、選んだコマンドが実行する試験とその影響をスクリプトやテスト分類から確かめ、許可範囲と照合する。長時間・高負荷・実環境・外部接続・外部ツールを含む場合や不明な場合は[検証ガイド](references/verification-communication.md)に従う。影響のある試験は開始時にまとめて知らせ、合意済みの再検証で許可を聞き直さない。
+- 新しい画面や操作の変更は[UI設計](../ui-design/SKILL.md)を参照し、既決の設計を活かす。実行時の確認が必要なら[起動の準備](references/interactive-app-bootstrap-checklist.md)と該当する手順だけ使う。[Web](references/runtime-evidence/playwright.md)・[Windows](references/runtime-evidence/flaui.md)・[Python GUI](references/runtime-evidence/python-gui.md)・[旧画面との互換](references/runtime-evidence/webview2-compatibility.md)で、[利用者の操作と実際の結果](../ui-design/references/runtime-evidence.md)を照合する。ビルドだけで合格にしない。
+- 権限境界、移行、データ喪失、並行処理、広い影響、画面操作、自己検証が弱い場合や指定時は[独立レビュー](references/independent-review.md)を使う。並列実装も同じ手順に従う。明確で低リスクなら単独で完了できる。
+- 複数リポジトリの `plan.md` に `dependencies.contracts.requires` があれば[依存先を読み取り照合](references/planning.md#複数repoの照合)する。図入り計画は[HTML](references/html-plan.md)、比較実験は[比較条件](references/interactive-app-comparable-harness-contract.md)を使う。
 
-## Slice contractとTDD
+## 完了の判断
 
-最初はtracer bulletで必要な層を薄く縦断し、目的・ACに関わる価値とリスクを早く確認する順に進める。planの有無を問わず、各sliceの実装直前に対象振る舞い・非対象・public interfaceの確認点・検証方法・acceptanceコマンドを固定する。HITLがある場合は着手前に[本人確認の引き渡しと再開](references/planning.md#本人確認の引き渡しと再開)を読む。`finalized_contract` がある場合はslice・主要な恒久targetを採用根拠へ対応づけ、exclusion由来の責務、根拠不明、採用判断の変更は `REPLAN_REQUIRED` とする。
+最終差分を依頼と突き合わせ、受入条件ごとに結果と証拠を確認する。対象が0件、スキップ、時間切れ、旧版の結果だけなら成功に含めない。複雑な変更や判定に迷う場合は[判定表](references/eval-checklist.md)を使う。
 
-- **新しい振る舞い・不具合修正**は RED → GREEN → REFACTOR。最初のtest、REDの期待失敗理由、RED／GREENコマンドを先に決め、公開インターフェース経由でtestを一つ追加・更新し、対象理由での失敗を実測する。最小実装で通し、振る舞いを保って整理・再確認してから次testへ。層だけの分割、テストの一括先書き、先回り実装、private methodや内部呼び出し回数の固定を避ける。mockは外部API・時刻・乱数・file I/O・command等のsystem boundaryに限る。
-- **振る舞いを保つ整理**は[安全なrefactoring](references/safe-refactoring.md)に従い、守る振る舞いを既存testや出力の前後比較で確認できれば、新たな失敗例は不要。文書・設定などREDが成立しない場合も、代わりの検証コマンドと期待結果を先に決める。
+- `FAIL` は実測で未達。根拠を基に直して検証を続ける。別の未確認事項で失敗を覆い隠さない。
+- `UNVERIFIED` は証拠不足。代替手段を試し、残る条件・理由・再開方法を示す。本人確認は依頼か合意済みの受入条件に明示されたときだけ[確認手順](references/planning.md#本人確認の引き渡しと再開)に従い `HITL pending` とする。
+- `REPLAN_REQUIRED` は未決の要求・構造判断、契約や許可範囲の変更。要求は `to-prd` / `interview-with-docs`、設計は `technical-design`、追加権限は利用者へ。どの保留でも影響する部分だけ止め、独立した許可済みの作業を進める。
+- `PASS` は必要な確認がすべて通った場合。全件が通り今回保存した計画があれば、既存記録を上書きせず `docs/plan/NNN_PLAN_DONE.md` へ改名する。部分完了を全体の成功にしない。
 
-## 判定と引き継ぎ
-
-各sliceでREDの失敗理由とGREENまたは代替検証、acceptance、公開インターフェース、過剰mock・不要な抽象化・先回り実装、契約との差を[判定チェックリスト](references/eval-checklist.md)の関連項目で確認する。選んだ方法の理由をACと実測証拠に照合する。
-
-- `PASS` は必要な確認がすべて通った場合。契約が明確で不具合を確認したら `FAIL` とし、同じsliceで直す。
-- `UNVERIFIED` は必要な証拠が足りない場合。利用できる代替手段を試し、なお未確認の条件・理由・再開方法を残す。推測で実装を直さず、独立した作業は続ける。
-- `REPLAN_REQUIRED` は、要求／ACなら `to-prd` / `interview-with-docs`、構造／公開契約なら `technical-design`、権限なら利用者へ戻す。
-
-変更が小さく範囲が明確で、既存テストで受入判定でき、チーム指定や独立レビューの必要もなければ単独で完了まで進む。GUI／interactive観測、trust boundary・移行・データ喪失・並行処理等の高リスク、広い回帰、弱い自己評価証拠、利用者指定では、可能なら独立レビューを行う。独立した確定sliceは変更対象・依存契約・統合責任を分けられる場合だけ並列化する。該当時に[独立レビューと並列実装](references/independent-review.md)を読む。
-
-実行時の観測が必要な場合だけ[Web](references/runtime-evidence/playwright.md)、[Windows](references/runtime-evidence/flaui.md)、[Python GUI／pygame](references/runtime-evidence/python-gui.md)の該当手順を読む。操作／遷移は[ui-designの実行時確認](../ui-design/references/runtime-evidence.md)で設計の予測・採用操作・期待結果を代表操作と照合する。旧画面と変更後のC#ホストの互換性が要件なら[互換性検証](references/runtime-evidence/webview2-compatibility.md)を読む。可能な検証を進め、未観測の実機・物理入力・本人評価やACは明記し、未確認条件をPASSに含めない。
-
-全slice PASSで[検証ガイド](references/verification-communication.md)に従って主な関心への対応と成果物の現在地を報告し、今回保存した計画がある場合だけ、既存の完了記録を上書きせず `docs/plan/NNN_PLAN_DONE.md` へ改名する。未完了分は次plan／handoffへ記し、全体を完了扱いにしない。再開者には[成果物規約](references/WORK_ARTIFACTS.md#引き継ぎの書き方)に従い、完了範囲・コマンドと結果、変更成果物・設計・計画の実在パス、残件と対象外、次に開くファイル・コマンド・戻り先と理由を渡す。`finalized_contract` は採用根拠との対応と除外範囲、interactive UIは実装済み・実行時確認済み・本人確認済みの各状態と残る本人確認を示す。
+何が使えるようになったか、確認結果、残る条件を短く返す。引き継ぎがあれば[実在する成果物と再開点](references/WORK_ARTIFACTS.md#引き継ぎの書き方)を添える。PR作成も明示依頼があれば対象リポジトリの手順で作成し、差分・ブランチ・URLを確認する。マージには別途許可が必要。
 
 ## 手戻りfeedback（Preview）
 
-実際の手戻りや利用者の修正指示に、Happy AI Workの指示・境界・検証へ再利用できる候補があるときだけ、作業の完了報告（未完了ならblockerと再開点）の後に利用可能な `happy-improvement`の`happy-add-issue` の「手戻りfeedback（Preview）」へ渡す。単発の好み・誤字・通常のTDDは対象外で、原因をskillに自動帰属しない。同じ出来事は設計と実装をまたいでも一候補とし、提示済み・保留・辞退済みは再提示しない。この試用導線を完了条件や自動投稿にせず、候補なし・利用者辞退・`happy-add-issue`が未導入の場合は追加確認・導入待ちを増やさず元の作業を閉じる。
+元の成果や再開点を先に返す。実際の手戻りから別の仕事にも役立つ改善が見つかれば、`happy-improvement`の`happy-add-issue` で整理する。通常のテスト失敗や単発の好みは除き、原因を決めつけない。同じ出来事は一度だけ扱い、再提示や自動投稿はしない。候補なし、保留・辞退済み、`happy-add-issue`が未導入の場合は追加確認・導入待ちを増やさず元の作業を閉じる。

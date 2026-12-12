@@ -62,7 +62,7 @@ plugin配下を変更したPRでは、CIが対象pluginのversion増加を自動
 
 - `github-issue`: 現repoの後続作業を実行可能なGitHub Issueへ整理
 
-- `workspace-bootstrap`: repo用 `AGENTS.md` と最小基盤を対話的に準備
+- `workspace-bootstrap` は依頼済みの新規作成を検証まで進め、既存のファイルや有効な指示を保護します。
 
 - [Project Protection](plugins/happy-coding/skills/project-protection/SKILL.md) ローカルGitでmainへの直接操作と秘密情報の混入を防ぐ設定を診断・導入する。
 
@@ -84,7 +84,7 @@ Project Protectionを利用していた場合は、happy-codingとhappy-preview�
 
 旧repoのleaf skillをそのまま並べず、独立した利用目的がない詳細は各skillの`references/`へ統合しています。移植判断は[docs/SKILL-PORTFOLIO.md](docs/SKILL-PORTFOLIO.md)を参照してください。
 
-`implementation-plan`は配布外へアーカイブし、計画機能を`implement`へ統合しました。計画のみの依頼では実装せず、実装まで任された場合は必要な計画調整を同じskill内で行います。保存済みplanは再利用できます。[判断と移行](docs/adr/0011-integrated-implementation-planning.md)を参照してください。
+[implement](plugins/happy-coding/skills/implement/SKILL.md) は明確で低リスクな変更なら実装と検証へ直接進みます。たとえば既存テストが不具合を捉えていれば、同じテストで修正前後を確かめ、影響する既存の動作も確認します。公開契約の変更や移行などでは計画を保存します。計画のみの依頼では実装しません。旧 `implementation-plan` の計画も再利用できます。[判断と移行](docs/adr/0011-integrated-implementation-planning.md)を参照してください。
 
 `technical-design-review`はhappy-previewからhappy-codingへ移動しました。happy-codingを導入・更新し、呼出しnamespaceも変更してください。未使用の`video-game-design`／`unity-beginner-development`は配布を終了しました。既存インストールが自動削除されるとは限りません。happy-previewも更新し、古い登録が残る場合は旧skillを無効化・削除してください。他の試用skillを使う場合はplugin全体を無効化しないでください。[判断と制約](docs/design/017_SKILL_DISTRIBUTION.md)を参照してください。
 

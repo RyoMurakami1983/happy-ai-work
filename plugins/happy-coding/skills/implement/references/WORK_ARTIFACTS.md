@@ -67,7 +67,7 @@ small one-sliceや工程省略を判断するときは[垂直スライスと短�
 ## 計画と実装の接続
 
 `docs/plan/NNN_PLAN.md` は人間向けの進捗計画です。
-`implement` は各 slice の直前に slice contract を再固定し、TDD loop と slice gate を実行します。
+`implement` は各作業の直前に目的と検証方法を照合し、変更前後の結果で受入条件を確かめます。既存の計画・検査が使えれば書き直す必要はありません。
 次の工程・担当者へ渡すhandoffには `artifacts:` フィールドを含めます。通常は保存したpathを列挙し、例外時は `artifacts: conversation-only` と `exception reason:` を併記します。`implement` は bootstrap でpathの存在と例外条件を確認します。会話内計画で進めた明確な低risk変更が引き継ぎなしで完了する場合は、利用者への完了報告にこれらのフィールドは不要です。
 
 multirepository fleet の contract verification が読む repo root の `plan.md` YAML front-matter とは別物として扱います。
@@ -82,27 +82,4 @@ multirepository fleet の contract verification が読む repo root の `plan.md
 
 ## PLAN template
 
-PLANの正本テンプレートは`../assets/NNN_PLAN_TEMPLATE.md`に置きます。
-PLAN は進捗を追う補助であり、重い工程表ではありません。
-
-含めるもの:
-
-- `GOAL`
-- `Success Criteria`
-- `Out of Scope`
-- `Design Artifacts`と実装で守る既決の構造判断
-- `Behavior List`
-- `Vertical Slices`
-- 各 slice の `HITL / AFK`
-- 各 slice の `Test surface`
-- 新機能・不具合修正は `First test`、`RED command`、`RED expectation`、`GREEN command`
-- 振る舞いを保つ整理やREDの成立しない文書・設定は、代替検証の方法と期待結果
-- `Acceptance command`
-- `Return Conditions`
-
-含めないもの:
-
-- 毎回の MVP 技術選定
-- 詳細すぎるモジュールテスト仕様
-- 実装後の PR / review / furikaeri 手順
-- phase ごとの自動停止指示
+[計画の雛形](../assets/NNN_PLAN_TEMPLATE.md)は必要な節だけ使う。目的、対象外、守る設計、受入条件、実装順、最初の検査と期待結果、受入の確認方法、問題が起きたときの戻り先を追えるようにする。通常は自動で進め、人の確認が完了条件の部分だけ明記する。既存の計画は見出しを変えずに使える。技術の再選定や工程ごとの承認を加えない。
