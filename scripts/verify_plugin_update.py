@@ -39,10 +39,18 @@ SAMPLES = {
     ),
     "happy-coding": (
         "skills/github-issue/SKILL.md",
+        "skills/github-issue/agents/openai.yaml",
         "skills/interview-with-docs/SKILL.md",
         "skills/to-prd/SKILL.md",
         "skills/to-prd/assets/NNN_PRD_TEMPLATE.md",
         "skills/technical-design/SKILL.md",
+        "skills/technical-design/assets/technical-design.md",
+        "skills/technical-design/references/finalization-contract.md",
+        "skills/technical-design/references/review-ready-design.md",
+        "skills/technical-design/references/IMPLEMENTATION_HEURISTICS.md",
+        "skills/technical-design/references/TECH_SELECTION_HARNESS.md",
+        "skills/technical-design-review/SKILL.md",
+        "skills/technical-design-review/references/purpose-driven-design-review.md",
         "skills/workspace-bootstrap/SKILL.md",
         ".codex-plugin/plugin.json",
         "skills/pr-delivery/SKILL.md",
@@ -77,9 +85,14 @@ SAMPLES = {
         "skills/deep-review/SKILL.md",
         "skills/deep-review/references/preflight.md",
         "skills/domain-modeling/SKILL.md",
+        "skills/domain-modeling/references/CONTEXT-FORMAT.md",
+        "skills/domain-modeling/references/DOMAIN-MODEL-FORMAT.md",
         "skills/nuget-local/SKILL.md",
+        "skills/nuget-local/references/pack.md",
+        "skills/nuget-local/references/consume.md",
         "skills/python/SKILL.md",
         "skills/repo-onboarding/SKILL.md",
+        "skills/repo-onboarding/agents/openai.yaml",
         "skills/rust/SKILL.md",
     ),
     "happy-docs": (
@@ -92,6 +105,9 @@ SAMPLES = {
     "happy-preview": (
         ".codex-plugin/plugin.json",
         "skills/technical-feasibility-research/SKILL.md",
+        "skills/agent-team/SKILL.md",
+        "skills/to-prototype/SKILL.md",
+        "skills/to-prototype/scripts/validate_prototype.py",
     ),
 }
 

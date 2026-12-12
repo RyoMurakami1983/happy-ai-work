@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repository Onboarding"
+  short_description: "リポジトリ全体の案内や個別変更に必要な調査を読み取り専用で行う"
+  default_prompt: "$repo-onboarding で目的に合わせてこのリポジトリを読み取り専用で調べ、関係するコードの入口、影響先と検証方法を教えてください。"

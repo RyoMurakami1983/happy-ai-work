@@ -1,4 +1,4 @@
 interface:
   display_name: "GitHub Issue"
-  short_description: "現repoの後続作業を実行可能なGitHub Issueへ整理"
-  default_prompt: "Use $github-issue to draft and, after confirmation, create an actionable issue in the current repository."
+  short_description: "作業中のリポジトリで実装課題を整理し、承認されたIssueを重複なく登録"
+  default_prompt: "$github-issue でこの課題の重複を調べ、作業中のリポジトリ向けに下書きを整え、私が投稿を承認した内容だけを登録してください。"

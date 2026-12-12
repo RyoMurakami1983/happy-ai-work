@@ -1,4 +1,4 @@
-"""Check basic offline HTML structure; interactive behavior still needs browser review."""
+"""Check HTML structure and static offline assets. Verify behavior in a browser."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import argparse
 import re
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 RESOURCE_ATTRIBUTES = {
     "script": ("src",),
@@ -18,8 +18,8 @@ RESOURCE_ATTRIBUTES = {
     "object": ("data",),
     "embed": ("src",),
     "track": ("src",),
-    "image": ("href",),
-    "use": ("href",),
+    "image": ("href", "xlink:href"),
+    "use": ("href", "xlink:href"),
 }
 RESOURCE_LINK_RELS = {
     "stylesheet",
@@ -32,26 +32,91 @@ RESOURCE_LINK_RELS = {
     "manifest",
     "mask-icon",
 }
-CSS_URL = re.compile(r"""url\(\s*(['"]?)(.*?)\1\s*\)""", re.IGNORECASE | re.DOTALL)
-CSS_IMPORT = re.compile(r"""@import\s+(['"])(.*?)\1""", re.IGNORECASE | re.DOTALL)
-CSS_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
+CSS_STRING = r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'"""
+CSS_TOKEN = re.compile(
+    rf"""(?P<comment>/\*.*?\*/)
+    | (?P<url>\burl\(\s*(?P<path>{CSS_STRING}|[^"'()]*?)\s*\))
+    | (?P<string>{CSS_STRING})
+    | (?P<import_rule>@import\b)
+    | (?P<function>[\w-]*\()
+    | [\w-]+
+    | (?P<end>\))
+    | \S""",
+    re.IGNORECASE | re.DOTALL | re.VERBOSE,
+)
 
 
-def is_external(url: str) -> bool:
-    url = url.strip()
-    return url.startswith("//") or urlsplit(url).scheme in {"http", "https"}
-
-
-def css_references(css: str) -> list[str]:
-    css = CSS_COMMENT.sub("", css)
-    references = [match.group(2) for match in CSS_URL.finditer(css)]
-    references.extend(match.group(2) for match in CSS_IMPORT.finditer(css))
+def css_references(css: str) -> list[tuple[str, bool]]:
+    """Return (reference, is_stylesheet) for ordinary CSS URLs and imports."""
+    references = []
+    functions: list[str] = []
+    importing = False
+    for token in CSS_TOKEN.finditer(css):
+        if token["comment"]:
+            continue
+        if token["function"]:
+            functions.append(token["function"][:-1].lower())
+        elif token["end"] and functions:
+            functions.pop()
+        elif token["url"] or token["string"]:
+            image_set = bool(functions) and functions[-1] in {"image-set", "-webkit-image-set"}
+            if token["url"] or importing or image_set:
+                value = token["path"] if token["url"] else token["string"]
+                if value.startswith(("'", '"')):
+                    value = value[1:-1]
+                references.append((value, importing))
+        importing = bool(token["import_rule"])
     return references
 
 
 def srcset_references(srcset: str) -> list[str]:
-    return [candidate.split(maxsplit=1)[0] for part in srcset.split(",")
-            if (candidate := part.strip())]
+    # Commas inside a data URL are part of the URL, not candidate separators.
+    srcset = re.sub(r"[\t\r\n\f]", " ", srcset)
+    urls = []
+    while srcset := srcset.lstrip(" ,"):
+        url, _, srcset = srcset.partition(" ")
+        urls.append(url.rstrip(","))
+        if not url.endswith(","):
+            srcset = srcset.partition(",")[2]
+    return urls
+
+
+def relative_path(url: str) -> str:
+    parts = urlsplit(url)
+    path = unquote(parts.path, errors="strict")
+    if parts.scheme or parts.netloc or path.startswith("/") or "\\" in path or Path(path).drive:
+        raise ValueError("オフラインで使えない外部資産")
+    return path
+
+
+def check_resources(
+    resources: list[tuple[str, bool]], directory: Path | None, root: Path | None
+) -> list[str]:
+    """With a directory, also verify bundled files and follow local CSS imports."""
+    pending = [(directory, url, sheet) for url, sheet in resources]
+    checked_css: set[Path] = set()
+    errors = []
+    while pending:
+        base, url, sheet = pending.pop()
+        url = url.strip()
+        if not url or url.startswith("#") or url.lower().startswith("data:"):
+            continue
+        try:
+            path = relative_path(url)
+            if base is None or root is None:
+                continue
+            target = (base / path).resolve()
+            if not target.is_relative_to(root):
+                errors.append(f"配布範囲外の参照: {url} ({base})")
+            elif not target.is_file():
+                errors.append(f"同梱ファイルがありません: {url} ({base})")
+            elif sheet and target not in checked_css:
+                checked_css.add(target)
+                css = target.read_text(encoding="utf-8-sig")
+                pending.extend((target.parent, ref, imported) for ref, imported in css_references(css))
+        except (OSError, ValueError, RuntimeError) as exc:
+            errors.append(f"資産を確認できません: {url} ({exc})")
+    return errors
 
 
 class PrototypeParser(HTMLParser):
@@ -63,14 +128,17 @@ class PrototypeParser(HTMLParser):
         self.in_title = False
         self.in_style = False
         self.title_parts: list[str] = []
-        self.external_resources: list[str] = []
-
-    def record(self, references: list[str]) -> None:
-        self.external_resources.extend(url for url in references if is_external(url))
+        self.resources: list[tuple[str, bool]] = []
+        self.has_main = False
+        self.base_href: str | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.tags.add(tag)
         values = dict(attrs)
+        if tag == "main" or (values.get("role") or "").strip().lower() == "main":
+            self.has_main = True
+        if tag == "base" and "href" in values and self.base_href is None:
+            self.base_href = values.get("href") or ""
         if tag == "html":
             self.language = values.get("lang") or ""
         elif tag == "title":
@@ -82,17 +150,18 @@ class PrototypeParser(HTMLParser):
 
         for attr in RESOURCE_ATTRIBUTES.get(tag, ()):
             value = values.get(attr) or ""
-            self.record(srcset_references(value) if attr == "srcset" else [value])
-        if tag == "link" and RESOURCE_LINK_RELS.intersection(
-            (values.get("rel") or "").lower().split()
-        ):
-            self.record([values.get("href") or ""])
+            refs = srcset_references(value) if attr == "srcset" else [value]
+            self.resources.extend((ref, False) for ref in refs)
+        if tag == "link":
+            rel = (values.get("rel") or "").lower().split()
+            if RESOURCE_LINK_RELS.intersection(rel):
+                self.resources.append((values.get("href") or "", "stylesheet" in rel))
         if tag == "form":
-            self.record([values.get("action") or ""])
+            self.resources.append((values.get("action") or "", False))
         if tag == "input" and (values.get("type") or "").lower() == "image":
-            self.record([values.get("src") or ""])
+            self.resources.append((values.get("src") or "", False))
         if style := values.get("style"):
-            self.record(css_references(style))
+            self.resources.extend(css_references(style))
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
@@ -104,12 +173,16 @@ class PrototypeParser(HTMLParser):
         if self.in_title:
             self.title_parts.append(data)
         if self.in_style:
-            self.record(css_references(data))
+            self.resources.extend(css_references(data))
 
 
-def validate_html(html: str) -> list[str]:
+def validate_html(
+    html: str, *, directory: Path | None = None, asset_root: Path | None = None
+) -> list[str]:
+    """Without a source directory, only check markup and external references."""
     parser = PrototypeParser()
     parser.feed(html)
+    parser.close()
     errors: list[str] = []
     if "__TITLE__" in html:
         errors.append("未置換のtitleプレースホルダーがあります")
@@ -117,29 +190,50 @@ def validate_html(html: str) -> list[str]:
         errors.append("html要素にlangを指定してください")
     if not parser.has_viewport:
         errors.append("viewportメタ情報がありません")
-    for tag in ("html", "head", "body", "main"):
+    for tag in ("html", "head", "body"):
         if tag not in parser.tags:
             errors.append(f"{tag}要素がありません")
+    if not parser.has_main:
+        errors.append('主領域を示すmain要素またはrole="main"がありません')
     if not "".join(parser.title_parts).strip():
         errors.append("title要素が空です")
-    for resource in parser.external_resources:
-        errors.append(f"オフラインで使えない外部資産: {resource}")
+    root = (asset_root or directory).resolve() if directory is not None else None
+    if directory is not None and root is not None and not directory.resolve().is_relative_to(root):
+        errors.append("HTMLの場所が配布範囲外です")
+        return errors
+    if parser.base_href:
+        try:
+            path = relative_path(parser.base_href.strip())
+            if directory is not None and root is not None:
+                # A base ending in a filename contributes only its parent to relative URLs.
+                if path.rsplit("/", 1)[-1] not in ("", ".", ".."):
+                    path = path.rpartition("/")[0]
+                directory = (directory / path).resolve()
+                if not directory.is_relative_to(root):
+                    raise ValueError("配布範囲外の参照")
+        except (OSError, ValueError, RuntimeError) as exc:
+            errors.append(f"base hrefを確認できません: {parser.base_href} ({exc})")
+            return errors
+    errors.extend(check_resources(parser.resources, directory, root))
     return errors
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("html", type=Path)
+    parser.add_argument("--asset-root", type=Path, help="Bundle directory (default: HTML directory)")
     args = parser.parse_args()
     try:
-        errors = validate_html(args.html.read_text(encoding="utf-8"))
-    except OSError as exc:
+        errors = validate_html(
+            args.html.read_text(encoding="utf-8"), directory=args.html.parent, asset_root=args.asset_root
+        )
+    except (OSError, ValueError, RuntimeError) as exc:
         parser.exit(1, f"prototype not checked: {exc}\n")
     if errors:
         for error in errors:
             print(error)
         return 1
-    print("基本構造と外部資産の検証に通過しました。操作と表示はブラウザで確認してください。")
+    print("基本構造と静的な資産参照を確認しました。動的な読み込み・操作・表示はブラウザで確認してください。")
     return 0
 
 

@@ -166,6 +166,12 @@ class PluginUpdateVerificationTests(unittest.TestCase):
         for plugin, relative in (
             ("happy-coding", "skills/implement/checkpoints/contract_verify.py"),
             ("happy-coding", "skills/implement/references/eval-checklist.md"),
+            ("happy-coding", "skills/domain-modeling/references/CONTEXT-FORMAT.md"),
+            ("happy-coding", "skills/technical-design/references/finalization-contract.md"),
+            ("happy-coding", "skills/technical-design-review/SKILL.md"),
+            ("happy-coding", "skills/nuget-local/references/consume.md"),
+            ("happy-preview", "skills/agent-team/SKILL.md"),
+            ("happy-preview", "skills/to-prototype/scripts/validate_prototype.py"),
             ("happy-improvement", "skills/happy-add-issue/references/rework-feedback-preview.md"),
         ):
             with self.subTest(file=relative):

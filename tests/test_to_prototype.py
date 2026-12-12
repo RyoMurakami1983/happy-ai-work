@@ -28,6 +28,101 @@ VALIDATE = load_script("validate_prototype", VALIDATE_SCRIPT)
 
 
 class ToPrototypeTests(unittest.TestCase):
+    def check_page(self, root: Path, fragment: str, *options: str) -> subprocess.CompletedProcess[str]:
+        page = root / "index.html"
+        body = INIT.render("試作", TEMPLATE.read_text(encoding="utf-8"))
+        page.write_text(body.replace("</main>", fragment + "</main>"), encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, "-X", "utf8", str(VALIDATE_SCRIPT), str(page), *options],
+            capture_output=True, encoding="utf-8", check=False,
+        )
+
+    def test_reused_main_landmark_still_requires_a_main_region(self) -> None:
+        page = INIT.render("試作", TEMPLATE.read_text(encoding="utf-8"))
+        page = page.replace("<main ", '<div role="main" ').replace("</main>", "</div>")
+        self.assertEqual(VALIDATE.validate_html(page), [])
+        for role in ('role="navigation"', 'data-role="main"', 'role="not-main"'):
+            with self.subTest(role=role):
+                self.assertTrue(VALIDATE.validate_html(page.replace('role="main"', role)))
+
+    def test_cli_reports_missing_local_assets_together_and_allows_repair(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fragment = ('<script src="script.js?v=3"></script>'
+                        '<img src="first%20image.svg#icon" srcset="small.png 1x, big.png 2x">'
+                        '<img src="data:image/png;base64,AAAA"><svg><use href="#icon"/></svg>')
+            missing = self.check_page(root, fragment)
+            self.assertEqual(missing.returncode, 1)
+            for ref in ("script.js", "first%20image.svg", "small.png", "big.png"):
+                self.assertIn(ref, missing.stdout)
+            for name in ("script.js", "first image.svg", "small.png", "big.png"):
+                (root / name).touch()
+            repaired = self.check_page(root, fragment)
+            self.assertEqual(repaired.returncode, 0, repaired.stdout)
+
+    def test_cli_checks_css_relative_to_stylesheet_and_survives_import_cycle(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "css").mkdir()
+            (root / "css/a.css").write_text('@import "b.css";', encoding="utf-8")
+            (root / "css/b.css").write_text(
+                '@import url("a.css"); p {background:url(../missing.png)}', encoding="utf-8"
+            )
+            link = '<link rel="stylesheet" href="css/a.css">'
+            missing = self.check_page(root, link)
+            self.assertEqual(missing.returncode, 1)
+            self.assertIn("missing.png", missing.stdout)
+            (root / "missing.png").touch()
+            self.assertEqual(self.check_page(root, link).returncode, 0)
+            (root / "css/b.css").write_text('p {background:url(https://example.org/image)}', encoding="utf-8")
+            self.assertEqual(self.check_page(root, link).returncode, 1)
+
+    def test_shared_assets_require_the_selected_bundle_and_regular_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            folder = root / "nested"
+            folder.mkdir()
+            (root / "app.js").touch()
+            shared = '<script src="../app.js"></script>'
+            self.assertEqual(self.check_page(folder, shared).returncode, 1)
+            self.assertEqual(self.check_page(folder, shared, "--asset-root", str(root)).returncode, 0)
+            self.assertEqual(self.check_page(folder, '<img src="./">').returncode, 1)
+            self.assertEqual(self.check_page(folder, '<img src="file:///local.png">').returncode, 1)
+
+    def test_base_href_resolves_within_bundle_only(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "assets").mkdir()
+            (root / "assets/app.js").touch()
+            page = INIT.render("test", TEMPLATE.read_text(encoding="utf-8"))
+            for href in ("assets/", "./assets/index.html", "./", "../", "https://example.org/"):
+                html = page.replace("</head>", f'<base href="{href}"><script src="app.js"></script></head>')
+                with self.subTest(href=href):
+                    self.assertEqual(bool(VALIDATE.validate_html(html, directory=root)), "assets/" not in href)
+
+    def test_css_images_are_not_confused_with_labels_or_comments(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fragment = """<style>
+                /* url(ignored.png) */ a::after { content: "url(label.png)" }
+                a { background: image-set('first.png' 1x, url("second.png") 2x) }
+            </style>"""
+            result = self.check_page(root, fragment)
+            self.assertEqual(result.returncode, 1)
+            for name in ("first.png", "second.png"):
+                self.assertIn(name, result.stdout)
+                (root / name).touch()
+            self.assertEqual(self.check_page(root, fragment).returncode, 0)
+
+    def test_srcset_preserves_data_urls_and_collects_other_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            fragment = ('<img srcset="&nbsp;">'
+                        '<img srcset="data:image/png;base64,AAAA 1x, missing.png 2x">')
+            result = self.check_page(Path(temporary), fragment)
+            self.assertIn("missing.png", result.stdout)
+            self.assertNotIn("AAAA", result.stdout)
+            self.assertNotIn("Traceback", result.stderr)
+
     def test_starter_is_offline_and_marks_simulated_behavior(self) -> None:
         html = INIT.render("試作 <画面>", TEMPLATE.read_text(encoding="utf-8"))
         self.assertEqual([], VALIDATE.validate_html(html))
