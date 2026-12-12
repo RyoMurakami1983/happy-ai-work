@@ -31,7 +31,7 @@ class _PlanLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
-def _requirements(plan: dict[str, Any]) -> list[dict[str, Any]]:
+def _requirements(plan: dict[str, Any]) -> list[Any]:
     data: Any = plan
     for key in ("dependencies", "contracts", "requires"):
         if not isinstance(data, dict):
@@ -39,7 +39,7 @@ def _requirements(plan: dict[str, Any]) -> list[dict[str, Any]]:
         if key not in data:
             return []
         data = data[key]
-    if not isinstance(data, list) or any(not isinstance(item, dict) for item in data):
+    if not isinstance(data, list):
         raise ValueError("dependencies.contracts.requires must be a list of mappings")
     return data
 
@@ -59,9 +59,13 @@ def _inspect(
     missing: dict[int, str] = {}
     failures: list[str] = []
     for index, item in enumerate(requires):
+        if not isinstance(item, dict):
+            failures.append(f"requires[{index}] must be a mapping")
+            continue
         name = item.get("path")
         if not isinstance(name, str) or not name:
-            raise ValueError(f"requires[{index}] needs a file path")
+            failures.append(f"requires[{index}] needs a file path")
+            continue
         try:
             artifact = (root / name).resolve(strict=True)
             if not any(artifact.is_relative_to(directory) for directory in roots):
@@ -75,17 +79,23 @@ def _inspect(
         except OSError as error:
             failures.append(f"Cannot read artifact {name}: {error.strerror}")
             continue
+        except (ValueError, RuntimeError) as error:
+            failures.append(f"Invalid path at requires[{index}]: {error}")
+            continue
         expected = item.get("checksum")
         if expected is None:
             missing[index] = digest
         elif expected != digest:
             failures.append(f"Checksum mismatch: {name} (expected {expected}, got {digest})")
 
-    if failures:
-        return CheckpointResult("FAIL", "\n".join(failures)), {}
     if missing:
         names = ", ".join(requires[index]["path"] for index in missing)
-        return CheckpointResult("UNVERIFIED", f"Missing baseline: {names}"), missing
+        reason = f"Missing baseline: {names}"
+        if not failures:
+            return CheckpointResult("UNVERIFIED", reason), missing
+        failures.append(f"UNVERIFIED: {reason}")
+    if failures:
+        return CheckpointResult("FAIL", "\n".join(failures)), {}
     return CheckpointResult("PASS", f"Matched {len(requires)} SHA-256 checksums"), {}
 
 

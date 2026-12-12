@@ -5,13 +5,13 @@
 ## 計画に残すもの
 
 - 目的・AC・対象外と、実装許可の範囲・根拠となる利用者発言。計画のみの依頼なら「今回の依頼は計画のみ」と記録し、過去の実装許可があれば履歴として区別する
-- ACから観測可能なbehavior、各sliceのDone、public test surface、first testとRED／GREEN（振る舞いを保つ整理やREDの成立しない文書・設定は代替検証）、acceptance commandへの対応
+- 受入条件ごとに、観測する動作、使う既存テストまたは不足する検査、修正前後の期待結果と検証コマンドを対応づける。同じ検査で複数の条件を満たせるなら一度だけ記す
 - `finalized_contract`がある場合はnormative source → slice / 主要な恒久targetへのtrace。exclusionsは識別子と参照だけを保持し、非採用案の責務を作り直さない
 - schema、consumer/provider、外部成果物などの実依存。必要な開始条件、成立の証拠、未成立時に影響するslice
 - 検証の目的・規模、合成入力／一時fixture／実環境、外部接続、所要時間の見込みと根拠（不明なら不明）、timeout/試行budget。上記の許可範囲とともに[実行直前の通知](verification-communication.md)へ渡し、予定commandと実行結果を区別する
 - 実装中の変更理由と次の再開点。詳細な作業日記や全testの先書きにはしない
 
-[PLAN template](../assets/NNN_PLAN_TEMPLATE.md)を必要な節だけ使う。slice数・HITL数は固定しない。初回はtracer bulletで縦断し、以後は価値とriskを早く観測できる順を選ぶ。確定していないsliceの並列実装はしない。
+[計画の雛形](../assets/NNN_PLAN_TEMPLATE.md)は必要な節だけ使う。最初から最後まで触れる小さな単位で、価値とリスクを早く観測できる順を選ぶ。未確定の作業は並列実装しない。
 
 ## HITLと外部前提
 
@@ -31,7 +31,7 @@
 リポジトリ直下の `plan.md` の冒頭にあるYAMLに `dependencies.contracts.requires` がある場合だけ使う。人間向けの `docs/plan/NNN_PLAN.md` とは別。Python 3.11以上とPyYAMLを使い、以下のパスは実際のものに置き換える。
 
 1. `python <skill>/checkpoints/contract_verify.py <repo>/plan.md` は読み取り専用。各 `path` は計画のあるディレクトリを基準とする。別のリポジトリも依頼範囲にある場合は、対象ごとに `--allow-root <path>` を追加する。
-2. 登録済みのSHA-256と全件一致で `PASS`（終了値0）。基準値や照合項目がなければ `UNVERIFIED`（2）。不一致、ファイル欠落、形式エラー等は `FAIL`（1）。検査失敗の原因を調べ、外部成果物待ちなら依存部分だけ保留する。
+2. 登録済みのSHA-256と全件一致で `PASS`（終了値0）。基準値や照合項目がなければ `UNVERIFIED`（2）。不一致、ファイル欠落、形式エラー等は `FAIL`（1）。失敗と基準値不足が混在すれば両方を報告し、全体は失敗で登録候補を作らない。外部成果物待ちなら依存部分だけ保留する。
 3. 初回登録も任されている場合だけ `--init-baseline <repo>/plan.candidate.md` を加える。未登録の値を補った別名の新規ファイルを作る。`INITIALIZED`（0）は候補作成のみ。提供元の正しい版と照合し、採用した計画で通常検査をやり直す。計画のみの依頼で登録したり、不一致を登録し直して通したりしない。
 
 `orchestrator/fleet_orchestrator.py` は実作業を行わず、通常は `NOT_RUN` を返す。明示した模擬実行の `MOCK_SUCCESS` / `MOCK_FAILURE` は実際の検証・配信の証拠に含めない。

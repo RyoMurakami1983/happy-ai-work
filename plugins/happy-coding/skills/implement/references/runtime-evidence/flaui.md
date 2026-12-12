@@ -12,7 +12,7 @@ WPF / desktop app を対象に、実装 slice の受け入れ条件を実際の 
 
 ## Basic loop
 
-1. generator handoff の runtime launch command で app を起動する
+1. 対象版の起動方法を引き継ぎや対象リポジトリから確かめ、アプリを起動する
 2. desktop window を捕捉する
 3. contract の主要操作を実行する
 4. UI state と期待値を比較する
@@ -23,15 +23,14 @@ WPF / desktop app を対象に、実装 slice の受け入れ条件を実際の 
 - window title と main window 捕捉を確認する
 - keyboard または主要 control の操作を 1 本以上再現する
 - status text / score / restart のような user-visible state を確認する
-- 失敗時は screenshot を残す
 
 ## Evidence to capture
 
+- 失敗時は再現条件と、機密を除いた画面の証拠を残す。安全に画像等を保存できなければ、実際の表示・期待との差・記録の限界を記す
 - window title
 - control tree の主要ノード
 - 実行した操作
 - 期待値と実測値の差分
-- 失敗時のスクリーンショット
 - 使用した runtime launch command
 
 ## Notes

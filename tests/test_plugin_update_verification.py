@@ -162,6 +162,21 @@ class PluginUpdateVerificationTests(unittest.TestCase):
         self.assertEqual([entry["file"] for entry in report["files"] if not entry["matches"]], [relative])
         self.assertEqual(report["session_load"], "not_checked")
 
+    def test_matching_entrypoint_cannot_hide_stale_implementation_or_feedback_rules(self):
+        for plugin, relative in (
+            ("happy-coding", "skills/implement/checkpoints/contract_verify.py"),
+            ("happy-coding", "skills/implement/references/eval-checklist.md"),
+            ("happy-improvement", "skills/happy-add-issue/references/rework-feedback-preview.md"),
+        ):
+            with self.subTest(file=relative):
+                self.populate_samples(plugin)
+                path = self.installed / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("outdated", encoding="utf-8")
+                report = self.report(plugin)
+                self.assertEqual(report["status"], "mismatch")
+                self.assertEqual([entry["file"] for entry in report["files"] if not entry["matches"]], [relative])
+
     def test_stale_or_missing_planning_assets_do_not_match(self):
         self.populate_samples("happy-coding")
         for relative in PLANNING_SAMPLES[1:]:

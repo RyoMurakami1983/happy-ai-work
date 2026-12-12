@@ -279,6 +279,30 @@ class ContractVerificationTests(unittest.TestCase):
             self.assertIn(name, result.stderr)
         self.assertEqual(self.plan_path.read_bytes(), original)
 
+    def test_mixed_contract_problems_are_visible_without_partial_registration(self) -> None:
+        pending = self.root / "pending.json"
+        pending.write_bytes(b"{}")
+        self.metadata["dependencies"]["contracts"]["requires"] = [
+            {"path": "api.json", "checksum": "wrong"},
+            {"path": "pending.json"},
+            {"artifact": "no-path"},
+            None,
+            {"path": "absent.json"},
+        ]
+        original = self.write_plan()
+        candidate = self.root / "candidate.md"
+        for args in ((), ("--init-baseline", candidate)):
+            with self.subTest(args=args):
+                result = self.run_checkpoint(*args)
+                self.assertEqual(result.returncode, 1)
+                for problem in (
+                    "Checksum mismatch: api.json", "UNVERIFIED: Missing baseline: pending.json",
+                    "requires[2]", "requires[3]", "absent.json",
+                ):
+                    self.assertIn(problem, result.stderr)
+                self.assertFalse(candidate.exists())
+                self.assertEqual(self.plan_path.read_bytes(), original)
+
     def test_invalid_plan_and_unreadable_artifact_never_succeed(self) -> None:
         for bad in (
             "",

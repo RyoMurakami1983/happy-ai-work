@@ -1,99 +1,29 @@
-# Implementation Eval Checklist
+# 実装の判定表
 
-1 slice の gate に使う checklist です。関係する項目だけ選びます。
+追加の提出物は不要。差分と証拠を見て、今回に関係する問いだけを使う。
 
-## Input
+## 受入条件と検証
 
-- implementation handoff がある
-- slice contract がある
-- done 条件と非対象が見える
-- public interface / test surface が見える
-- RED / GREEN または代替検証と、acceptance command がある
-- 差分を確認した
+- 本人の依頼や合意した要件から、外から観測できる結果と対象外を説明できるか。引き継ぎがあれば実物と一致するか。
+- 新しい動作や不具合では、修正前に該当理由で失敗し（RED）、修正後に同じ検査が通ったか（GREEN）。既存テストで十分なら無変更で使える。追加した検査が最初から通った場合は、守れた既存動作と変更が必要な動作を区別したか。
+- 振る舞いを保つ整理、文書・設定では、既存テスト・出力比較・読み戻しなどで期待結果と突き合わせたか。実際に動作を変える場合はその効果を確かめたか。
+- 元の操作に加え、影響を受ける正常系、境界値、失敗時の状態を守れたか。変更した分岐の反対側や、同じデータを読む別の処理はどうか。
+- 検査は公開された入口で動作を捉え、内部の呼び出し回数や過剰な模擬に依存していないか。例外の握りつぶし、期待値の緩和、検査対象の除外がないか。
+- 実行した対象版・入力・環境と結果を追えるか。対象テストが実際に走ったか。収集ゼロ、スキップ、タイムアウト、別の版の成功で済ませていないか。統合・整理・修正後も有効な証拠か。
 
-不足時の基本判定:
+## 影響があるとき
 
-- contract が曖昧 → `REPLAN_REQUIRED`
-- contract は明確で判定材料が足りない → `UNVERIFIED`。既に判明した未達は `FAIL` のまま残す
+- 画面操作は対象のアプリで実行し、表示・操作後の状態を観測したか。起動やビルドだけで成功にしていないか。
+- 認証・認可、外部入力、機密、外部入出力、コマンド実行では許可・拒否の両方を確認したか。データ変更では既存データ、失敗途中の状態、回復手段を守れたか。
+- `finalized_contract` があれば、恒久的な指示・実装・検査を採用根拠まで追えるか。非採用案だけに必要な責務、分岐、模擬、抽象化が残っていないか。規約・安全条件を落としていないか。
 
-## TDD Evidence
+## 次の行動
 
-- 新機能・不具合修正では RED を実際に見た
-- RED の失敗理由が対象振る舞いと一致している
-- GREEN を実際に見た
-- REFACTOR 後も確認 command が通っている
-- 振る舞いを保つ整理では既存testや出力の前後比較、文書・設定では適切な代替検証の期待結果と実測がある
+| 判定 | 根拠と次の行動 |
+| --- | --- |
+| FAIL | 期待値とのずれや成果物の欠落を確認。該当部分を直し、同じ検査で確認する |
+| UNVERIFIED | 実機・比較元・外部前提などの不足。代替手段を試し、残る条件と再開方法を示す。既知の失敗も残す |
+| REPLAN_REQUIRED | 未決の要求・構造・根拠、公開契約や権限の変更。該当部分だけ判断を戻す |
+| PASS | 必要な動作、検証、成果物、明示された承認がそろい、未解決の問題がない |
 
-## Requirement Fit
-
-- 差分は今回の slice contract に直接つながっている
-- 非対象を勝手に広げていない
-- 受け入れ条件のどれを満たしたか説明できる
-
-## Instruction / Artifact Finalization（finalized contractがある場合）
-
-- 追加した主要な恒久instruction、実装責務、testがnormative sourceへ追跡できる
-- 非採用案やNon-goal由来の文言だけでなく、責務、抽象化、validation branch、mock、test seamが残っていない
-- 採用案にも必要なrepo規約、外部contract、安全invariantを過剰な最小化で削除していない
-- source不明、decision変更、実装を左右するUnknownは`REPLAN_REQUIRED`として前段へ戻している
-
-## Behavioral Correctness
-
-- public interface 経由で確認している
-- private method や内部 collaborator の呼び出し回数を固定していない
-- 失敗系や主要な境界値を見落としていない
-- 一時しのぎの silent fallback で通していない
-
-## Test Adequacy
-
-- 追加 test が 1 つの振る舞いに集中している
-- mock は system boundary に限られている
-- 自分たちが制御する内部 module を過剰に mock していない
-- test が実装詳細ではなく contract を守っている
-
-## Interactive Runtime Evidence
-
-- interactive app なら runtime launch command で起動している
-- web なら初期描画、主要操作、必要時 screenshot/trace がある
-- pygame / Python GUI なら loop 起動、入力イベント、state 変化がある
-- desktop なら window 捕捉、主要 control、状態表示、restart 動線がある
-- build/test だけで `PASS` にしていない
-
-## Security / Trust Boundary
-
-- 認証、認可、外部入力、機密、外部 I/O、コマンド実行を新たにまたいでいない
-- trust boundary 変更がある場合、その確認結果が残っている
-- 前提が崩れた場合は `REPLAN_REQUIRED` を検討している
-
-## Verdict Guide
-
-### PASS
-
-- slice contract を満たす
-- RED/GREEN または代替検証と、受け入れ確認の証拠がある
-- blocker が残っていない
-
-### FAIL
-
-- 計画や設計は明確
-- 実際の結果と期待値が違う、必要な成果物がないなど、具体的な未達を確認した
-- 同じ slice に戻れば前進できる
-
-### UNVERIFIED
-
-- 実機・比較元・外部前提などが足りず、必要な動作を判定できない
-- 確認できる部分を先に済ませ、未確認の条件と再開方法を残す。必要な証拠が揃うまで全体をPASSにしない
-- 合意済みの本人確認待ちは別に `HITL pending` として扱う
-
-### REPLAN_REQUIRED
-
-- contract が曖昧
-- 採用済みの要求・AC・公開契約・構造・許可範囲と差分がずれている
-- 未決の構造判断や追加権限が必要。契約を維持した順序・分割の調整はimplement内で計画を更新して継続する
-
-## Output
-
-- verdict を先に書く
-- failed criteria は具体的に書く
-- evidence はファイル、テスト、ログ、または contract 条項に紐づける
-- next action は `fix` / `verify` / `replan` / `next-slice` のどれかに落とす
+本人確認が完了条件なら回答までは `HITL pending`。保留中も独立した作業を進める。結果を伝えるときは観測した事実と未確認事項を分け、必要な証拠と次の行動を添える。
