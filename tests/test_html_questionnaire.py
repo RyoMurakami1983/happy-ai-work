@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
+import sys
 import tempfile
 import unittest
 from copy import deepcopy
@@ -57,6 +59,31 @@ def sample_definition() -> dict:
 class HtmlQuestionnaireTests(unittest.TestCase):
     def setUp(self) -> None:
         self.document = sample_definition()
+
+    def test_renderer_protects_existing_files_and_accepts_a_new_name(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            source = folder / "questions.py"
+            definition = f"QUESTIONNAIRE = {self.document!r}"
+            source.write_text(definition, encoding="utf-8")
+            output = folder / "questions.html"
+            output.write_bytes(b"original")
+            command = [sys.executable, str(SCRIPT), str(source)]
+
+            for existing in (source, output):
+                with self.subTest(path=existing.name):
+                    result = subprocess.run([*command, str(existing)], capture_output=True)
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertTrue(result.stderr)
+                    self.assertEqual(definition, source.read_text(encoding="utf-8"))
+                    self.assertEqual(b"original", output.read_bytes())
+            self.assertEqual({source, output}, set(folder.iterdir()))
+
+            alternate = folder / "new" / "questions-2.html"
+            result = subprocess.run([*command, str(alternate)], capture_output=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn('data-form-id="sample-001"', alternate.read_text(encoding="utf-8"))
+            self.assertEqual(b"original", output.read_bytes())
 
     def test_valid_definition_renders_offline_form_and_stable_answer_keys(self) -> None:
         self.assertEqual([], MODULE.validate_definition(self.document))

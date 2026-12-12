@@ -1,12 +1,12 @@
 ---
 name: html-questionnaire
-description: 回答をJSONで受け取れるオフラインHTML質問票を作る。質問内容が決まり、フォームでまとめて渡したいときに使う。
+description: 回答をJSONで受け取れるオフラインHTML質問票を作る。質問内容が決まり、フォームの希望があるか、質問票の配布・回答回収が必要なときに使う。
 ---
 
-質問確定後、単一のオフラインHTMLを作る。1〜2件の追加確認は会話で済むならそのまま進める。
+本人が会話での回答を希望する場合は会話で聞く。質問票が必要なら単一のオフラインHTMLを作る。
 
-1. 案件repoに[質問定義](references/definition.md)を書く。同じ質問のIDと選択肢コードは後続版でも維持し、意味が変わった質問には新しいIDを付ける。
-2. 案件repoのPython実行入口と入出力パスで `<python> <skill>/scripts/render_questionnaire.py questions.py questions.html` を実行する。入力は `QUESTIONNAIRE` のPythonリテラル読み込みのみ。
+1. 案件の作業場所に[質問定義](references/definition.md)を用意する。同じ質問のIDと選択肢コードは後続版でも維持し、意味が変わった質問には新しいIDを付ける。
+2. 案件指定のPython、指定がなければ利用可能なPython 3で `<python> <skill>/scripts/render_questionnaire.py questions.py questions.html` を実行する。入力は `QUESTIONNAIRE` のPythonリテラル読み込みのみ。生成器は新規作成専用。指定先に既存ファイルがあれば、許可された範囲で空いている別名を使う。別名が許可されていなければ原本を守り、対象と上書きの影響を示して保存方法を確認する。
 3. HTMLをローカルで開き、必須欄が空なら確定できないこと、補足欄が該当する選択肢でのみ必須になることを確認する。回答プレビュー、コピー（自動が使えなければ手動）、JSONダウンロードを試し、`form_id` と質問IDを定義と照合する。
 
-案件名・業務データ・回答は共通の `assets/`・`scripts/` の外に置く。HTMLと回答JSONは案件repoの規則に従って保存する。回答者によるコピー・添付と保管方法を説明する。
+案件名・業務データ・回答は共通の `assets/`・`scripts/` の外に置く。案件の保存規則に従い、作成したHTMLの実際の保存先と、回答JSONのコピー・添付・保管方法を伝える。

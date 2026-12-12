@@ -252,6 +252,63 @@ class ProtectionTests(unittest.TestCase):
         (self.bundle() / 'guard.py').write_text('modified')
         self.assertTrue(protection.plan(self.root)['conflicts'])
 
+    def test_cli_rejects_mixed_plan_apply_and_missing_approval(self):
+        for command, options in (('plan', ['--apply', 'hash']), ('bootstrap', []),
+                                 ('bootstrap', ['--apply', '']), ('doctor', ['--apply', ''])):
+            argv = ['project_protection.py', command, str(self.root), *options]
+            with self.subTest(command=command, options=options), patch.object(sys, 'argv', argv), \
+                    patch.object(sys, 'stderr', io.StringIO()), patch.object(sys, 'stdout', io.StringIO()), \
+                    patch.object(protection, 'apply', return_value={}) as apply, \
+                    patch.object(protection, 'plan', return_value={}) as plan, \
+                    patch.object(protection, 'doctor', return_value={}) as doctor:
+                with self.assertRaises(SystemExit) as rejected:
+                    protection.main()
+                self.assertEqual(rejected.exception.code, 2)
+                apply.assert_not_called()
+                plan.assert_not_called()
+                doctor.assert_not_called()
+
+    def test_cli_plan_and_approved_bootstrap(self):
+        def run(command, *options):
+            argv = ['project_protection.py', command, str(self.root), '--init', *options]
+            with patch.object(sys, 'argv', argv), patch.object(sys, 'stdout', io.StringIO()) as output:
+                self.assertEqual(protection.main(), 0)
+                return json.loads(output.getvalue())
+
+        proposal = run('plan')
+        self.assertFalse((self.root / '.git').exists())
+        report = run('bootstrap', '--apply', proposal['plan_hash'])
+        self.assertEqual(report['local_configuration'], 'pass')
+
+    def check_technology_changes(self, *, via_global_dispatch):
+        proposal = protection.plan(self.root, via_global_dispatch=via_global_dispatch)
+        (self.root / 'package.json').write_text('{}')
+        updated = protection.plan(self.root, via_global_dispatch=via_global_dispatch)
+        self.assertEqual(updated['detected']['technologies'], ['typescript'])
+        self.assertEqual(updated['changes'], proposal['changes'])
+        self.assertEqual(updated['plan_hash'], proposal['plan_hash'])
+
+        original_open = Path.open
+        root = self.root
+
+        def interleaved_open(path, *args, **kwargs):
+            if path.name == 'manifest.json' and args == ('xb',):
+                (root / 'Cargo.toml').touch()
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(Path, 'open', interleaved_open):
+            report = protection.apply(self.root, proposal['plan_hash'], via_global_dispatch=via_global_dispatch)
+        self.assertEqual(report['local_configuration'], 'pass')
+        self.assertEqual(report['applicability']['technologies'], ['typescript', 'rust'])
+
+    def test_technology_changes_do_not_invalidate_approval(self):
+        self.git('init', '--template=', '-b', 'main')
+        self.check_technology_changes(via_global_dispatch=False)
+
+    def test_global_dispatch_technology_changes_do_not_invalidate_approval(self):
+        self.configure_global_dispatch()
+        self.check_technology_changes(via_global_dispatch=True)
+
     def test_global_hooks_and_existing_hooks_are_preserved(self):
         self.git('init', '-b', 'main')
         self.git('config', '--global', 'core.hooksPath', '/unmanaged/hooks')
@@ -678,12 +735,14 @@ class ProtectionTests(unittest.TestCase):
         self.assertEqual(config.read_bytes(), original)
         self.assertFalse((self.root / '.git/hooks/pre-commit').exists())
 
-    def test_global_dispatch_requires_a_fresh_plan_after_target_changes(self):
+    def test_global_dispatch_requires_a_fresh_plan_after_hook_inventory_changes(self):
         self.configure_global_dispatch()
         config = self.root / '.git/config'
         original = config.read_bytes()
         proposal = protection.plan(self.root, via_global_dispatch=True)
-        (self.root / 'package.json').write_text('{}')
+        hooks = self.root / '.git/hooks'
+        hooks.mkdir(exist_ok=True)
+        (hooks / 'post-checkout').write_bytes(b'#!/bin/sh\nexit 0\n')
         changed = protection.plan(self.root, via_global_dispatch=True)
         self.assertEqual(changed['conflicts'], [])
         self.assertNotEqual(changed['plan_hash'], proposal['plan_hash'])

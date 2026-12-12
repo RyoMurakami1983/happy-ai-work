@@ -45,7 +45,7 @@
 ## 6. 不足と完了の扱い
 
 - 今のsliceに必要な不足だけを補う。無関係な設定、依存、template配布は追加しない
-- launchや観測が環境・権限で阻まれる場合は、その具体的なblockerと未確認範囲をslice gateへevidence gapとして渡す。build/testの成功だけでruntime verifiedとはしない
+- launchや観測が環境・権限で阻まれる場合は、`UNVERIFIED` とし、具体的なblocker・未確認範囲・再開条件をslice gateへ渡す。build/testの成功だけでruntime verifiedとはしない
 - bootstrapでは、適用instructions、必要な検証入口、起動方法とlive runtimeの観測対象を確認する。新規appならこれらを最初のsliceで実行可能にする
 - bootstrap確認はruntime検証そのものではない。slice gateで実際に起動し、受け入れ条件に対応する表示・操作・状態を観測する
 

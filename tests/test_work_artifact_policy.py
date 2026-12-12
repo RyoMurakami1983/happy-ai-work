@@ -74,6 +74,41 @@ class WorkArtifactPolicyTests(unittest.TestCase):
         self.assertIn("artifact save required", scenarios)
         self.assertIn("conversation-only", scenarios)
 
+    def test_two_slices_are_graded_by_dependencies_not_count(self) -> None:
+        scenarios = self.read(
+            "plugins/happy-improvement/skills/skill-eval/references/prompt-evaluation.md"
+        ).split("## 成果物保存ポリシーのscenario", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("implement/references/WORK_ARTIFACTS.md", scenarios)
+        cases = {}
+        for row in scenarios.splitlines():
+            if row.startswith("| "):
+                case, condition, verdict = (cell.strip() for cell in row.strip("|").split("|"))
+                cases[case] = (condition, verdict)
+        for case, condition, verdict in (
+            ("独立した2件", "低リスク", "会話内で完結可"),
+            ("依存する2件", "再開", "保存必須"),
+            ("1件でも", "公開契約", "保存必須"),
+        ):
+            with self.subTest(case=case):
+                self.assertIn(case, cases)
+                self.assertIn(condition, cases[case][0])
+                self.assertEqual(cases[case][1], verdict)
+
+    def test_runtime_templates_distinguish_missing_evidence_from_failure(self) -> None:
+        skill = ROOT / "plugins/happy-coding/skills/implement"
+        for path in (
+            skill / "SKILL.md",
+            skill / "references/eval-checklist.md",
+            skill / "assets/NNN_PLAN_TEMPLATE.md",
+            skill / "references/interactive-app-comparable-harness-contract.md",
+            skill / "references/planning.md",
+            *(skill / "references/runtime-evidence").glob("*.md"),
+        ):
+            content = path.read_text(encoding="utf-8")
+            if "REPLAN_REQUIRED" in content:
+                with self.subTest(path=path.name):
+                    self.assertIn("UNVERIFIED", content)
+
 
 if __name__ == "__main__":
     unittest.main()

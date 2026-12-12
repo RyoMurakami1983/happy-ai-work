@@ -16,7 +16,7 @@ Python ベースの GUI / pygame / desktop tool を対象に、実装 slice の�
 2. main window / game loop を確認する
 3. contract の主要操作を 1 つずつ実行する
 4. observed state と expected state を比較する
-5. `PASS` / `FAIL` / `REPLAN_REQUIRED` を返す
+5. `PASS` / `FAIL` / `UNVERIFIED` / `REPLAN_REQUIRED` を返す
 
 ## Minimum operations for interactive slices
 

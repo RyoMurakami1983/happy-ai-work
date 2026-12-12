@@ -45,6 +45,8 @@
 
 通常はAFK。HITLは利用者の依頼または合意済み受け入れ条件が、人による確認・承認を完了条件として明示する場合だけ使う。
 
+振る舞いを保つ整理やREDの成立しない文書・設定では、First test〜GREENを既存テストや出力比較などの検証方法と期待結果に置き換える。
+
 ### Slice 1: [slice 名]
 
 - Type: [AFK / 明示された受け入れ条件がある場合はHITL]
@@ -113,6 +115,7 @@ artifacts:
 
 ## Return Conditions
 
-- FAIL: [同じ plan のまま implement に戻す条件]
+- FAIL: [未達を確認し、同じ plan のまま implement に戻す条件]
+- UNVERIFIED: [未確認の条件・理由・再開に必要な環境や証拠]
 - Plan adjustment: [契約・依存・許可を保った順序・分割の変更と検証への影響]
 - REPLAN_REQUIRED: [要求 / 構造・公開契約 / 許可の所有者へ戻す条件]

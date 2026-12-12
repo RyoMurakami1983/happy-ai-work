@@ -8,21 +8,21 @@
 - slice contract がある
 - done 条件と非対象が見える
 - public interface / test surface が見える
-- RED / GREEN / acceptance command がある
+- RED / GREEN または代替検証と、acceptance command がある
 - 差分を確認した
 
 不足時の基本判定:
 
 - contract が曖昧 → `REPLAN_REQUIRED`
-- evidence が不足しているが contract は明確 → `FAIL`
+- contract は明確で判定材料が足りない → `UNVERIFIED`。既に判明した未達は `FAIL` のまま残す
 
 ## TDD Evidence
 
-- RED を実際に見た
+- 新機能・不具合修正では RED を実際に見た
 - RED の失敗理由が対象振る舞いと一致している
 - GREEN を実際に見た
 - REFACTOR 後も確認 command が通っている
-- docs-only / config-only slice では、RED の代替 verification が明示されている
+- 振る舞いを保つ整理では既存testや出力の前後比較、文書・設定では適切な代替検証の期待結果と実測がある
 
 ## Requirement Fit
 
@@ -70,14 +70,20 @@
 ### PASS
 
 - slice contract を満たす
-- RED/GREEN/acceptance evidence がある
+- RED/GREEN または代替検証と、受け入れ確認の証拠がある
 - blocker が残っていない
 
 ### FAIL
 
 - 計画や設計は明確
-- ただし現 slice の実装に未達、欠陥、証拠不足がある
+- 実際の結果と期待値が違う、必要な成果物がないなど、具体的な未達を確認した
 - 同じ slice に戻れば前進できる
+
+### UNVERIFIED
+
+- 実機・比較元・外部前提などが足りず、必要な動作を判定できない
+- 確認できる部分を先に済ませ、未確認の条件と再開方法を残す。必要な証拠が揃うまで全体をPASSにしない
+- 合意済みの本人確認待ちは別に `HITL pending` として扱う
 
 ### REPLAN_REQUIRED
 
@@ -90,4 +96,4 @@
 - verdict を先に書く
 - failed criteria は具体的に書く
 - evidence はファイル、テスト、ログ、または contract 条項に紐づける
-- next action は `fix` / `replan` / `next-slice` のどれかに落とす
+- next action は `fix` / `verify` / `replan` / `next-slice` のどれかに落とす

@@ -245,7 +245,7 @@ def render_html(document: dict[str, Any], template: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Python質問定義からオフラインHTML質問票を生成します")
     parser.add_argument("definition", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("output", type=Path, help="新規作成するHTMLのパス（既存ファイルは上書きしません）")
     args = parser.parse_args()
     if args.definition.resolve() == args.output.resolve():
         parser.error("定義ファイルと出力ファイルには異なるパスを指定してください")
@@ -258,7 +258,8 @@ def main() -> int:
             return 1
         html = render_html(document, TEMPLATE.read_text(encoding="utf-8"))
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(html, encoding="utf-8")
+        with args.output.open("x", encoding="utf-8") as output:
+            output.write(html)
     except (OSError, SyntaxError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
