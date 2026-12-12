@@ -170,12 +170,22 @@ class PluginUpdateVerificationTests(unittest.TestCase):
             ("happy-coding", "skills/technical-design/references/finalization-contract.md"),
             ("happy-coding", "skills/technical-design-review/SKILL.md"),
             ("happy-coding", "skills/nuget-local/references/consume.md"),
+            ("happy-coding", "skills/typescript/SKILL.md"),
+            ("happy-coding", "skills/typescript/references/project-setup.md"),
+            ("happy-coding", "skills/dotnet-framework-bridge/SKILL.md"),
+            ("happy-coding", "skills/dotnet-framework-bridge/references/compatibility-options.md"),
+            ("happy-docs", "skills/software-tutorial-video/SKILL.md"),
+            ("happy-docs", "skills/software-tutorial-video/agents/openai.yaml"),
             ("happy-preview", "skills/agent-team/SKILL.md"),
+            ("happy-preview", "skills/linux-deploy/SKILL.md"),
             ("happy-preview", "skills/to-prototype/scripts/validate_prototype.py"),
             ("happy-improvement", "skills/happy-add-issue/references/rework-feedback-preview.md"),
         ):
             with self.subTest(file=relative):
+                self.source = Path(self.directory.name) / "source" / plugin
+                self.installed = Path(self.directory.name) / "installed" / plugin
                 self.populate_samples(plugin)
+                self.assertEqual(self.report(plugin)["status"], "samples_match")
                 path = self.installed / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("outdated", encoding="utf-8")
