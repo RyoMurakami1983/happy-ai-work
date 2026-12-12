@@ -126,7 +126,8 @@ class HomeBootstrapTests(unittest.TestCase):
 
     def test_apply_preserves_late_edits_and_aborts_if_backup_fails(self) -> None:
         with tempfile.TemporaryDirectory() as d:
-            target = Path(d) / "AGENTS.md"
+            # Match the CLI, including when Windows gives us a short path for TEMP.
+            target = (Path(d) / "AGENTS.md").resolve()
             target.write_bytes(b"created late")
             with self.assertRaises(FileExistsError):
                 MODULE.install(target, None, "new")
@@ -134,7 +135,7 @@ class HomeBootstrapTests(unittest.TestCase):
             with patch.object(MODULE, "write_new", side_effect=PermissionError), self.assertRaises(PermissionError):
                 MODULE.install(target, "created late", "new")
             self.assertEqual(target.read_bytes(), b"created late")
-            self.assertEqual(list(Path(d).iterdir()), [target])
+            self.assertEqual(list(target.parent.iterdir()), [target])
             with patch.object(MODULE, "write_new", side_effect=lambda *_: target.write_bytes(b"edited late")):
                 with self.assertRaisesRegex(ValueError, "target changed"):
                     MODULE.install(target, "created late", "new")
