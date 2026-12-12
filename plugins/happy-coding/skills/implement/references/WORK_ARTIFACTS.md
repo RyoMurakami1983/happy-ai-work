@@ -50,7 +50,7 @@ docs/
 
 ### conversation-only exceptions
 
-`artifacts: conversation-only` は、利用者が明示的に文書不要と指定した場合、または変更が明らかに小さく低riskな small one-slice、または独立した低riskの少数sliceで、後続handoffや判断記録が不要な場合だけ選べます。handoffには `exception reason:` と具体的な理由を必ず記載します。
+次の保存必須条件に該当せず、利用者が文書不要と明示した場合はその指定を尊重します。指定がなくても、小さく低リスクの変更（small one-slice または独立した少数のslice）で後続handoffや判断記録が不要なら、会話内で完結できます。引き継ぎで保存の省略を伝えるときは `artifacts: conversation-only` と具体的な `exception reason:` を併記します。
 
 multi-repo、public contractの変更、long-lived structure、compatibility、migration / operationsへの影響がある案件では例外を選べません。
 
@@ -62,7 +62,7 @@ small one-sliceや工程省略を判断するときは[垂直スライスと短�
 
 - grill結果を後続PRDへ引き継がない場合は grill 完了時に保存する
 - PRD / design は各skillの完了時、planは実装に入る前（plan-onlyなら計画完了時）にcanonical pathへ保存する
-- `implement` の completion handoff まで終わったら、必要に応じて `docs/plan/NNN_PLAN_DONE.md` へリネームする
+- 全sliceがPASSし、今回保存した計画がある場合だけ、既存の完了記録を上書きせず `docs/plan/NNN_PLAN_DONE.md` へ改名する。会話で完結した場合は作成不要
 
 ## 計画と実装の接続
 
@@ -94,11 +94,9 @@ PLAN は進捗を追う補助であり、重い工程表ではありません。
 - `Behavior List`
 - `Vertical Slices`
 - 各 slice の `HITL / AFK`
-- 各 slice の `First test`
 - 各 slice の `Test surface`
-- `RED command`
-- `RED expectation`
-- `GREEN command`
+- 新機能・不具合修正は `First test`、`RED command`、`RED expectation`、`GREEN command`
+- 振る舞いを保つ整理やREDの成立しない文書・設定は、代替検証の方法と期待結果
 - `Acceptance command`
 - `Return Conditions`
 

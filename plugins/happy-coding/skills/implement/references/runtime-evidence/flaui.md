@@ -16,7 +16,7 @@ WPF / desktop app を対象に、実装 slice の受け入れ条件を実際の 
 2. desktop window を捕捉する
 3. contract の主要操作を実行する
 4. UI state と期待値を比較する
-5. `PASS` / `FAIL` / `REPLAN_REQUIRED` を返す
+5. `PASS` / `FAIL` / `UNVERIFIED` / `REPLAN_REQUIRED` を返す
 
 ## Minimum operations for interactive slices
 

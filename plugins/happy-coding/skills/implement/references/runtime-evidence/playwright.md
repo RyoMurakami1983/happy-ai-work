@@ -16,7 +16,7 @@ Web UI を対象に、実装 slice の受け入れ条件を実際の画面操作
 2. Playwright で初期描画と主要 UI 要素を確認する
 3. contract の各行動を 1 つずつ再現する
 4. 失敗した操作と observed result を記録する
-5. `PASS` / `FAIL` / `REPLAN_REQUIRED` を返す
+5. `PASS` / `FAIL` / `UNVERIFIED` / `REPLAN_REQUIRED` を返す
 
 ## Minimum operations for interactive slices
 

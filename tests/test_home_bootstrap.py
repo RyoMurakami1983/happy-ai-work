@@ -28,6 +28,119 @@ class HomeBootstrapTests(unittest.TestCase):
             env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         )
 
+    def plan_hash(self, output: str) -> str:
+        label, _, value = output.strip().splitlines()[-1].partition(": ")
+        self.assertEqual(label, "plan_hash")
+        self.assertRegex(value, r"^[a-f0-9]{64}$")
+        return value
+
+    def preview_hash(self, target: Path, *options: str) -> str:
+        full = self.run_cli(target, "--dry-run", "--show-full", *options)
+        self.assertEqual(full.returncode, 0, full.stderr)
+        return self.plan_hash(full.stdout)
+
+    def test_preview_contains_whole_result_only_when_requested(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "AGENTS.md"
+            personal = "# 個人設定\nkeep this\n"
+            target.write_text(personal, encoding="utf-8", newline="\n")
+            dry = self.run_cli(target)
+            self.assertNotIn("keep this", dry.stdout)
+            full = self.run_cli(target, "--dry-run", "--show-full")
+            self.assertEqual(full.returncode, 0, full.stderr)
+            template = (SCRIPT.parent.parent / "assets/AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn(personal + "\n" + template, full.stdout)
+            self.assertNotIn("plan_hash:", dry.stdout)
+            self.assertIn("--dry-run --show-full", dry.stdout)
+            self.plan_hash(full.stdout)
+            self.assertEqual(target.read_bytes(), personal.encode())
+            self.assertEqual(list(Path(d).iterdir()), [target])
+
+    def test_diff_keeps_unmanaged_text_on_marker_lines_private(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "AGENTS.md"
+            original = f"private-a{MODULE.START}old value{MODULE.END}private-b"
+            target.write_bytes(original.encode())
+            dry = self.run_cli(target, "--dry-run")
+            self.assertEqual(dry.returncode, 0, dry.stderr)
+            self.assertIn("old value", dry.stdout)
+            self.assertNotIn("private-", dry.stdout)
+            self.assertNotIn("plan_hash:", dry.stdout)
+            self.assertNotEqual(self.run_cli(target, "--show-full").returncode, 0)
+            full = self.run_cli(target, "--dry-run", "--show-full")
+            self.assertIn("private-a", full.stdout)
+            self.assertIn("private-b", full.stdout)
+            self.assertEqual(target.read_bytes(), original.encode())
+
+    def test_apply_never_replaces_a_readonly_target(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "AGENTS.md"
+            target.write_bytes(b"personal")
+            approved = self.preview_hash(target)
+            target.chmod(0o444)
+            try:
+                result = self.run_cli(target, "--apply", approved)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(target.read_bytes(), b"personal")
+                self.assertEqual(list(Path(d).iterdir()), [target])
+            finally:
+                target.chmod(0o600)
+
+    def test_apply_requires_exact_preview_target_source_and_result(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "AGENTS.md"
+            other = Path(d) / "other" / "AGENTS.md"
+            template = Path(d) / "template.md"
+            approved = self.preview_hash(target)
+            for args in (["--apply"], ["--apply", "invalid"], ["--apply", approved, "--show-full"]):
+                with self.subTest(args=args):
+                    self.assertNotEqual(self.run_cli(target, *args).returncode, 0)
+                    self.assertFalse(target.exists())
+            self.assertNotEqual(self.run_cli(other, "--apply", approved).returncode, 0)
+            self.assertFalse(other.parent.exists())
+            template.write_text(f"{MODULE.START}\ncustom\n{MODULE.END}", encoding="utf-8")
+            result = self.run_cli(target, "--apply", approved, "--template", str(template))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(target.exists())
+            # A concurrent edit inside the managed section changes the loss, even if the result is identical.
+            target.write_bytes(f"{MODULE.START}\nold\n{MODULE.END}\n".encode())
+            approved = self.preview_hash(target)
+            edited = f"{MODULE.START}\nuser edit\n{MODULE.END}\n".encode()
+            target.write_bytes(edited)
+            result = self.run_cli(target, "--apply", approved)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(target.read_bytes(), edited)
+            self.assertEqual(list(Path(d).glob("*.bak")), [])
+
+    def test_unchanged_file_is_not_rewritten(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "AGENTS.md"
+            target.write_bytes((SCRIPT.parent.parent / "assets/AGENTS.md").read_bytes())
+            os.utime(target, (1_600_000_000, 1_600_000_000))
+            before = target.stat()
+            result = self.run_cli(target, "--apply", self.preview_hash(target))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("unchanged", result.stdout)
+            self.assertEqual(target.stat().st_mtime_ns, before.st_mtime_ns)
+            self.assertEqual(list(Path(d).iterdir()), [target])
+
+    def test_apply_preserves_late_edits_and_aborts_if_backup_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            # Match the CLI, including when Windows gives us a short path for TEMP.
+            target = (Path(d) / "AGENTS.md").resolve()
+            target.write_bytes(b"created late")
+            with self.assertRaises(FileExistsError):
+                MODULE.install(target, None, "new")
+            self.assertEqual(target.read_bytes(), b"created late")
+            with patch.object(MODULE, "write_new", side_effect=PermissionError), self.assertRaises(PermissionError):
+                MODULE.install(target, "created late", "new")
+            self.assertEqual(target.read_bytes(), b"created late")
+            self.assertEqual(list(target.parent.iterdir()), [target])
+            with patch.object(MODULE, "write_new", side_effect=lambda *_: target.write_bytes(b"edited late")):
+                with self.assertRaisesRegex(ValueError, "target changed"):
+                    MODULE.install(target, "created late", "new")
+            self.assertEqual(target.read_bytes(), b"edited late")
+
     def test_codex_home_uses_configured_path_or_user_default(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             home = Path(temporary)
@@ -52,14 +165,15 @@ class HomeBootstrapTests(unittest.TestCase):
             command = [sys.executable, str(SCRIPT)]
             env = {**os.environ, "CODEX_HOME": str(home), "PYTHONIOENCODING": "utf-8"}
             dry_run = subprocess.run(
-                [*command, "--dry-run"], capture_output=True, text=True, encoding="utf-8", env=env,
+                [*command, "--dry-run", "--show-full"], capture_output=True, text=True, encoding="utf-8", env=env,
             )
             self.assertEqual(dry_run.returncode, 0, dry_run.stderr)
-            self.assertIn(str(target), dry_run.stdout)
+            self.assertIn(str(target.resolve()), dry_run.stdout)
             self.assertFalse(target.exists())
             self.assertEqual(override.read_bytes(), override_content)
             applied = subprocess.run(
-                [*command, "--apply"], capture_output=True, text=True, encoding="utf-8", env=env,
+                [*command, "--apply", self.plan_hash(dry_run.stdout)],
+                capture_output=True, text=True, encoding="utf-8", env=env,
             )
             self.assertEqual(applied.returncode, 0, applied.stderr)
             template = SCRIPT.parent.parent / "assets" / "AGENTS.md"
@@ -74,10 +188,8 @@ class HomeBootstrapTests(unittest.TestCase):
                 f"{MODULE.START}\nold\n<!-- happy-ai-work:yohaku=enabled -->\n"
                 f"- old startup instruction\n{MODULE.END}\n", encoding="utf-8",
             )
-            subprocess.run(
-                [sys.executable, str(SCRIPT), "--target", str(target), "--apply"],
-                check=True, capture_output=True,
-            )
+            result = self.run_cli(target, "--apply", self.preview_hash(target))
+            self.assertEqual(result.returncode, 0, result.stderr)
             updated = target.read_text(encoding="utf-8")
             self.assertNotIn("happy-ai-work:yohaku", updated)
             self.assertNotIn("startup instruction", updated)
@@ -94,11 +206,11 @@ class HomeBootstrapTests(unittest.TestCase):
                     f"- old startup instruction\n{MODULE.END}"
                 ).encode() + after
                 target.write_bytes(original)
-                dry = self.run_cli(target, "--dry-run")
+                dry = self.run_cli(target, "--dry-run", "--show-full")
                 self.assertEqual(dry.returncode, 0, dry.stderr)
                 self.assertEqual(target.read_bytes(), original)
                 self.assertEqual(list(Path(d).glob("*.bak")), [])
-                result = self.run_cli(target, "--apply")
+                result = self.run_cli(target, "--apply", self.plan_hash(dry.stdout))
                 self.assertEqual(result.returncode, 0, result.stderr)
                 content = target.read_bytes()
                 self.assertTrue(content.startswith(before))
@@ -109,7 +221,7 @@ class HomeBootstrapTests(unittest.TestCase):
                 backups = list(Path(d).glob("*.bak"))
                 self.assertEqual(len(backups), 1)
                 self.assertEqual(backups[0].read_bytes(), original)
-                result = self.run_cli(target, "--apply")
+                result = self.run_cli(target, "--apply", self.preview_hash(target))
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(target.read_bytes(), content)
                 self.assertEqual(list(Path(d).glob("*.bak")), backups)
@@ -125,7 +237,7 @@ class HomeBootstrapTests(unittest.TestCase):
     def test_removed_option_cannot_restore_startup(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             target = Path(d) / "AGENTS.md"
-            result = self.run_cli(target, "--apply", "--yohaku", "enable")
+            result = self.run_cli(target, "--apply", self.preview_hash(target), "--yohaku", "enable")
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(target.exists())
 
@@ -141,20 +253,41 @@ class HomeBootstrapTests(unittest.TestCase):
                     original = (content if location == "existing" else valid).encode()
                     target.write_bytes(original)
                     template.write_text(content if location == "template" else valid, encoding="utf-8")
-                    result = self.run_cli(target, "--apply", "--template", str(template))
+                    result = self.run_cli(target, "--dry-run", "--template", str(template))
                     self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("marker", result.stderr)
+                    result = self.run_cli(target, "--apply", "0" * 64, "--template", str(template))
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("marker", result.stderr)
                     self.assertEqual(target.read_bytes(), original)
+                    self.assertEqual(list(Path(d).glob("*.bak")), [])
+
+    def test_cli_rejects_unmanaged_template_content(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "AGENTS.md"
+            target.write_bytes(b"personal")
+            template = Path(d) / "template.md"
+            managed = f"{MODULE.START}\ncustom\n{MODULE.END}"
+            for content in (f"# Header\n{managed}", f"{managed}\nfooter"):
+                with self.subTest(content=content):
+                    template.write_text(content, encoding="utf-8")
+                    result = self.run_cli(target, "--dry-run", "--show-full", "--template", str(template))
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("template", result.stderr)
+                    self.assertNotIn("plan_hash:", result.stdout)
+                    self.assertEqual(target.read_bytes(), b"personal")
                     self.assertEqual(list(Path(d).glob("*.bak")), [])
 
     def test_cli_custom_template_remains_updatable(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             target = Path(d) / "AGENTS.md"
             template = Path(d) / "template.md"
-            template.write_text(f"{MODULE.START}\n- custom{MODULE.END}", encoding="utf-8")
-            result = self.run_cli(target, "--apply", "--template", str(template))
+            template.write_text(f"  \n{MODULE.START}\n- custom{MODULE.END}\t\n", encoding="utf-8")
+            options = ["--template", str(template)]
+            result = self.run_cli(target, "--apply", self.preview_hash(target, *options), *options)
             self.assertEqual(result.returncode, 0, result.stderr)
             original = target.read_bytes()
-            result = self.run_cli(target, "--apply", "--template", str(template))
+            result = self.run_cli(target, "--apply", self.preview_hash(target, *options), *options)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(target.read_bytes(), original)
             self.assertEqual(list(Path(d).glob("*.bak")), [])
@@ -223,20 +356,22 @@ class HomeBootstrapTests(unittest.TestCase):
             target.write_bytes(original)
             command = [sys.executable, str(SCRIPT), "--target", str(target)]
             dry_run = subprocess.run(
-                [*command, "--dry-run"], check=True, capture_output=True,
+                [*command, "--dry-run", "--show-full"], check=True, capture_output=True,
                 env={**os.environ, "PYTHONIOENCODING": "cp1252"},
             )
             self.assertIn("共通の作業方針", dry_run.stdout.decode("utf-8"))
             self.assertEqual(target.read_bytes(), original)
             self.assertEqual(list(target.parent.glob("*.bak")), [])
 
-            subprocess.run([*command, "--apply"], check=True, capture_output=True)
+            approved = self.plan_hash(dry_run.stdout.decode("utf-8"))
+            subprocess.run([*command, "--apply", approved], check=True, capture_output=True)
             self.assertEqual(target.read_bytes(), expected)
             backups = list(target.parent.glob("*.bak"))
             self.assertEqual(len(backups), 1)
             self.assertEqual(backups[0].read_bytes(), original)
 
-            subprocess.run([*command, "--apply"], check=True, capture_output=True)
+            approved = self.preview_hash(target)
+            subprocess.run([*command, "--apply", approved], check=True, capture_output=True)
             self.assertEqual(target.read_bytes(), expected)
             self.assertEqual(list(target.parent.glob("*.bak")), backups)
 

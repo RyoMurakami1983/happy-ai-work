@@ -1,16 +1,4 @@
-"""
-Fleet orchestrator for multi-repo implement execution.
-
-Coordinates multi-repo implementation execution with:
-- Input validation (unknown repo references)
-- Circular dependency detection (pre-flight)
-- Dependency resolution (DAG ordering)
-- Parallel execution (independent repos in parallel)
-- Status polling (30s intervals)
-- Contract verification (blocking on checksum mismatch)
-- Auto-blocking (upstream failure blocks downstream)
-- Final report generation
-"""
+"""Simulation of dependency ordering and propagation. No repositories are executed."""
 
 from __future__ import annotations
 
@@ -27,7 +15,7 @@ class CircularDependencyError(Exception):
 class OrchestratorResult:
     """Result of orchestrated multi-repo implement execution."""
 
-    overall_status: str  # 'SUCCESS' or 'FAILURE'
+    overall_status: str  # NOT_RUN, MOCK_SUCCESS or MOCK_FAILURE
     repos_passed: list[str] = field(default_factory=list)
     repos_failed: list[str] = field(default_factory=list)
     repos_blocked: list[str] = field(default_factory=list)
@@ -174,13 +162,13 @@ def orchestrate_multi_repo_implement(
     mock_failures: list[str] | None = None,
 ) -> OrchestratorResult:
     """
-    Orchestrate multi-repo implement execution.
+    Simulate multi-repo execution only when explicitly requested.
 
     Args:
         repo_plans: Dictionary of {repo_name: plan_dict} with dependencies
         polling_interval_sec: (Reserved for future polling implementation; currently unused)
         timeout_sec: (Reserved for future polling implementation; currently unused)
-        mock_mode: If True, simulate execution without actual side effects (default behavior)
+        mock_mode: If True, simulate execution. No real executor is available.
         mock_failures: List of repo names to simulate as failures (mock_mode only)
 
     Returns:
@@ -189,10 +177,17 @@ def orchestrate_multi_repo_implement(
     Raises:
         CircularDependencyError: If circular dependency is detected.
     """
+    if not mock_mode:
+        return OrchestratorResult(
+            overall_status="NOT_RUN",
+            repos_blocked=list(repo_plans),
+            status_log=["No execution backend. Use mock_mode=True only for simulation."],
+        )
+
     # Handle empty repo list
     if not repo_plans:
         return OrchestratorResult(
-            overall_status="SUCCESS",
+            overall_status="MOCK_SUCCESS",
             repos_passed=[],
             repos_failed=[],
             repos_blocked=[],
@@ -206,7 +201,7 @@ def orchestrate_multi_repo_implement(
     validation_errors = validate_repo_dependencies(repo_plans)
     if validation_errors:
         return OrchestratorResult(
-            overall_status="FAILURE",
+            overall_status="MOCK_FAILURE",
             repos_passed=[],
             repos_failed=list(repo_plans.keys()),
             repos_blocked=[],
@@ -233,7 +228,7 @@ def orchestrate_multi_repo_implement(
         blocked_by_upstream = False
 
         for dep in blocking_deps:
-            if repo_status.get(dep) == "FAIL":
+            if repo_status.get(dep) in ("FAIL", "BLOCKED"):
                 repo_status[repo_name] = "BLOCKED"
                 status_log.append(f"[{repo_name}] BLOCKED by upstream failure: {dep}")
                 blocked_by_upstream = True
@@ -267,13 +262,12 @@ def orchestrate_multi_repo_implement(
                     provided_checksum = provide.get("checksum")
                     break
 
-            # Only enforce checksum mismatch when required_checksum is non-null
-            # (Phase 1 placeholder is null, filled on Phase 3 first run)
-            if required_checksum is not None and provided_checksum != required_checksum:
+            if not required_checksum or provided_checksum != required_checksum:
                 repo_status[repo_name] = "BLOCKED"
                 version_str = f" (v{req_version})" if req_version else ""
                 status_log.append(
-                    f"[{repo_name}] BLOCKED: checksum mismatch for {req_artifact}{version_str} from {source_repo}"
+                    f"[{repo_name}] BLOCKED: checksum missing or mismatched for "
+                    f"{req_artifact}{version_str} from {source_repo}"
                 )
                 checksum_mismatch = True
                 break
@@ -293,35 +287,19 @@ def orchestrate_multi_repo_implement(
             repo_status[repo_name] = "PASS"
             status_log.append(f"[{repo_name}] Execution PASSED")
 
-    # Block downstream repos that depend on failed or blocked repos
-    # First pass: mark repos blocked by direct failures
-    for repo_name in execution_order:
-        if repo_status.get(repo_name) == "BLOCKED":
-            continue  # Already blocked
-
-        blocking_deps = repo_plans[repo_name].get("dependencies", {}).get("blocking", [])
-        for dep in blocking_deps:
-            dep_status = repo_status.get(dep)
-            if dep_status in ("FAIL", "BLOCKED"):
-                repo_status[repo_name] = "BLOCKED"
-                status_log.append(
-                    f"[{repo_name}] BLOCKED by upstream {dep_status.lower()}: {dep}"
-                )
-                break
-
     # Collect results
     repos_passed = [r for r in execution_order if repo_status.get(r) == "PASS"]
     repos_failed = [r for r in execution_order if repo_status.get(r) == "FAIL"]
     repos_blocked = [r for r in execution_order if repo_status.get(r) == "BLOCKED"]
 
-    overall_status = "SUCCESS" if (not repos_failed and not repos_blocked) else "FAILURE"
+    overall_status = "MOCK_SUCCESS" if not repos_failed and not repos_blocked else "MOCK_FAILURE"
 
     return OrchestratorResult(
         overall_status=overall_status,
         repos_passed=repos_passed,
         repos_failed=repos_failed,
         repos_blocked=repos_blocked,
-        status_log=status_log,
+        status_log=[f"Simulation: {line}" for line in status_log],
     )
 
 

@@ -66,7 +66,7 @@ plugin配下を変更したPRでは、CIが対象pluginのversion増加を自動
 
 - [Project Protection](plugins/happy-coding/skills/project-protection/SKILL.md) ローカルGitでmainへの直接操作と秘密情報の混入を防ぐ設定を診断・導入する。
 
-Project Protectionを利用していた場合は、happy-codingとhappy-previewを更新し、明示呼出しを `happy-coding:project-protection` へ変更してください。既存リポジトリのフックは個別に診断し、移行候補では承認した計画を適用してください。
+Project Protectionを利用していた場合は、happy-codingとhappy-previewを更新し、明示呼出しを `happy-coding:project-protection` へ変更してください。既存リポジトリのフックは個別に診断し、移行候補では承認した計画を適用してください。happy-coding 0.12.0 で承認対象から表示用の言語名を外しました。旧版の未適用の計画は一度 `plan` で取り直し、内容を確認してから `bootstrap <root> --apply <plan_hash>` を使ってください。
 
 - 要求から実装: `interview-with-docs`、`domain-modeling`、`to-prd`、`technical-design`、`implement`
 - 回答フォーム: [html-questionnaire](plugins/happy-coding/skills/html-questionnaire/SKILL.md)（決まった質問からオフラインHTMLを生成し、回答をJSONで受け取る）
@@ -146,13 +146,13 @@ WPF・WebView2・TypeScript連携の初版は[試用条件と検証範囲](docs/
 
 Codex全体へ適用する指示は、通常 `~/.codex/AGENTS.md` に置きます。Windowsでは `%USERPROFILE%\.codex\AGENTS.md` です。
 
-`configure-codex-home-agents-and-hooks` は既存内容を全置換せず、管理対象マーカー内だけを更新します。最初に必ずdry-runします。
+`configure-codex-home-agents-and-hooks` は管理対象マーカー内だけを更新します。変更がある場合は `--dry-run --show-full` で対象・差分・変更後の全文を手元で確認します。全文には個人の設定も含まれます。承認後に `--apply <plan_hash>` で表示された識別値を渡すと、対象と変更前後の内容を照合し、既存ファイルの控えを作ってから反映します。変更がなければ書き込みません。
 
 基本方針には、相談・Issue選択・要求合意と実装開始の許可を区別する指示を置きます。工程の詳細はskillsが担当し、PRDから直接実装へ渡す場合も、省略理由を説明してその内容での実装可否を確認します。同じ範囲で取得済みの許可は聞き直しません。垂直スライスと短縮条件は[共通reference](plugins/happy-coding/skills/implement/references/vertical-slice.md)を参照します。
 
 配布テンプレートの変更、pluginの更新、実homeへの適用、新しい会話での読込確認は別の段階です。テンプレートの更新だけで個人homeへ自動適用されることはありません。設計判断は[ADR 0005](docs/adr/0005-workflow-entry-and-optional-startup.md)に記録しています。
 
-初回導入またはGit設定の依頼時には、CodexのGit設定へ貼り付ける3つの指示文と自動マージの設定を案内します。共通方針だけの更新ではその差分に絞ります。Hooksは未設定を許容し、候補の影響と差分を確認してから明示承認された項目だけを設定します。
+Git設定の案内は依頼がある場合に行い、自動マージの有効化は本人が希望した場合だけ案内します。Hooksは未設定を許容し、候補の影響と差分を確認してから明示承認された項目だけを設定します。
 
 ```powershell
 uv run --no-project --python 3.14 python plugins/happy-core/skills/configure-codex-home-agents-and-hooks/scripts/home_bootstrap.py --dry-run

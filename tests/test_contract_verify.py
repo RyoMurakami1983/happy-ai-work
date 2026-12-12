@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
-from collections.abc import Callable
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
-from unittest.mock import patch
 
 import yaml
 
@@ -48,14 +48,16 @@ class ContractVerificationTests(unittest.TestCase):
                 "contracts": {
                     "provides": [{"artifact": "client", "checksum": "keep-provided-checksum"}],
                     "unknown": ["keep-contract-metadata"],
-                    "requires": [{
-                        "source_repo": "upstream",
-                        "artifact": "api",
-                        "path": "api.json",
-                        "version": "1",
-                        "checksum": None,
-                        "unknown": {"keep": "requirement"},
-                    }],
+                    "requires": [
+                        {
+                            "source_repo": "upstream",
+                            "artifact": "api",
+                            "path": "api.json",
+                            "version": "1",
+                            "checksum": None,
+                            "unknown": {"keep": "requirement"},
+                        }
+                    ],
                 },
             },
         }
@@ -66,167 +68,274 @@ class ContractVerificationTests(unittest.TestCase):
         self.plan_path.write_bytes(content)
         return content
 
-    def read_metadata(self) -> dict[str, Any]:
-        return yaml.safe_load(self.plan_path.read_text(encoding="utf-8").split("---", 2)[1])
-
-    def caller_plan(self) -> dict[str, Any]:
-        # A caller may only know the checkpoint's required schema fields.
-        requires = deepcopy(self.metadata["dependencies"]["contracts"]["requires"])
-        for require in requires:
-            require.pop("unknown", None)
-        return {"dependencies": {"contracts": {"requires": requires}}}
-
-    def assert_no_write(self, action: Callable[[], Any]) -> None:
-        before = (self.plan_path.read_bytes(), self.plan_path.stat().st_mtime_ns)
-        with patch.object(Path, "write_bytes") as write_bytes, patch.object(Path, "write_text") as write_text:
-            action()
-        write_bytes.assert_not_called()
-        write_text.assert_not_called()
-        self.assertEqual((self.plan_path.read_bytes(), self.plan_path.stat().st_mtime_ns), before)
-
-    def test_null_checksum_update_preserves_all_unknown_metadata(self) -> None:
-        self.write_plan()
-        plan = self.caller_plan()
-        plan["project_context"] = {"repo": "stale-context-must-not-overwrite-disk"}
-        plan["dependencies"]["blocking"] = []
-
-        result = MODULE.verify_contracts(plan, self.root)
-
-        self.assertEqual(result.status, "PASS", result.reason)
-        expected = deepcopy(self.metadata)
-        expected["dependencies"]["contracts"]["requires"][0]["checksum"] = self.checksum
-        self.assertEqual(self.read_metadata(), expected)
-        self.assertEqual(plan["dependencies"]["contracts"]["requires"][0]["checksum"], self.checksum)
-
-    def test_existing_and_null_checksums_are_handled_together(self) -> None:
-        existing = deepcopy(self.metadata["dependencies"]["contracts"]["requires"][0])
-        existing.update({"artifact": "pinned-api", "checksum": self.checksum})
-        self.metadata["dependencies"]["contracts"]["requires"].insert(0, existing)
-        self.write_plan()
-
-        result = MODULE.verify_contracts(self.caller_plan(), self.root)
-
-        self.assertEqual(result.status, "PASS", result.reason)
-        expected = deepcopy(self.metadata)
-        expected["dependencies"]["contracts"]["requires"][1]["checksum"] = self.checksum
-        self.assertEqual(self.read_metadata(), expected)
-
-    def test_missing_checksum_field_is_initialized_without_replacing_requirement(self) -> None:
-        del self.metadata["dependencies"]["contracts"]["requires"][0]["checksum"]
-        self.write_plan()
-
-        result = MODULE.verify_contracts(self.caller_plan(), self.root)
-
-        self.assertEqual(result.status, "PASS", result.reason)
-        expected = deepcopy(self.metadata)
-        expected["dependencies"]["contracts"]["requires"][0]["checksum"] = self.checksum
-        self.assertEqual(self.read_metadata(), expected)
-
-    def test_matching_checksum_does_not_rewrite_formatted_front_matter(self) -> None:
-        self.metadata["dependencies"]["contracts"]["requires"][0]["checksum"] = self.checksum
-        content = self.write_plan()
-        self.plan_path.write_bytes(content.replace(b"title:", b"# Keep this comment and formatting\ntitle:", 1))
-
-        def verify() -> None:
-            result = MODULE.verify_contracts(self.caller_plan(), self.root)
-            self.assertEqual(result.status, "PASS", result.reason)
-
-        self.assert_no_write(verify)
-
-    def test_checksum_initialization_is_idempotent_after_reload(self) -> None:
-        self.write_plan()
-        first = MODULE.verify_contracts(self.caller_plan(), self.root)
-        self.assertEqual(first.status, "PASS", first.reason)
-
-        def verify_again() -> None:
-            result = MODULE.verify_contracts(self.read_metadata(), self.root)
-            self.assertEqual(result.status, "PASS", result.reason)
-
-        self.assert_no_write(verify_again)
-
-    def test_body_bytes_and_line_endings_survive_checksum_update(self) -> None:
-        bodies = (
-            b"",
-            b"\n# Plan\n---\n\n```yaml\nkey: value\n```\n",
-            "\r\n日本語  \r\nNo final newline".encode(),
+    def run_checkpoint(self, *args: str | Path, plan: Path | None = None) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-X", "utf8", str(SCRIPT), str(plan or self.plan_path), *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
         )
+
+    def test_unpinned_contract_is_unverified_without_changing_plan_or_caller(self) -> None:
+        for present in (True, False):
+            with self.subTest(present=present):
+                if not present:
+                    del self.metadata["dependencies"]["contracts"]["requires"][0]["checksum"]
+                original = self.write_plan()
+                plan = deepcopy(self.metadata)
+                result = MODULE.verify_contracts(plan, self.root)
+                self.assertEqual(result.status, "UNVERIFIED")
+                self.assertIn("api.json", result.reason)
+                self.assertEqual(plan, self.metadata)
+                self.assertEqual(self.plan_path.read_bytes(), original)
+                cli = self.run_checkpoint()
+                self.assertEqual(cli.returncode, 2, cli.stderr)
+                self.assertIn("UNVERIFIED", cli.stdout)
+                self.assertEqual(self.plan_path.read_bytes(), original)
+                self.assertEqual(set(self.root.iterdir()), {self.plan_path, self.artifact})
+
+    def test_initialization_preserves_comments_and_only_fills_missing_baselines(self) -> None:
+        self.metadata["extension"].update({1: "number", "1": "string"})
+        requires = self.metadata["dependencies"]["contracts"]["requires"]
+        pinned = deepcopy(requires[0])
+        pinned.update({"version": "2", "checksum": self.checksum})
+        requires.insert(0, pinned)
         for newline in ("\n", "\r\n"):
-            for body in bodies:
-                with self.subTest(newline=newline, body=body):
-                    self.write_plan(newline=newline, body=body)
-                    result = MODULE.verify_contracts(self.caller_plan(), self.root)
-                    self.assertEqual(result.status, "PASS", result.reason)
-                    content = self.plan_path.read_bytes()
-                    self.assertEqual(content.split(("---" + newline).encode(), 2)[2], body)
-                    self.assertTrue(content.startswith(("---" + newline).encode()))
+            with self.subTest(newline=newline):
+                original = self.write_plan(newline=newline, body=b"# Plan\n---\nNo final newline")
+                original = original.replace(b"checksum: null", b"checksum: null # initial")
+                self.plan_path.write_bytes(original)
+                candidate = self.root / ("lf.md" if newline == "\n" else "crlf.md")
+                cli = self.run_checkpoint("--init-baseline", candidate)
+                self.assertEqual(cli.returncode, 0, cli.stderr)
+                self.assertIn("INITIALIZED", cli.stdout)
+                self.assertNotIn("PASS", cli.stdout)
+                if os.name == "posix":
+                    self.assertEqual(candidate.stat().st_mode & 0o077, 0)
+                self.assertEqual(self.plan_path.read_bytes(), original)
+                self.assertEqual(
+                    candidate.read_bytes(), original.replace(b"null # initial", f"'{self.checksum}' # initial".encode())
+                )
+                self.assertEqual(self.run_checkpoint().returncode, 2)
+                before = candidate.stat().st_mtime_ns
+                checked = self.run_checkpoint(plan=candidate)
+                self.assertEqual(checked.returncode, 0, checked.stderr)
+                self.assertIn("PASS", checked.stdout)
+                self.assertEqual(candidate.stat().st_mtime_ns, before)
 
-    def test_saving_partial_reordered_contracts_changes_only_matching_checksums(self) -> None:
-        other = deepcopy(self.metadata["dependencies"]["contracts"]["requires"][0])
-        other.update({"version": "2", "checksum": "keep-other-version"})
-        self.metadata["dependencies"]["contracts"]["requires"].insert(0, other)
+    def test_initialization_handles_missing_empty_and_inline_checksums(self) -> None:
+        for fields in ("", "checksum:", "checksum: ~", "checksum: null"):
+            with self.subTest(fields=fields):
+                original = (
+                    "---\n# comment\ndependencies:\n  contracts:\n    requires:\n"
+                    f"      - {{path: api.json, {fields}}}  # keep\n---\n"
+                )
+                self.plan_path.write_text(original, encoding="utf-8")
+                candidate = self.root / f"candidate-{len(fields)}.md"
+                result = self.run_checkpoint("--init-baseline", candidate)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                text = candidate.read_text(encoding="utf-8")
+                self.assertIn("# keep", text)
+                plan = yaml.safe_load(text.split("---")[1])
+                self.assertEqual(
+                    plan["dependencies"]["contracts"]["requires"], [{"path": "api.json", "checksum": self.checksum}]
+                )
+
+    def test_missing_block_field_is_added_without_reformatting_other_lines(self) -> None:
+        del self.metadata["dependencies"]["contracts"]["requires"][0]["checksum"]
+        original = self.write_plan(newline="\r\n")
+        candidate = self.root / "candidate.md"
+        result = self.run_checkpoint("--init-baseline", candidate)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        updated = candidate.read_bytes()
+        self.assertEqual(updated.replace(f"checksum: '{self.checksum}'\r\n".encode() + b" " * 6, b""), original)
+        self.assertEqual(self.run_checkpoint(plan=candidate).returncode, 0)
+
+    def test_duplicate_keys_cannot_mask_bad_checksum(self) -> None:
+        original = self.write_plan()
+        self.plan_path.write_bytes(
+            original.replace(b"checksum: null", (f"checksum: bad\n      checksum: '{self.checksum}'").encode())
+        )
+        result = self.run_checkpoint()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Duplicate", result.stderr)
+
+    def test_no_overwrite_even_when_output_is_original_or_another_existing_file(self) -> None:
+        original = self.write_plan()
+        for target in (self.plan_path, self.artifact):
+            with self.subTest(target=target):
+                before = target.read_bytes()
+                result = self.run_checkpoint("--init-baseline", target)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(target.read_bytes(), before)
+                self.assertEqual(self.plan_path.read_bytes(), original)
+
+    def test_external_artifacts_require_explicit_roots_for_check_and_registration(self) -> None:
+        consumer = self.root / "consumer"
+        consumer.mkdir()
+        self.plan_path = consumer / "plan.md"
+        candidate = consumer / "candidate.md"
+        requires = self.metadata["dependencies"]["contracts"]["requires"]
+        roots: list[Path] = []
+        for name in ("upstream", "upstream-two"):
+            repo = self.root / name
+            repo.mkdir()
+            roots.append(repo)
+            (repo / "api.json").write_bytes(self.artifact.read_bytes())
+        requires[0]["path"] = "../upstream/api.json"
+        requires.append({"path": str(roots[1] / "api.json"), "checksum": "bad"})
         self.write_plan()
-        plan = self.caller_plan()
-        plan["dependencies"]["contracts"]["requires"].pop(0)
-        plan["dependencies"]["contracts"]["requires"][0]["checksum"] = self.checksum
+        for args in ((), ("--allow-root", roots[0])):
+            result = self.run_checkpoint(*args)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("outside", result.stderr)
+            self.assertNotIn(self.checksum, result.stderr)
+        requires[1]["checksum"] = None
+        original = self.write_plan()
+        self.assertEqual(MODULE.verify_contracts(self.metadata, consumer).status, "FAIL")
+        init = ("--init-baseline", candidate)
+        self.assertEqual(self.run_checkpoint(*init).returncode, 1)
+        self.assertFalse(candidate.exists())
+        allowed = ("--allow-root", roots[0], "--allow-root", roots[1])
+        result = self.run_checkpoint(*allowed, *init)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.run_checkpoint(*allowed, plan=candidate).returncode, 0)
+        self.assertEqual(self.run_checkpoint(plan=candidate).returncode, 1)
+        self.assertEqual(self.plan_path.read_bytes(), original)
 
-        MODULE.save_plan_with_updated_checksums(self.plan_path, plan)
+    @unittest.skipUnless(os.name == "posix", "requires unprivileged symlink creation")
+    def test_symlinks_are_checked_at_the_resolved_target(self) -> None:
+        consumer = self.root / "consumer"
+        consumer.mkdir()
+        self.plan_path = consumer / "plan.md"
+        (consumer / "api.json").symlink_to(self.artifact)
+        self.metadata["dependencies"]["contracts"]["requires"][0]["checksum"] = self.checksum
+        self.write_plan()
+        self.assertEqual(self.run_checkpoint().returncode, 1)
+        self.assertEqual(self.run_checkpoint("--allow-root", self.artifact).returncode, 1)
+        self.assertEqual(self.run_checkpoint("--allow-root", self.root).returncode, 0)
 
-        expected = deepcopy(self.metadata)
-        expected["dependencies"]["contracts"]["requires"][1]["checksum"] = self.checksum
-        self.assertEqual(self.read_metadata(), expected)
+    def test_invalid_or_recursive_metadata_prevents_candidate_without_traceback(self) -> None:
+        original = self.write_plan()
+        candidate = self.root / "candidate.md"
+        for extra in (b"!!map [1]", b"&a [*a]"):
+            with self.subTest(extra=extra):
+                self.plan_path.write_bytes(original.replace(b"id: fleet-plan-059", b"additional: " + extra))
+                result = self.run_checkpoint("--init-baseline", candidate)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("FAIL", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertFalse(candidate.exists())
 
-    def test_aliases_in_unrelated_metadata_keep_their_original_values(self) -> None:
+    def test_aliases_are_never_silently_changed(self) -> None:
         self.metadata["reviewed_dependencies"] = self.metadata["dependencies"]
-        original_dependencies = deepcopy(self.metadata["dependencies"])
-        self.write_plan()
+        original = self.write_plan()
+        candidate = self.root / "candidate.md"
+        result = self.run_checkpoint("--init-baseline", candidate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("alias", result.stderr)
+        self.assertFalse(candidate.exists())
+        self.assertEqual(self.plan_path.read_bytes(), original)
 
-        result = MODULE.verify_contracts(self.caller_plan(), self.root)
+    def test_initialization_rejects_annotated_null_that_would_lose_a_comment(self) -> None:
+        original = self.write_plan().replace(b"checksum: null", b"checksum: &pin # keep\n        null")
+        self.plan_path.write_bytes(original)
+        candidate = self.root / "candidate.md"
+        result = self.run_checkpoint("--init-baseline", candidate)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("plain null", result.stderr)
+        self.assertFalse(candidate.exists())
+        self.assertEqual(self.plan_path.read_bytes(), original)
 
-        self.assertEqual(result.status, "PASS", result.reason)
-        actual = self.read_metadata()
-        self.assertEqual(actual["reviewed_dependencies"], original_dependencies)
-        self.assertEqual(actual["dependencies"]["contracts"]["requires"][0]["checksum"], self.checksum)
+    def test_mismatch_or_missing_artifact_blocks_all_registration(self) -> None:
+        bad = deepcopy(self.metadata["dependencies"]["contracts"]["requires"][0])
+        self.metadata["dependencies"]["contracts"]["requires"].append(bad)
+        for path in ("missing.json", "api.json"):
+            with self.subTest(path=path):
+                bad["path"] = path
+                bad["checksum"] = "wrong-checksum"
+                original = self.write_plan()
+                caller = deepcopy(self.metadata)
+                self.assertEqual(MODULE.verify_contracts(caller, self.root).status, "FAIL")
+                self.assertEqual(caller, self.metadata)
+                candidate = self.root / "candidate.md"
+                for args in ((), ("--init-baseline", candidate)):
+                    cli = self.run_checkpoint(*args)
+                    self.assertEqual(cli.returncode, 1)
+                    self.assertIn("FAIL", cli.stderr)
+                    self.assertFalse(candidate.exists())
+                    self.assertEqual(self.plan_path.read_bytes(), original)
 
-    def test_saving_no_checksum_changes_does_not_rewrite(self) -> None:
-        self.write_plan()
-        self.assert_no_write(lambda: MODULE.save_plan_with_updated_checksums(self.plan_path, self.caller_plan()))
-        self.assert_no_write(lambda: MODULE.save_plan_with_updated_checksums(self.plan_path, {}))
+    def test_all_unavailable_artifacts_and_mismatches_are_reported_together(self) -> None:
+        self.metadata["dependencies"]["contracts"]["requires"] = [
+            {"path": "missing-a.json"},
+            {"path": "api.json", "checksum": "wrong"},
+            {"path": "missing-b.json"},
+        ]
+        original = self.write_plan()
+        result = self.run_checkpoint()
+        self.assertEqual(result.returncode, 1)
+        for name in ("missing-a.json", "api.json", "missing-b.json"):
+            self.assertIn(name, result.stderr)
+        self.assertEqual(self.plan_path.read_bytes(), original)
 
-    def test_verification_failure_never_writes_plan(self) -> None:
-        for failure in ("missing", "checksum_mismatch"):
-            with self.subTest(failure=failure):
-                bad = deepcopy(self.metadata["dependencies"]["contracts"]["requires"][0])
-                bad["artifact"] = "bad-api"
-                if failure == "missing":
-                    bad["path"] = "missing.json"
-                else:
-                    bad["checksum"] = "wrong-checksum"
-                metadata = deepcopy(self.metadata)
-                metadata["dependencies"]["contracts"]["requires"].append(bad)
-                self.write_plan()
-
-                def verify_failure(plan: dict[str, Any] = metadata) -> None:
-                    result = MODULE.verify_contracts(plan, self.root)
-                    self.assertEqual(result.status, "FAIL", result.reason)
-
-                self.assert_no_write(verify_failure)
-
-    def test_no_required_contracts_does_not_rewrite_plan(self) -> None:
-        self.write_plan()
-        self.assert_no_write(lambda: MODULE.verify_contracts({}, self.root))
-
-    def test_missing_front_matter_or_closing_delimiter_is_not_overwritten(self) -> None:
-        plan = self.caller_plan()
-        plan["dependencies"]["contracts"]["requires"][0]["checksum"] = self.checksum
-        for content in (b"# Plan\n\n---\nKeep this body.\n", b"---\ntitle: Unfinished\n", b""):
-            with self.subTest(content=content):
-                self.plan_path.write_bytes(content)
-                self.assert_no_write(lambda: MODULE.save_plan_with_updated_checksums(self.plan_path, plan))
+    def test_invalid_plan_and_unreadable_artifact_never_succeed(self) -> None:
+        for bad in (
+            "",
+            "# No YAML",
+            "---\nname: missing delimiter",
+            "---\n[\n---",
+            "---\nnull\n---",
+            "---\ndependencies: {contracts: {requires: [{path: .}]}}\n---",
+            "---\ndependencies: {contracts: {requires: [1]}}\n---",
+        ):
+            with self.subTest(bad=bad):
+                self.plan_path.write_text(bad, encoding="utf-8")
+                result = self.run_checkpoint()
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("FAIL", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
 
     def test_verifying_without_plan_file_does_not_create_it(self) -> None:
-        result = MODULE.verify_contracts(self.caller_plan(), self.root)
-        self.assertEqual(result.status, "PASS", result.reason)
+        self.assertEqual(MODULE.verify_contracts(self.metadata, self.root).status, "UNVERIFIED")
         self.assertFalse(self.plan_path.exists())
+        self.assertEqual(self.run_checkpoint().returncode, 1)
+        self.assertFalse(self.plan_path.exists())
+
+    def test_no_artifacts_or_nothing_to_register_is_not_a_new_baseline(self) -> None:
+        self.assertEqual(MODULE.verify_contracts({}, self.root).status, "UNVERIFIED")
+        self.metadata["dependencies"]["contracts"]["requires"][0]["checksum"] = self.checksum
+        original = self.write_plan()
+        candidate = self.root / "candidate.md"
+        result = self.run_checkpoint("--init-baseline", candidate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(candidate.exists())
+        self.assertEqual(self.plan_path.read_bytes(), original)
+
+
+class FleetSimulationTests(unittest.TestCase):
+    def test_simulation_requires_opt_in_and_labels_results(self) -> None:
+        path = SCRIPT.parents[1] / "orchestrator" / "fleet_orchestrator.py"
+        spec = importlib.util.spec_from_file_location("test_fleet_module", path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("could not load fleet module")
+        fleet = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = fleet
+        self.addCleanup(sys.modules.pop, spec.name)
+        spec.loader.exec_module(fleet)
+        for action in (fleet.orchestrate_multi_repo_implement, fleet.orchestrate_multi_repo_impl_and_ship):
+            plan = {"A": {}, "B": {"dependencies": {"blocking": ["A"]}}}
+            unrun = action(plan)
+            self.assertEqual(unrun.overall_status, "NOT_RUN")
+            self.assertFalse(unrun.repos_passed)
+            self.assertEqual(action(plan, mock_mode=True).overall_status, "MOCK_SUCCESS")
+            failed = action(plan, mock_mode=True, mock_failures=["A"])
+            self.assertEqual(failed.overall_status, "MOCK_FAILURE")
+            self.assertEqual(failed.repos_blocked, ["B"])
+            self.assertEqual(failed.repos_failed, ["A"])
+            unpinned = {"requires": [{"source_repo": "A", "checksum": None}]}
+            pending = {"A": {}, "B": {"dependencies": {"contracts": unpinned}}}
+            self.assertEqual(action(pending, mock_mode=True).repos_blocked, ["B"])
 
 
 if __name__ == "__main__":

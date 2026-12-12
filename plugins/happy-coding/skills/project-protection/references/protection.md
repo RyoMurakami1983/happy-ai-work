@@ -2,6 +2,9 @@
 
 ## ローカル
 
+`plan` と `doctor` は読み取り専用で、`--apply` を受け付けない。`bootstrap` には承認済みの `--apply <plan_hash>` が必要。
+検出言語（`detected.technologies`）は表示にだけ使う。承認時と適用時には、それ以外の検出結果、対象、変更内容、実行資産、Gitleaksの準備条件を照合する。
+
 フックは `--no-verify` や設定変更で回避できる事故防止策であり、サーバー保護の代替ではない。
 pre-commitは通常のmain commitを拒否する。featureで作業する。
 detached HEADでのcommitは未対応で、branchを確認できなければscan前に拒否する。
@@ -76,12 +79,15 @@ doctorの非破壊を確認する。実Gitleaks・GitHub API・Windows・利用�
 新規Git初期化では計画に示す `git init --template= -b main` を使い、利用者のinitテンプレートから
 未確認のhookをコピーしない。この選択も承認した計画の一部とする。
 既存のworktree内 `.githooks` は新規導入で有効化も変更もしない。標準方式では、Git既定の `hooks/` と既存hooksPathを競合とする。どちらの方式でも、保護バンドル内の管理対象以外のファイルは競合とする。
-Git configのinclude／includeIfは、今は無効でもbranch変更後にhook設定を有効化し得るので手動調整へ戻す。
-無関係なincludeも自動変更せず、現行設定を保つ。
 
-planは共通Gitディレクトリと全worktreeのpathを示す。複数worktreeがすでにある場合、共有の保護を初めて有効にする操作は停止して手動調整へ戻す。導入済みrepoから作る新worktreeは
-同じbundleを使う。各worktreeのdoctorでworktree固有のoverrideも確認し、1か所のpassを他worktreeの合格と呼ばない。
-既存worktreeを一律に変更する機能は持たない。
+## 設定競合の診断
+
+競合中は適用しない。`plan` の `detected` で、設定元、影響するworktree、残す必要のある既存hookを確認する。
+
+- `config_includes` があれば、include／includeIfの参照先と適用条件を調べる。今は無効でもbranch変更後に別のhookが有効になり得る。無関係な設定も自動で外さず、所有者に既存設定を保てる統合案か個別環境での導入を示す。
+- 複数worktreeへの初回有効化は共通設定やフックを変える。各 `worktrees` のパスで `git config --show-origin --get-all core.hooksPath` を確認し、共有部分と固有設定を区別する。既存worktreeを一括変更せず、所有者との手動調整が必要な箇所を示す。
+
+調整後に同じ条件で `plan` を取り直し、競合がなく承認した内容と一致する場合だけ適用する。導入済みrepoから作る新worktreeは同じbundleを使う。各worktreeで `doctor` を実行し、1か所のpassを他worktreeの合格と呼ばない。
 remoteの存在はoriginに限定せず全remote名で確認し、URLは出力しない。
 
 設定ファイルまたは祖先ディレクトリのsymlinkは競合とする。標準方式で設定を有効にする際はGitの

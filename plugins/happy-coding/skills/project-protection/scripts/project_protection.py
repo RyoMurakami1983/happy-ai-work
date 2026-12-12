@@ -131,6 +131,11 @@ def inventory(root: Path) -> dict:
     return result
 
 
+def approval_state(state: dict) -> dict:
+    """Exclude only the display-only stack labels from approval and activation checks."""
+    return {key: value for key, value in state.items() if key != 'technologies'}
+
+
 def desired() -> dict[str, bytes]:
     """Only these trusted package assets are installed, never target checkout code."""
     files = {'guard.py': (ASSETS / 'guard.py').read_bytes(),
@@ -348,7 +353,8 @@ def plan_delegates(root: Path, state: dict, bundle: Path, changes: list, conflic
     if linked_ancestor(marker) or (marked and (not marker.is_file() or marker.read_bytes() != DISPATCH_ENABLED)):
         conflicts.append('Invalid global dispatch activation marker; reconcile manually')
     elif not marked and len(state['worktrees']) > 1:
-        conflicts.append('Global dispatch activation would affect multiple worktrees; reconcile manually')
+        conflicts.append('Global dispatch activation would affect multiple worktrees; '
+                         'review the shared hooks in each listed worktree before replanning')
     destination = Path(state['common_directory']) / 'hooks'
     if linked_ancestor(destination) or (destination.exists() and not destination.is_dir()):
         conflicts.append('Repository hooks directory is not a trusted directory')
@@ -377,11 +383,11 @@ def activate_delegates(root: Path, proposal: dict) -> None:
     if scanner['status'] != 'ready':
         raise RuntimeError(scanner.get('reason', 'Gitleaks is not ready; global dispatch was not activated'))
     remaining = plan(root, via_global_dispatch=True)
-    expected = dict(proposal['detected'])
+    expected = approval_state(proposal['detected'])
     expected['legacy_hooks'] = sorted(set(expected['legacy_hooks']).union(DELEGATED_EVENTS))
     destination = remaining['global_dispatch']
     if (remaining['conflicts'] or any('path' in item for item in remaining['changes'])
-            or expected != remaining['detected']
+            or expected != approval_state(remaining['detected'])
             or destination['directory'] != proposal['global_dispatch']['directory']):
         raise RuntimeError('Hooks or Git configuration changed; global dispatch was not activated')
     if destination['active']:
@@ -411,7 +417,8 @@ def plan(
     if not state['repository'] and not initialize:
         conflicts.append('not a repository: explicit --init required')
     if state['config_includes']:
-        conflicts.append('Git config includes may activate branch/worktree hooksPath overrides: reconcile manually')
+        conflicts.append('Git config includes may activate branch/worktree hooksPath overrides; '
+                         'review the listed config_includes with the owner before replanning')
     if state['config_symlinks']:
         conflicts.append('Git config or ancestor is a symlink/junction: reconcile manually')
     bundle = bundle_directory(root, state)
@@ -437,7 +444,8 @@ def plan(
         conflicts.append('existing hooksPath: reconcile manually; v1 requires explicit --migrate-legacy')
     activation = not via_global_dispatch and state['hooks_path'] != hooks_path
     if activation and len(state['worktrees']) > 1:
-        conflicts.append('activation would change shared worktree configuration: reconcile manually')
+        conflicts.append('activation would change shared worktree configuration; '
+                         'review core.hooksPath in each listed worktree before replanning')
     if not via_global_dispatch and state['legacy_hooks']:
         conflicts.append('existing Git hooks: reconcile manually')
     # A separate Git directory inside a trackable checkout is not a trusted store.
@@ -503,7 +511,8 @@ def plan(
         body['previous_bundle'] = str(previous)
     if legacy and migrate_legacy:
         body['legacy_files'] = 'preserved, not executed or chained; remove separately after review'
-    body['plan_hash'] = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+    approval = {**body, 'detected': approval_state(state)}
+    body['plan_hash'] = hashlib.sha256(json.dumps(approval, sort_keys=True).encode()).hexdigest()
     return body
 
 
@@ -522,7 +531,7 @@ def activate_hooks(root: Path, expected: dict, migrate_legacy: bool = False) -> 
             original = config.read_bytes()
             stream.write(original)
         current = inventory(root)
-        if current != expected:
+        if approval_state(current) != approval_state(expected):
             raise RuntimeError('Git state changed during apply; configuration preserved')
         remaining = plan(root, migrate_legacy=migrate_legacy)
         if remaining['conflicts'] or any('path' in change for change in remaining['changes']):
@@ -610,15 +619,19 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--migrate-legacy', action='store_true', help='Explicitly replace the known v1 local setting')
     mode.add_argument('--via-global-dispatch', action='store_true', help='Use the verified global main-push dispatcher')
-    parser.add_argument('--apply', metavar='PLAN_HASH', help='Apply this reviewed plan only')
+    parser.add_argument('--apply', metavar='PLAN_HASH', help='Required for bootstrap only')
     args = parser.parse_args()
+    if args.command == 'bootstrap' and not args.apply:
+        parser.error('bootstrap requires --apply PLAN_HASH')
+    if args.command != 'bootstrap' and args.apply is not None:
+        parser.error('--apply is only valid with bootstrap')
     root = args.target.resolve()
     try:
         if args.command == 'doctor':
-            if args.apply or args.init or args.migrate_legacy:
+            if args.init or args.migrate_legacy:
                 parser.error('doctor is read-only')
             result = doctor(root, via_global_dispatch=args.via_global_dispatch)
-        elif args.apply:
+        elif args.command == 'bootstrap':
             result = apply(
                 root, args.apply, args.init, args.migrate_legacy, via_global_dispatch=args.via_global_dispatch,
             )

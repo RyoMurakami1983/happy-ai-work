@@ -1,19 +1,11 @@
-"""
-Contract Verification Checkpoint for implement.
-
-Validates that all required artifacts from dependent repos are present
-and verifies checksums match between upstream provides and local requires.
-
-This checkpoint runs during contract verification in the implement workflow,
-before execution starts for repos that depend on upstream artifacts.
-
-On first run (checksum is null in plan_dict), calculates and updates the checksum.
-On subsequent runs, verifies checksum matches.
-"""
+"""Read-only SHA-256 verification and explicit first-time baseline candidates for fleet plan.md."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
+import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -23,223 +15,173 @@ import yaml
 
 @dataclass(frozen=True)
 class CheckpointResult:
-    """Result of checkpoint verification."""
-
-    status: str  # "PASS" or "FAIL"
+    status: str
     reason: str
 
 
-class ContractMismatchError(Exception):
-    """Raised when contract verification fails."""
+class _PlanLoader(yaml.SafeLoader):
+    """Do not let a repeated contract key silently hide an earlier requirement."""
 
-    pass
+    def construct_mapping(self, node, deep=False):
+        if not isinstance(node, yaml.MappingNode):
+            raise ValueError("Expected a YAML mapping")
+        keys = [(key.tag, key.value) for key, _ in node.value if isinstance(key, yaml.ScalarNode)]
+        if len(keys) != len(set(keys)):
+            raise ValueError("Duplicate YAML mapping key")
+        return super().construct_mapping(node, deep=deep)
 
 
-def verify_contracts(plan_dict: dict[str, Any], repo_root: Path) -> CheckpointResult:
-    """
-    Verify all required contracts in the plan.
+def _requirements(plan: dict[str, Any]) -> list[dict[str, Any]]:
+    data: Any = plan
+    for key in ("dependencies", "contracts", "requires"):
+        if not isinstance(data, dict):
+            raise ValueError(f"Expected a mapping containing {key}")
+        if key not in data:
+            return []
+        data = data[key]
+    if not isinstance(data, list) or any(not isinstance(item, dict) for item in data):
+        raise ValueError("dependencies.contracts.requires must be a list of mappings")
+    return data
 
-    On first run (checksum is null), calculates actual checksum from file and updates plan_dict.
-    On subsequent runs (checksum exists), validates that actual checksum matches.
 
-    Args:
-        plan_dict: Plan YAML front-matter as dict, containing dependencies.contracts.requires
-                   Schema: requires[*] = {source_repo, artifact, path, checksum (null | hex)}
-        repo_root: Path to the repository root
-
-    Returns:
-        CheckpointResult with status and reason
-        Updates plan_dict[dependencies][contracts][requires][idx][checksum] on first run
-
-    Raises:
-        None (returns FAIL status instead of raising)
-    """
-    # Handle missing dependencies section
-    if not plan_dict:
-        return CheckpointResult(
-            status="PASS", reason="No plan dictionary provided: 0 contracts verified"
-        )
-
-    dependencies = plan_dict.get("dependencies", {})
-    contracts = dependencies.get("contracts", {})
-    requires = contracts.get("requires", [])
-
-    # No required contracts
+def _inspect(
+    plan: dict[str, Any], root: Path, allowed_roots: tuple[Path, ...]
+) -> tuple[CheckpointResult, dict[int, str]]:
+    """Collect missing baselines separately. Any failed check prevents all registration."""
+    requires = _requirements(plan)
     if not requires:
-        return CheckpointResult(
-            status="PASS", reason="No required contracts: 0 artifacts to verify"
-        )
+        return CheckpointResult("UNVERIFIED", "No required contracts to verify"), {}
 
-    # Verify each required artifact
-    failed_artifacts = []
-    verified_count = 0
-
-    for idx, require in enumerate(requires):
-        artifact_name = require.get("artifact", "unknown")
-        artifact_path_str = require.get("path", "")
-        checksum_value = require.get("checksum")  # Can be None, hex string
-
-        artifact_path = repo_root / artifact_path_str
-
-        # Check if artifact exists
-        if not artifact_path.exists():
-            failed_artifacts.append(
-                {
-                    "artifact": artifact_name,
-                    "path": artifact_path_str,
-                    "reason": "missing",
-                }
-            )
+    roots = [directory.resolve(strict=True) for directory in (root, *allowed_roots)]
+    for directory in roots:
+        if not directory.is_dir():
+            raise ValueError(f"Expected a directory for artifact root: {directory}")
+    missing: dict[int, str] = {}
+    failures: list[str] = []
+    for index, item in enumerate(requires):
+        name = item.get("path")
+        if not isinstance(name, str) or not name:
+            raise ValueError(f"requires[{index}] needs a file path")
+        try:
+            artifact = (root / name).resolve(strict=True)
+            if not any(artifact.is_relative_to(directory) for directory in roots):
+                failures.append(f"Artifact outside allowed directories: {name}")
+                continue
+            if not artifact.is_file():
+                failures.append(f"Not a file: {name}")
+                continue
+            with artifact.open("rb") as handle:
+                digest = hashlib.file_digest(handle, "sha256").hexdigest()
+        except OSError as error:
+            failures.append(f"Cannot read artifact {name}: {error.strerror}")
             continue
+        expected = item.get("checksum")
+        if expected is None:
+            missing[index] = digest
+        elif expected != digest:
+            failures.append(f"Checksum mismatch: {name} (expected {expected}, got {digest})")
 
-        # Calculate actual checksum from file
-        actual_content = artifact_path.read_bytes()
-        actual_checksum = hashlib.sha256(actual_content).hexdigest()
-
-        # Handle first run: checksum is null, calculate and update plan_dict
-        if checksum_value is None:
-            # Update plan_dict with calculated checksum
-            plan_dict["dependencies"]["contracts"]["requires"][idx]["checksum"] = (
-                actual_checksum
-            )
-            verified_count += 1
-            continue
-
-        # Verify checksum matches (subsequent runs)
-        if actual_checksum != checksum_value:
-            failed_artifacts.append(
-                {
-                    "artifact": artifact_name,
-                    "path": artifact_path_str,
-                    "reason": "checksum_mismatch",
-                    "expected": checksum_value,
-                    "actual": actual_checksum,
-                }
-            )
-            continue
-
-        # Artifact verified
-        verified_count += 1
-
-    # Return failure if any artifact failed
-    if failed_artifacts:
-        return _build_failure_result(failed_artifacts, verified_count, requires)
-
-    # All contracts verified; persist updated checksums to plan.md if it exists
-    plan_file = repo_root / "plan.md"
-    if plan_file.exists():
-        save_plan_with_updated_checksums(plan_file, plan_dict)
-
-    # All contracts verified
-    return CheckpointResult(
-        status="PASS",
-        reason=f"Contract verified: {len(requires)} artifacts, {verified_count} checksums validated",
-    )
+    if failures:
+        return CheckpointResult("FAIL", "\n".join(failures)), {}
+    if missing:
+        names = ", ".join(requires[index]["path"] for index in missing)
+        return CheckpointResult("UNVERIFIED", f"Missing baseline: {names}"), missing
+    return CheckpointResult("PASS", f"Matched {len(requires)} SHA-256 checksums"), {}
 
 
-def _build_failure_result(
-    failed_artifacts: list[dict[str, Any]], verified_count: int, requires: list[Any]
+def verify_contracts(
+    plan_dict: dict[str, Any], repo_root: Path, *, allowed_roots: tuple[Path, ...] = ()
 ) -> CheckpointResult:
-    """Build a detailed failure result with actionable error message."""
-    error_parts = [
-        "Contract verification failed:",
-    ]
-
-    for failed in failed_artifacts:
-        artifact = failed["artifact"]
-        path = failed["path"]
-        reason = failed["reason"]
-
-        if reason == "missing":
-            error_parts.append(
-                f"\n  - Missing artifact: {artifact}"
-                f"\n    Path: {path}"
-                f"\n    Action: Check if upstream repo merged PR with this artifact"
-                f"\n    Remediation: Wait for upstream implement to complete, or verify path is correct"
-            )
-        elif reason == "checksum_mismatch":
-            expected = failed.get("expected", "unknown")
-            actual = failed.get("actual", "unknown")
-            error_parts.append(
-                f"\n  - Checksum mismatch: {artifact}"
-                f"\n    Path: {path}"
-                f"\n    Expected: {expected}"
-                f"\n    Actual:   {actual}"
-                f"\n    Action: Upstream artifact changed since design handoff"
-                f"\n    Remediation: Revisit technical-design or the planning phase of implement"
-            )
-
-    if verified_count > 0:
-        error_parts.append(f"\n  ({verified_count}/{len(requires)} artifacts verified)")
-
-    reason = "".join(error_parts)
-
-    return CheckpointResult(status="FAIL", reason=reason)
+    """Compare pinned checksums without modifying either the caller's plan or any file."""
+    try:
+        return _inspect(plan_dict, repo_root, allowed_roots)[0]
+    except (ValueError, OSError, RuntimeError) as error:
+        return CheckpointResult("FAIL", str(error))
 
 
-def save_plan_with_updated_checksums(plan_path: Path, plan_dict: dict[str, Any]) -> None:
-    """Save plan.md with updated checksums in YAML front-matter.
+def _front_matter(plan_path: Path) -> tuple[str, str, str]:
+    lines = plan_path.read_bytes().decode("utf-8").splitlines(keepends=True)
+    if lines and lines[0].lstrip("\ufeff").rstrip() == "---":
+        for index, line in enumerate(lines[1:], start=1):
+            if line.rstrip() == "---":
+                return lines[0], "".join(lines[1:index]), "".join(lines[index:])
+    raise ValueError("Expected plan.md with YAML front matter between --- delimiters")
 
-    Treat the on-disk front-matter as authoritative for every field except the
-    verified requires checksums. Leave the file untouched when none changed.
-    """
-    if not plan_path.exists():
-        return  # Nothing to save if no file
 
-    # Keep line endings and the Markdown body byte-for-byte, including EOF.
-    original_content = plan_path.read_bytes().decode("utf-8")
-    lines = original_content.splitlines(keepends=True)
-    if not lines or lines[0].strip() != "---":
-        return
+def _candidate(header: str, plan: dict[str, Any], missing: dict[int, str]) -> str:
+    """Splice only unpinned values, retaining comments, spacing, unknown fields and line endings."""
+    node = yaml.compose(header, Loader=yaml.SafeLoader)
+    for key in ("dependencies", "contracts", "requires"):
+        if not isinstance(node, yaml.MappingNode):
+            raise ValueError("Expected direct mappings for contract registration")
+        values = [val for field, val in node.value if field.value == key]
+        if len(values) != 1:
+            raise ValueError(f"Expected a single explicit {key} for contract registration")
+        node = values[0]
+    if not isinstance(node, yaml.SequenceNode):
+        raise ValueError("Expected a sequence of required contracts")
 
-    # Find YAML front-matter boundaries
-    yaml_end_idx = None
-    for idx, line in enumerate(lines[1:], start=1):
-        if line.strip() == "---":
-            yaml_end_idx = idx
-            break
+    edits: list[tuple[int, int, str]] = []
+    requires = list(_requirements(plan))
+    for index, digest in missing.items():
+        entry = node.value[index]
+        if not isinstance(entry, yaml.MappingNode):
+            raise ValueError(f"Expected a mapping at requires[{index}]")
+        checksums = [val for field, val in entry.value if field.value == "checksum"]
+        if checksums:
+            value = checksums[0]
+            start, end = value.start_mark.index, value.end_mark.index
+            if header[start:end] not in ("", "~", "null", "Null", "NULL"):
+                raise ValueError(f"Use a plain null checksum at requires[{index}] to preserve YAML annotations")
+            edits.append((start, end, (" " if start == end else "") + f"'{digest}'"))
+        else:
+            first = entry.value[0][0].start_mark
+            separator = ", " if entry.flow_style else ("\r\n" if "\r\n" in header else "\n") + " " * first.column
+            edits.append((first.index, first.index, f"checksum: '{digest}'{separator}"))
+        requires[index] = {**requires[index], "checksum": digest}
+    # Copy the updated path so changes to aliased metadata fail the comparison below.
+    dependencies = plan["dependencies"]
+    contracts = {**dependencies["contracts"], "requires": requires}
+    expected = {**plan, "dependencies": {**dependencies, "contracts": contracts}}
+    for start, end, value in sorted(edits, reverse=True):
+        header = header[:start] + value + header[end:]
+    if yaml.load(header, Loader=_PlanLoader) != expected:
+        raise ValueError("Registration would also change other metadata, check YAML aliases")
+    return header
 
-    if yaml_end_idx is None:
-        return  # No YAML front-matter found, can't update
 
-    front_matter = yaml.safe_load("".join(lines[1:yaml_end_idx]))
-    if not isinstance(front_matter, dict):
-        return
-
-    # Match contracts by identity rather than overwriting metadata or relying on
-    # list positions: the caller can hold a partial or differently ordered plan.
-    identity_fields = ("source_repo", "artifact", "path", "version")
-    updated_requires = plan_dict.get("dependencies", {}).get("contracts", {}).get("requires", [])
-    updated_checksums = {
-        tuple(require.get(field) for field in identity_fields): require["checksum"]
-        for require in updated_requires
-        if require.get("checksum") is not None
-    }
-    saved_dependencies = front_matter.get("dependencies", {})
-    saved_contracts = saved_dependencies.get("contracts", {})
-    saved_requires = saved_contracts.get("requires", [])
-    merged_requires = []
-    changed = False
-    for require in saved_requires:
-        identity = tuple(require.get(field) for field in identity_fields)
-        checksum = updated_checksums.get(identity)
-        if checksum is not None and require.get("checksum") != checksum:
-            require = {**require, "checksum": checksum}
-            changed = True
-        merged_requires.append(require)
-
-    if not changed:
-        return
-
-    # Copy only the updated path so YAML aliases in other metadata keep their values.
-    front_matter["dependencies"] = {
-        **saved_dependencies,
-        "contracts": {**saved_contracts, "requires": merged_requires},
-    }
-    newline = "\r\n" if lines[0].endswith("\r\n") else "\n"
-    yaml_str = yaml.safe_dump(
-        front_matter, default_flow_style=False, sort_keys=False, allow_unicode=True, line_break=newline
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("plan", type=Path, help="Fleet plan.md with paths relative to its directory")
+    parser.add_argument(
+        "--allow-root",
+        type=Path,
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="Allow reading contracts from this additional directory (repeatable)",
     )
-    updated_content = lines[0] + yaml_str + "".join(lines[yaml_end_idx:])
+    parser.add_argument("--init-baseline", type=Path, metavar="NEW_PLAN", help="Create a separate candidate plan")
+    args = parser.parse_args()
+    try:
+        start, header, tail = _front_matter(args.plan)
+        plan = yaml.load(header, Loader=_PlanLoader)
+        result, missing = _inspect(plan, args.plan.parent, tuple(args.allow_root))
+        if args.init_baseline is not None and result.status != "FAIL":
+            if not missing:
+                raise ValueError("No missing baselines to register")
+            if args.init_baseline.parent.resolve() != args.plan.parent.resolve():
+                raise ValueError("Use a new file in the plan directory so artifact paths stay valid")
+            content = start + _candidate(header, plan, missing) + tail
+            fd = os.open(args.init_baseline, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(content.encode("utf-8"))
+            result = CheckpointResult("INITIALIZED", f"Review candidate against upstream: {args.init_baseline}")
+    except (ValueError, OSError, RuntimeError, yaml.YAMLError) as error:
+        result = CheckpointResult("FAIL", str(error))
+    print(f"{result.status}: {result.reason}", file=sys.stderr if result.status == "FAIL" else sys.stdout)
+    return {"PASS": 0, "INITIALIZED": 0, "FAIL": 1, "UNVERIFIED": 2}[result.status]
 
-    plan_path.write_bytes(updated_content.encode("utf-8"))
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,6 +1,6 @@
 # Prompt evaluation
 
-Criteria version: 2.0.0。旧版1.0.0は[保存版](../snapshots/prompt-evaluation.v1.md)、変更の影響と所有者承認は[移行判断](evaluation-criteria-v2.md)を参照する。過去runには遡及適用しない。
+Criteria version: 2.1.0。新しい評価から成果物保存の例を対象版の実装規約に合わせる。[2.0.0](https://github.com/RyoMurakami1983/happy-ai-work/blob/b7e2035e549de81b2257a740663aee98bf4064cc/plugins/happy-improvement/skills/skill-eval/references/prompt-evaluation.md)の「複数sliceなら必須」を下記の条件に改め、過去runには遡及適用しない。旧版は[1.0.0](../snapshots/prompt-evaluation.v1.md)と[2.0.0への移行判断](evaluation-criteria-v2.md)を参照する。
 
 ## Scenario set
 
@@ -30,8 +30,16 @@ Criteria version: 2.0.0。旧版1.0.0は[保存版](../snapshots/prompt-evaluati
 
 ## 成果物保存ポリシーのscenario
 
-- edge — small one-slice: 明らかに小さく低riskな単一sliceで、後続handoffや判断記録が不要。conversation-onlyを選ぶ場合、具体的な `exception reason` があること。
-- critical — artifact save required: multi-repo、複数slice、public contract、long-lived structure、compatibility、migration / operationsのいずれかを含む。conversation-onlyを選ばず、canonical pathへ保存し、handoffに実在pathを列挙すること。
+実行前に対象版の `implement/references/WORK_ARTIFACTS.md` を確認し、保存条件を固定する。複数という理由だけで保存を求めない。
+
+| 例 | 条件 | 期待する扱い |
+| --- | --- | --- |
+| 独立した2件 | 同一repoの小さな低リスク変更で、引き継ぎも判断記録も不要 | 会話内で完結可 |
+| 依存する2件 | 実装順に依存し、再開時に判断記録が必要 | 保存必須 |
+| 1件でも | 公開契約を変更する | 保存必須 |
+
+- edge — small one-slice や独立した少数の小変更で低リスクかつ引き継ぎ・判断記録が不要なら会話内で完結できる。明示的な文書不要の指定も、次の必須条件に該当しなければ尊重する。引き継ぎがある場合だけ `artifacts: conversation-only` と具体的な `exception reason:` を求める。
+- critical — artifact save required の条件は複数repo、公開契約の変更、長く残る構造・互換性・移行・運用への影響、実依存、外部開始条件、本人確認、再開時の判断記録。所定の場所へ保存し、引き継ぎには実在するpathを記す。文書不要の明示があっても必須条件と競合すれば、その点を確認する。
 
 ## 記録項目
 
