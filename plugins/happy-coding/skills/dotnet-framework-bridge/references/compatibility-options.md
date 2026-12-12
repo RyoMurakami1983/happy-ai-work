@@ -7,12 +7,14 @@
 | adapter／facade | legacy SDKを同一processで隔離できる | runtime load、binding、bitness |
 | IPC／別process | runtime、bitness、crash、security境界を分けたい | protocol、deployment、versioning、運用コスト |
 
-共有候補はinterface、DTO、enum、純粋な変換／validationに限定する。WPF／WinForms型、`System.Configuration`の読み取り、vendor SDK呼び出し、DI container、host logging実装は境界の外へ置く。
+共有コードの互換性と、同じプロセスで動かせるかを別々に判断する。例えばx86専用のネイティブDLLはx64プロセスのadapterには読み込めない。x86側に残して別プロセスで呼び出しても、通信する値の定義は共有できる。
 
-確認項目:
+共有する変換・検証は、同じ入力と明示した規則だけで結果が決まるものに限る。例えば注文番号の正規化は、大文字小文字、空白、無効値の扱いをそろえ、現在のカルチャや設定に依存させない。WPF／WinForms型、設定の読取、SDK呼び出し、DIコンテナ、ログ出力は各ホストへ置く。
+
+## 実装後の確認
 
 - 各targetで共有projectがcompileする。
-- modern側がlegacy実装を直接参照しない。
+- 新UI・アプリ層と共有契約が旧実装を直接参照しない。
 - exception、null、serialization、version skewの契約がある。
 - runtimeで必要なassembly／native DLL／設定が出力先に揃う。
 - x86／x64、STA、COM、driver等のlegacy制約を実環境で確認する。

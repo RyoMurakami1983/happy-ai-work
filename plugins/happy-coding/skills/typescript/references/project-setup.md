@@ -1,13 +1,11 @@
 # TypeScript project setup
 
-greenfieldではruntime、package manager、module方式、bundler、test環境を先に決める。最小契約は次の通り。
+## 作るものに合わせる
 
-- package managerとversionを宣言する
-- lockfileをcommitする
-- `tsconfig`は可能なら`strict`から始める
-- `typecheck`、`lint`、`test`、`build`をpackage scriptsへ寄せる
-- CIではfrozen／immutable相当のinstallを使う
+- **単発の試作**　実行環境とモジュール方式を合わせ、既存ツールだけで足りればソースと確認方法を渡す。試作専用の依存や生成物が必要なら一時領域に分ける。
+- **継続開発**　パッケージ管理ツールと版を明示し、原則 `strict` で始める。必要な型検査・lint・テスト・ビルドをローカルとCIで再現できるようにする。公式ひな型は必要な構成に合うときの候補とする。生成先の衝突、依存の自動導入、Gitの初期化や自動コミットを調べ、依頼外の処理は無効にするか手動で必要な構成だけを作る。
+- **既存プロジェクト**　管理ツールが不明ならワークスペースのルートとCIも調べる。別の管理ツールでlockfileを作り直さない。依存追加は実行用と開発用を分け、配布物への影響を確認する。
 
-frameworkの公式scaffoldがある場合は、その生成物を起点にする。複数のformatter、test runner、bundlerを理由なく重ねない。
+## 依存の固定とGit操作
 
-既存repoでは`npm install`等を推測で実行する前にlockfileを読み、対応するpackage managerを選ぶ。依存追加はproduction／developmentの別とbundle影響を確認する。
+依存を固定するプロジェクトでは、初期構築や依存変更に伴うlockfileを所定の場所で生成・更新し、差分を確認する。新規アプリでは原則として管理対象に含め、CIではlockfileと依存宣言がずれたら失敗する方法でインストールする。ファイル作成だけの依頼から `git add` やコミットの許可を推定しない。許可された操作は対象の差分だけに行う。

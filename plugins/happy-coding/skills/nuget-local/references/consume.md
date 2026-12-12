@@ -1,18 +1,14 @@
-# Consume local package
+# ローカルパッケージの利用
 
-1. repo-local feedまたは一時的なuser feedを選び、共有configへ個人absolute pathを残さない。
-2. package source mappingや明示sourceを使い、同名packageがpublic feedから選ばれないようにする。
-3. SDK-styleでは`dotnet add ... package ... --version ...`、legacyでは既存のPackage Manager／`packages.config`手順を優先する。
-4. restoreとbuildを別々に実行し、選択されたsource、version、transitive dependencyを確認する。
-5. Debug／Releaseや必要なtarget frameworkでtestまたは代表起動を行う。
+1. 既存の配布元と参照を確認する。必要な設定はプロジェクト内か一時設定に限定する。配布元の並び順に頼らず、Package Source Mappingや明示した取得先で対象IDをローカルに限定する。依存先も許可範囲に収める。
+2. 参照追加が必要ならSDK形式では `dotnet add … package … --version … --no-restore` 等、従来形式では既存のPackage Manager／`packages.config`手順を優先する。CLIで表せない条件付き参照や従来形式の不整合は、既存の版管理に沿って必要箇所だけ編集し、対象と対象外の両方で差分と解決結果を確かめる。
+3. restoreをビルドと分け、復元ログや取得時の `.nupkg.metadata` で実際の入手元、解決結果でID・版・間接依存を照合する。キャッシュで由来が不明なら空の一時パッケージフォルダーで再確認する。通し確認や同じ版の差し替えが疑われる場合は指定の現物と取得物のハッシュも比べる。出所不明・不一致のまま実行しない。
+4. ソースの直接参照で代替されていないことを確認する。復元時の設定とキャッシュを保ち、必要な構成・対象フレームワークごとにビルドし、テストまたは代表起動を行う。SDK形式なら `dotnet build --no-restore` の後、同じ構成で `dotnet test --no-build` または `dotnet run --no-build` を使う。再復元したら入手元と版を再照合する。
 
-失敗時は次を分離する。
+## 失敗の切り分け
 
-- source登録／mapping
-- version mismatch／cache
-- target framework compatibility
-- missing transitive dependency
-- legacy `HintPath`、props／targets import
-- runtime load／native dependency
+- **復元**　配布元の登録・マッピング、版の不一致、キャッシュ、フレームワークの互換性、間接依存の不足
+- **ビルド**　従来形式の `HintPath`、props／targets の読み込み
+- **実行**　アセンブリの読み込み、ネイティブライブラリへの依存
 
-必要なら一意なversionへ上げる。cache削除だけでversioning問題を隠さない。
+既存キャッシュの一括削除を避ける。別の試験版の作成が必要なら理由を示し、作成を任された場合のみ進める。

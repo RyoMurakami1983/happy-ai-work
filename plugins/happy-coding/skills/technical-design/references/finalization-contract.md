@@ -73,4 +73,6 @@ finalized_contract:
     non-goal: 今回のscope外であり恒久禁止ではない
 ```
 
-`exclusions`は短い識別子、`rejected`／`non-goal`／`superseded`等のstatus、decision historyへのpointerだけを伝え、非採用案のlocatorや手順をhandoffへ複製しません。handoffでは`non-goal`が今回のscope外であって恒久禁止ではないこと、`rejected`も別途negative requirementとして採用されない限り禁止規約へ昇格しないことを短く明示します。normative sourceが確定できない、Unknownが実装を左右する、または決定が変わった場合は`implement`へ進まず設計を再finalizeします。
+`exclusions`は短い識別子、採否、判断記録への参照に絞る。非採用案の手順を複製せず、今回の対象外や却下を恒久禁止にするには別途根拠が要ると明記する。
+
+根拠が未確定、実装を左右する未知が残る、または決定が変わった場合は、その判断に依存する範囲を保留する。共有する契約・状態・権限や検証への波及を追い、影響を切り分けられない範囲も含める。影響先は設計の再確定と必要な再レビュー後に渡す。独立して確定した範囲は[設計の引き継ぎ条件](../SKILL.md#保存と引き継ぎ)に従い先に渡せる。未決事項は影響先・担当・再開条件とともに `unknowns` に残す。

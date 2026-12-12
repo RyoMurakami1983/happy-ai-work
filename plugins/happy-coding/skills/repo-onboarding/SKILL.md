@@ -1,18 +1,27 @@
 ---
 name: repo-onboarding
-description: 未知のリポジトリを変更せずに調査し、目的、構造、技術、build／test契約、重要境界、未確認事項の最初の地図を作る。新しいrepoへ入るときや実装前のorientationで使う。bootstrap変更は扱わない。
+description: 新しいリポジトリの全体案内や、個別変更に必要な入口・影響先・検証方法の下調べを読み取り専用で行う。上流から取り込んだリポジトリの初回送信前の調査にも使う。設定変更や実装は扱わない。
 ---
 
 # Repository onboarding
 
-1. 読み取り専用でrepo root・Git状態・README・docs入口・近接docsを確認する。各directoryのinstruction chainは`AGENTS.override.md`→`AGENTS.md`→`project_doc_fallback_filenames`の設定済みfallbackの順で解決する。候補ファイルの存在と実際に読み込まれた指示を区別する。空の上書きファイルが判定を左右する場合は、対象のCodexバージョンと実行経路で、起動時に表示される読み込み元や同条件での再現から、有効な指示を確認する。
-2. solution・workspace・manifest・lockfile・CIから言語・runtime・依存関係とbuild／test／lintの正本を特定する。根拠のあるコマンドだけを示し、実行が必要なら安全なversion／help／test discoveryから始める。
-3. 主要directory・entrypoint・public interface・data store・external integrationを概観し、代表経路を入口から出力まで追って責務境界を確認する。
+リポジトリのルート、Git状態、対象までの指示を読み取り専用で確認する。各directoryのinstruction chainは`AGENTS.override.md`→`AGENTS.md`→`project_doc_fallback_filenames`の設定済みfallbackの順で解決する。候補ファイルの存在と実際に読み込まれた指示を区別する。空の上書きファイルが判断を左右する場合は、対象のCodexの版・実行経路で起動時の読み込み元や同条件での再現から有効な指示を確認する。
 
-上流から取り込んだrepoは、初回push・CI有効化・上流同期のpush前に、送信先の公開範囲、CIの起動条件・対象OS・重いjobの時間と費用、公開・配布処理、権限・secret参照を調べる。用途に応じて「毎回／対象変更時／配布前／不要」に整理し、残すsecurity検証・必須チェック（上流提出時はその要件も）、費用の根拠と不明点を示す。CIは起動・変更しない。
+## 依頼に合わせて調べる
 
-報告には目的、技術・環境、構造と入口、代表経路と責務境界、根拠付きコマンド、重要な制約とリスク、未確認事項と次に読む場所を含める。
+ビルド・テスト・静的解析の手順は対象の設定、文書、CIを根拠にする。コマンドを使う場合は副作用を確かめ、版・ヘルプ・テスト一覧など読み取りだけで済む方法を選ぶ。CIは起動・変更しない。
 
-親／home指示があっても、repo内にrepo管理の有効な`AGENTS.override.md`・`AGENTS.md`・設定済みfallbackがなければ、その事実とrepo固有のbuild／test・重大review制約を永続化する必要性を報告する。導入価値があり`workspace-bootstrap`が使えればhandoff候補にし、使えなければ必要性と専用機能の利用不可を伝える。どちらでもonboarding中は作成しない。
+- **個別変更の下調べ**では関連文書、対象の入口から影響先、該当テストを追う。共通部品や公開仕様への影響があればその利用先まで広げる。適用指示、変更候補、影響範囲、検証方法と判断に響く不明点だけを渡す。全体案内や設定導入の検討は省く。
+- **全体案内**ではREADME・文書一覧、ワークスペース、依存関係の定義と固定版、CIを調べる。主要なディレクトリ、公開仕様、保存先、外部連携を概観し、代表経路を入口から出力まで追う。目的、技術・環境、構造、責務の境界、根拠付きコマンド、重要な制約とリスク、未確認事項と次に読む場所を示す。
 
-`AGENTS.md`・CI・hookなどの追加依頼は`workspace-bootstrap`へ分け、onboarding中に設定を変更しない。
+全体案内では、親／home指示があっても、repo内にrepo管理の有効な`AGENTS.override.md`・`AGENTS.md`・設定済みfallbackがなければ、その事実とrepo固有のbuild／test・重大review制約を永続化する必要性を報告する。導入価値があり`workspace-bootstrap`が使えればhandoff候補にし、使えなければ必要性と専用機能の利用不可を伝える。どちらでもonboarding中は作成しない。
+
+調査中は設定を変えない。後続作業も依頼されていれば、対象・既存設定・許可範囲を引き継いで次へ進む。
+
+- repoの `AGENTS.md` や検証手順の整備は [workspace-bootstrap](../workspace-bootstrap/SKILL.md) へ。CIの変更は対象repoの規約に従う。
+- mainへの直接commit・pushや秘密混入を防ぐGitフックは [project-protection](../project-protection/SKILL.md) へ。診断・計画だけなら適用せず、導入時は承認済みの差分だけを適用する。
+- Codexホームのフックは、ホーム設定を明示的に依頼された場合だけ `configure-codex-home-agents-and-hooks` へ渡す。
+
+## 上流から取り込んだ場合の送信前確認
+
+個別変更でも、初回push・CI有効化・上流同期のpush前には、送信先の公開範囲、CIの起動条件・対象OS・重いジョブの時間と費用、公開・配布処理、権限・秘密情報の参照を調べる。用途に応じて「毎回／対象変更時／配布前／不要」に整理し、残すセキュリティ検証・必須チェック（上流提出時はその要件も）、費用の根拠と不明点を示す。調査中は送信しない。

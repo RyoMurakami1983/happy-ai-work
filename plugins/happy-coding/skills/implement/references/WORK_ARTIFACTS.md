@@ -29,9 +29,9 @@ docs/
 
 成果物は保存を既定とし、handoff の `artifacts` には実在する確定pathを列挙します。
 
-- 用語集の作成・更新は[用語と意味の境界の保存](../../domain-modeling/references/CONTEXT-FORMAT.md)に従う
+- 用語の説明・相談だけなら会話で完了する。用語集への反映を任された場合や適用規約で必要な場合は[用語と意味の境界の保存](../../domain-modeling/references/CONTEXT-FORMAT.md)に従う
 - `to-prd` は `docs/prd/NNN_PRD.md` を保存する
-- `domain-modeling` のモデル化は既存のドメイン文書、なければ `docs/domain/NNN_DOMAIN_MODEL.md` へ保存する。用語整理だけなら用語集の更新で終え、モデル文書は作らない
+- `domain-modeling` でモデル作成・更新を任されたら既存のドメイン文書、なければ `docs/domain/NNN_DOMAIN_MODEL.md` へ保存する。用語だけならモデル文書は作らない
 - `technical-design` はMarkdownのみなら `docs/design/NNN_TECHNICAL_DESIGN.md`、新規のHTML併用案件なら `docs/design/NNN_design/NNN_TECHNICAL_DESIGN.md` を正本として保存する。形式は同skillの出力契約に従う
 - `implement`の計画段階は `docs/plan/NNN_PLAN.md` を保存する
 - `interview-with-docs` は、結果を後続PRDへ根拠・未決事項・重要判断として引き継ぐ場合を除き、`docs/grill_results/NNN_GRILL_WITH_DOCS_RESULT.md` を保存する

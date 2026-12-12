@@ -49,6 +49,17 @@ class PluginUpdateVerificationTests(unittest.TestCase):
                 with self.subTest(plugin=plugin, absent_path=relative):
                     self.assertFalse((root / plugin / relative).exists())
 
+    def test_all_distributed_skill_entrypoints_are_sampled_once(self):
+        root = Path(__file__).resolve().parent.parent / "plugins"
+        sampled = [
+            f"{plugin}/{path}"
+            for plugin, paths in SAMPLES.items()
+            for path in paths
+            if path.endswith("/SKILL.md")
+        ]
+        distributed = [path.relative_to(root).as_posix() for path in root.glob("*/skills/*/SKILL.md")]
+        self.assertCountEqual(sampled, distributed)
+
     def test_core_rename_checks_new_files_and_rejects_old_entrypoints(self):
         renames = {
             "home-bootstrap": "configure-codex-home-agents-and-hooks",
@@ -166,10 +177,39 @@ class PluginUpdateVerificationTests(unittest.TestCase):
         for plugin, relative in (
             ("happy-coding", "skills/implement/checkpoints/contract_verify.py"),
             ("happy-coding", "skills/implement/references/eval-checklist.md"),
+            ("happy-coding", "skills/domain-modeling/references/CONTEXT-FORMAT.md"),
+            ("happy-coding", "skills/technical-design/references/finalization-contract.md"),
+            ("happy-coding", "skills/technical-design/references/balanced-coupling.md"),
+            ("happy-coding", "skills/technical-design-review/SKILL.md"),
+            ("happy-coding", "skills/nuget-local/references/consume.md"),
+            ("happy-coding", "skills/typescript/SKILL.md"),
+            ("happy-coding", "skills/typescript/references/project-setup.md"),
+            ("happy-coding", "skills/dotnet/references/csharp-practices.md"),
+            ("happy-coding", "skills/dotnet/references/concurrency-and-performance.md"),
+            ("happy-coding", "skills/dotnet/references/project-contract.md"),
+            ("happy-coding", "skills/dotnet-framework-bridge/SKILL.md"),
+            ("happy-coding", "skills/dotnet-framework-bridge/references/compatibility-options.md"),
+            ("happy-coding", "skills/python/references/coding-practices.md"),
+            ("happy-coding", "skills/python/references/project-setup.md"),
+            ("happy-coding", "skills/python/references/windows-sandbox-and-uv.md"),
+            ("happy-coding", "skills/rust/references/project-setup.md"),
+            ("happy-coding", "skills/tauri/references/sidecars-and-distribution.md"),
+            ("happy-docs", "skills/software-tutorial-video/SKILL.md"),
+            ("happy-docs", "skills/software-tutorial-video/agents/openai.yaml"),
+            ("happy-preview", "skills/agent-team/SKILL.md"),
+            ("happy-preview", "skills/linux-deploy/SKILL.md"),
+            ("happy-preview", "skills/technical-feasibility-research/assets/research-report.md"),
+            ("happy-preview", "skills/technical-feasibility-research/references/decision-support.md"),
+            ("happy-preview", "skills/to-prototype/scripts/validate_prototype.py"),
+            ("happy-preview", "skills/wpf-webview-typescript/references/boundary.md"),
+            ("happy-preview", "skills/wpf-webview-typescript/references/workload.md"),
             ("happy-improvement", "skills/happy-add-issue/references/rework-feedback-preview.md"),
         ):
             with self.subTest(file=relative):
+                self.source = Path(self.directory.name) / "source" / plugin
+                self.installed = Path(self.directory.name) / "installed" / plugin
                 self.populate_samples(plugin)
+                self.assertEqual(self.report(plugin)["status"], "samples_match")
                 path = self.installed / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("outdated", encoding="utf-8")

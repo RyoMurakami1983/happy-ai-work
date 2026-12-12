@@ -106,7 +106,7 @@ codex plugin add happy-improvement@happy-ai-work-marketplace
 
 ### happy-docs（利用者向け資料・任意導入）
 
-- [software-tutorial-video](plugins/happy-docs/skills/software-tutorial-video/SKILL.md) は、初めて使う人向けの短い操作動画を作り、字幕や強調を比較して仕上げます。Captureを収録・基本編集に使い、字幕は指定言語のフォントで仕上げます。 [実制作と検証範囲](docs/software-tutorial-video-preview.md#captureを使った実制作と通常配布)
+- [software-tutorial-video](plugins/happy-docs/skills/software-tutorial-video/SKILL.md) は、初めて使う人が無音でも手順を追える短い操作動画を作ります。採用済みの表現で仕上げるほか、必要に応じて字幕や強調の候補を比較できます。[実制作と検証範囲](docs/software-tutorial-video-preview.md#captureを使った実制作と通常配布)
 
 ```sh
 codex plugin add happy-docs@happy-ai-work-marketplace
@@ -122,15 +122,15 @@ codex plugin add happy-docs@happy-ai-work-marketplace
 
 - [wpf-webview-typescript](plugins/happy-preview/skills/wpf-webview-typescript/SKILL.md): 既存C#とWeb UIの境界、待ち時間、取消し後の入力保持、切断後の再開を設計・検証（実利用検証中）
 - [agent-team](plugins/happy-preview/skills/agent-team/SKILL.md) — 指揮役が最新のLuna・Terra・Sol・Astraから担当ごとのモデルと推論量を選び、必要な独立レビューと受け入れ確認まで進める
-- [linux-deploy](plugins/happy-preview/skills/linux-deploy/SKILL.md): Linuxへの配置・更新を実測、データ権限の検証、失敗診断・再実行まで扱う
-- [technical-feasibility-research](plugins/happy-preview/skills/technical-feasibility-research/SKILL.md): 未知の外部技術を同じ要件・証拠基準で比較し、利益と負担を含む採用・見送りの推奨を提示
+- [linux-deploy](plugins/happy-preview/skills/linux-deploy/SKILL.md) は、実機がなくても配備手順やインストーラーを作成・試験できます。配置・更新の依頼では対象ホストでの実測、実サービス権限での検証、失敗診断・再実行まで扱います。
+- [technical-feasibility-research](plugins/happy-preview/skills/technical-feasibility-research/SKILL.md): 固定技術の可否と根拠を確認。採用判断では同じ条件で候補を比べ、利益・負担と推奨を提示
 - [to-prototype](plugins/happy-preview/skills/to-prototype/SKILL.md): UI設計案を操作可能なオフラインHTMLで試し、利用者の反応を設計へ戻す
 
 初版は基本検証と模擬依頼を確認済みで、実制作での検証はこれからです。試用時は「作りたかったもの、実際の成果、困った点、次に直すこと」を残します。記録に実名や実案件の未加工データは不要です。
 
 極めと残心はhappy-coreへ配置を変更しました。設計・実装には仕事に即した判断を記述し、coreの読込を前提にしません。具体的なUI・保存・計測手順はhappy-codingが所有し、preview未導入でも既存手順を続けられます。[範囲・基本検証・比較方針](docs/design/023_KIME_ZANSHIN_PREVIEW.md)を参照してください。
 
-Linuxデプロイの初版は模擬判断と読取コマンドを確認し、実デプロイ・障害復旧は未検証です。[設計と試用条件](docs/linux-deploy-preview.md)に従い、確認漏れと修正再実行を減らせるかを確かめます。
+LinuxデプロイはRaspberry PiとUbuntu Serverのテスト環境で配置・復旧を試しました。実案件で確認漏れや修正後の再実行が減るかは未検証です。[設計と試用条件](docs/linux-deploy-preview.md)
 
 技術実現性調査の初版はGPT-6向けに設計し、GPT-6 Astraによる5件の架空ケースを独立採点しました。[評価記録](evals/records/technical-feasibility-research-preview-001.json)の範囲で基本検証済みです。実案件での効果、自動起動、他モデルでの再現性は未検証です。
 

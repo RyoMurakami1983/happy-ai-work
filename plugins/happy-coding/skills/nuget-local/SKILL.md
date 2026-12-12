@@ -1,15 +1,15 @@
 ---
 name: nuget-local
-description: 自作NuGet packageをローカルfeedへpackし、consumer repoでsource・version・restore・buildを分離して検証する。未公開packageの動作確認、legacy packages.config、PackageReference、pack／consume失敗の切り分けで使う。
+description: 自作NuGetパッケージの作成、ローカルでの利用、両者を通した動作確認や失敗の診断に使う。pack・restore・buildを切り分け、PackageReferenceや従来のpackages.configで入手元と版を確かめる。
 ---
 
-# Local NuGet workflow
+# ローカルのNuGetパッケージ
 
-producer／consumerを分け、ローカルのpack・consumeに限る。
+依頼された工程に絞る。対象のSDK、プロジェクト形式、対象フレームワーク、NuGet設定、パッケージのバージョン一元管理の有無を確認する。外部へ公開しない。
 
-1. 両repoのSDK・project形式・target framework・NuGet config・central package managementを確認する。package IDとテストversionを固定し、公開packageとの衝突・dependency confusionを防ぐ。
-2. producerは[pack.md](references/pack.md)に従い、Release build→pack→nupkgの内容確認を行う。
-3. consumerは[consume.md](references/consume.md)に従い、feed登録→参照追加→restore→build→testを行う。source優先順位を確認し、選ばれたsource・versionを記録する。ソース直参照とpackage経由を区別する。
-4. 一時feed・config・cache・テストversionの残置／削除を明示する。
+- **診断のみ**　失敗した工程のログ・設定・成果物を調べ、必要なら許可された隔離環境で再現する。利用側は[失敗の切り分け](references/consume.md#失敗の切り分け)を参照する。配布元の登録や参照・設定の変更をせず、原因と根拠、未確認点、次の検証方法を返す。
+- **作成のみ**　[作成手順](references/pack.md)でReleaseビルド、pack、生成した `.nupkg` の内容確認まで進める。利用側の準備は不要。
+- **利用のみ**　[利用手順](references/consume.md)で指定された既存パッケージを復元し、入手元・ID・版の照合、ビルド、テストまたは代表起動まで進める。作り直さない。
+- **通し確認**　作成と利用を順に行い、作成したパッケージ経由で動くことを確かめる。
 
-端末固有の絶対pathは共有`NuGet.Config`へcommitしない。`dotnet add package`等を優先し、project手編集はlegacy不整合の局所修正に限る。認証付きprivate feedは別の認証手順を使い、secretはconfigに書かない。
+公開パッケージとの取り違えを防ぎ、端末固有のパスを共有設定に残さない。非公開の配布元には既存の認証手順を使い、秘密を設定や報告に書かない。工程ごとの結果、利用した入手元・ID・版、一時的な配布元・設定・キャッシュ・試験版の残置や削除を示す。
