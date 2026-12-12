@@ -1,10 +1,12 @@
 """Exercise the release gate against real, temporary Git histories."""
 
 import json
+import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.validate_plugin_versions import check_versions
 
@@ -13,8 +15,12 @@ class PluginVersionGateTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
+        # Isolate both fixture writes and the Git commands run by check_versions.
+        env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+        self.enterContext(patch.dict(os.environ, env, clear=True))
         self.root = Path(self.temp.name)
-        self.git("init", "-q")
+        self.git("init", "-q", "--template=")
         self.git("config", "user.name", "Fixture")
         self.git("config", "user.email", "fixture@example.invalid")
         self.write("plugins/example/.codex-plugin/plugin.json", json.dumps({"name": "example", "version": "1.2.3"}))

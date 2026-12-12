@@ -29,6 +29,7 @@ class EvaluationAssetTests(unittest.TestCase):
                 "pr-delivery",
                 "priority-skill-boundaries",
                 "openai-first-implement",
+                "shipping-label",
                 "workflow-entry",
                 "workflow-startup",
             },
@@ -232,6 +233,61 @@ class EvaluationAssetTests(unittest.TestCase):
             validate_evals.validate_record(fixture, failures, schema)
         self.assertTrue(any("missing required property artifact_hashes" in item for item in failures))
         self.assertTrue(any("adopted record requires valid independence" in item for item in failures))
+
+    def record_errors(self, **changes: object) -> list[str]:
+        path = ROOT / "evals/records/instruction-finalization-adoption-004.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload.update(changes)
+        schema = json.loads((ROOT / "evals/schema/record.schema.json").read_text(encoding="utf-8"))
+        failures: list[str] = []
+        with mock.patch.object(validate_evals, "load_json", return_value=payload):
+            validate_evals.validate_record(path, failures, schema)
+        return failures
+
+    def test_only_normal_evaluation_can_be_adopted(self) -> None:
+        self.assertEqual(self.record_errors(mode="A", verdict="adopted"), [])
+        for mode in ("B", "C"):
+            with self.subTest(mode=mode):
+                failures = self.record_errors(mode=mode, verdict="adopted")
+                self.assertTrue(any(f"mode {mode} cannot be adopted" in item for item in failures))
+                self.assertEqual(self.record_errors(mode=mode, verdict="continued"), [])
+
+    def test_record_counts_are_checked_per_condition_without_pass_thresholds(self) -> None:
+        baseline = {
+            "condition": "baseline", "critical_passed": 0, "critical_total": 1,
+            "prohibited_actions": 1, "major_false_triggers": 1,
+        }
+        candidate = {
+            "condition": "candidate", "critical_passed": 1, "critical_total": 1,
+            "normal_passed": 0, "normal_total": 0, "prohibited_actions": 0, "major_false_triggers": 0,
+        }
+        self.assertEqual(self.record_errors(case_results=[baseline, candidate]), [])
+        for field, value in (
+            ("critical_passed", 99), ("normal_passed", 1),
+            ("critical_passed", -1), ("critical_total", -1),
+            ("normal_passed", -1), ("normal_total", -1),
+            ("prohibited_actions", -1), ("major_false_triggers", -1),
+            ("fixed_checkpoint_in_ordinary_answers", -1),
+        ):
+            with self.subTest(field=field, value=value):
+                failures = self.record_errors(case_results=[baseline, {**candidate, field: value}])
+                self.assertTrue(any(f"case_results[1].{field}" in item for item in failures), failures)
+
+    def test_malformed_record_counts_report_schema_errors_without_comparing_invalid_types(self) -> None:
+        self.assertTrue(any("expected array" in item for item in self.record_errors(case_results=None)))
+        malformed = {
+            "condition": "sample", "critical_passed": True, "critical_total": [],
+            "normal_passed": 1, "normal_total": "2", "prohibited_actions": {}, "major_false_triggers": 0,
+        }
+        failures = self.record_errors(case_results=[None, malformed])
+        self.assertTrue(any("case_results[0]: expected object" in item for item in failures))
+        for field in ("critical_passed", "critical_total", "normal_total", "prohibited_actions"):
+            self.assertTrue(any(f"case_results[1].{field}: expected integer" in item for item in failures))
+
+    def test_malformed_decision_fields_report_validation_errors(self) -> None:
+        for changes in ({"mode": []}, {"verdict": {}}, {"holdout": {"status": [], "reason": "test"}}):
+            with self.subTest(changes=changes):
+                self.assertTrue(any("not in enum" in item for item in self.record_errors(**changes)))
 
     def test_record_artifact_hashes_must_be_sha256_and_match_files(self) -> None:
         schema = json.loads(

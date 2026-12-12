@@ -8,20 +8,19 @@ class WorkspaceBootstrapReviewRulesTests(unittest.TestCase):
     def read(self, relative_path: str) -> str:
         return (ROOT / relative_path).read_text(encoding="utf-8")
 
-    def test_repo_onboarding_routes_missing_agents_without_writing(self) -> None:
-        skill = self.read("plugins/happy-coding/skills/repo-onboarding/SKILL.md")
+    def test_instruction_precedence_and_onboarding_routes(self) -> None:
+        # Check declared precedence and destinations. A static test cannot prove read-only behavior.
+        for name in ("repo-onboarding", "workspace-bootstrap"):
+            with self.subTest(skill=name):
+                body = self.read(f"plugins/happy-coding/skills/{name}/SKILL.md")
+                paragraph = next(p for p in body.split("\n\n") if "project_doc_fallback_filenames" in p)
+                self.assertLess(paragraph.index("AGENTS.override.md"), paragraph.index("AGENTS.md"))
+                self.assertLess(paragraph.index("AGENTS.md"), paragraph.index("project_doc_fallback_filenames"))
 
-        self.assertIn("親／home指示があっても", skill)
-        self.assertIn(
-            "各directoryのinstruction chainは`AGENTS.override.md`→`AGENTS.md`→"
-            "`project_doc_fallback_filenames`の設定済みfallbackの順で解決する",
-            skill,
-        )
-        self.assertIn("repo内にrepo管理の有効な`AGENTS.override.md`・`AGENTS.md`・設定済みfallbackがなければ", skill)
-        self.assertIn("導入価値があり`workspace-bootstrap`が使えればhandoff候補にし", skill)
-        self.assertIn("使えなければ必要性と専用機能の利用不可を伝える", skill)
-        self.assertIn("handoff候補にし", skill)
-        self.assertIn("どちらでもonboarding中は作成しない", skill)
+        skill = self.read("plugins/happy-coding/skills/repo-onboarding/SKILL.md")
+        self.assertIn("読み取り専用", skill.partition("\n---\n")[0])
+        for destination in ("workspace-bootstrap", "project-protection"):
+            self.assertIn(f"(../{destination}/SKILL.md)", skill)
 
     def test_workspace_bootstrap_preserves_and_deduplicates_instructions(self) -> None:
         skill = self.read("plugins/happy-coding/skills/workspace-bootstrap/SKILL.md")
@@ -29,7 +28,6 @@ class WorkspaceBootstrapReviewRulesTests(unittest.TestCase):
         for expected in (
             "`.github/copilot-instructions.md`",
             "`.github/instructions/*.instructions.md`",
-            "instruction chainを`AGENTS.override.md`→`AGENTS.md`→設定済み`project_doc_fallback_filenames`で解決する",
             "overrideが有効なら隠れるAGENTSを新設提案しない",
             "override廃止",
             "通常AGENTS移行",

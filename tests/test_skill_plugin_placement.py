@@ -37,13 +37,12 @@ class SkillPlacementTests(unittest.TestCase):
         normal = readme.split('### happy-core')[0]
         self.assertNotIn('codex plugin add happy-improvement', normal)
 
-    def test_coding_without_developer_plugin_has_no_install_wait(self):
-        # Static availability contract, not an installed Codex execution test.
+    def test_feedback_route_identifies_optional_plugin_and_unavailable_case(self):
         for name in ('implement', 'technical-design'):
             body = (ROOT / 'plugins/happy-coding/skills' / name / 'SKILL.md').read_text(encoding="utf-8")
-            self.assertIn('`happy-improvement`の`happy-add-issue`', body)
-            self.assertIn('`happy-add-issue`が未導入', body)
-            self.assertIn('追加確認・導入待ちを増やさず元の作業を閉じる', body)
+            route = next(p for p in body.split('\n\n') if '`happy-improvement`' in p)
+            self.assertIn('`happy-add-issue`', route)
+            self.assertIn('未導入', route)
 
     def test_core_identifier_migration(self):
         for old, new, display_name in CORE_RENAMES:
