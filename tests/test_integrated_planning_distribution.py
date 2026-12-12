@@ -21,30 +21,28 @@ class IntegratedPlanningDistributionTests(unittest.TestCase):
             with self.subTest(artifact=relative):
                 self.assertEqual(hashlib.sha256((archive / relative).read_bytes()).hexdigest(), expected)
 
-    def test_renderer_and_template_match_relocated_assets(self) -> None:
+    def test_template_matches_relocated_asset(self) -> None:
         archive = ROOT / "archive/implementation-plan"
         current = ROOT / "plugins/happy-coding/skills/implement"
-        for relative in ("scripts/render_plan.py", "assets/plan.html"):
-            with self.subTest(artifact=relative):
-                self.assertEqual((current / relative).read_bytes(), (archive / relative).read_bytes())
+        self.assertEqual((current / "assets/plan.html").read_bytes(), (archive / "assets/plan.html").read_bytes())
 
-    def test_distributed_plan_example_matches_its_sources(self) -> None:
-        current = ROOT / "plugins/happy-coding/skills/implement"
-        example = current / "assets/example"
-        result = subprocess.run(
-            [
-                sys.executable,
-                str(current / "scripts/render_plan.py"),
-                str(example / "003_presentation.json"),
-                "--output",
-                str(example / "003_plan/003_PLAN.html"),
-                "--check",
-            ],
-            capture_output=True,
-            encoding="utf-8",
-            check=False,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
+    def test_distributed_examples_match_their_sources(self) -> None:
+        for skill, kind, spec, output in (
+            ("implement", "plan", "003_presentation.json", "003_plan/003_PLAN.html"),
+            ("technical-design", "design", "presentation.json", "001_DESIGN.html"),
+            ("to-prd", "prd", "005_presentation.json", "005_prd/005_PRD.html"),
+        ):
+            with self.subTest(skill=skill):
+                current = ROOT / "plugins/happy-coding/skills" / skill
+                example = current / "assets/example"
+                script = current / f"scripts/render_{kind}.py"
+                result = subprocess.run(
+                    [sys.executable, script, example / spec, "--output", example / output, "--check"],
+                    capture_output=True,
+                    encoding="utf-8",
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

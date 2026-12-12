@@ -1,10 +1,13 @@
-"""Read-only comparison of selected public distribution files (not a load test)."""
+"""Compare an installation with a pinned release (--commit) or legacy samples."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
+import stat
+import subprocess
 from pathlib import Path
 
 SAMPLES = {
@@ -164,13 +167,72 @@ ABSENT_PATHS = {
 }
 
 
+class InvalidSource(ValueError):
+    """Only use public, path-free reasons in the report."""
+
+
+def tracked_source(plugin: str, source: Path, commit: str) -> dict[str, dict[str, str]]:
+    """Derive the allowed relative paths from Git, never from the installation."""
+    repo = source.parent.parent.resolve(strict=True)
+    prefix = f"plugins/{plugin}"
+    if plugin not in SAMPLES or source.resolve(strict=True) != repo / prefix:
+        raise InvalidSource("Expected the selected plugins/<name> directory at the checkout root.")
+
+    # A parent Git command may point Git at a different repository or index.
+    environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    environment.update(GIT_NO_LAZY_FETCH="1", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+
+    def git(*args: str) -> bytes:
+        return subprocess.run(
+            ["git", "--no-optional-locks", "--no-replace-objects", *args],
+            cwd=repo, env=environment, check=True, capture_output=True,
+        ).stdout
+
+    if git("rev-parse", "--show-prefix").strip() or git("rev-parse", "--verify", "HEAD").strip().decode() != commit:
+        raise InvalidSource("The checkout must be at the requested full commit SHA.")
+    if git("status", "--porcelain", "--untracked-files=all", "--", prefix):
+        raise InvalidSource("The selected source plugin has local changes.")
+
+    files = {}
+    for entry in git("ls-tree", "-r", "-z", f"{commit}:{prefix}").split(b"\0"):
+        if not entry:
+            continue
+        metadata, name = entry.decode("utf-8").split("\t", 1)
+        mode, kind, oid = metadata.split()
+        if mode not in ("100644", "100755") or kind != "blob":
+            raise InvalidSource("The release includes a link or other unsupported entry.")
+        if "\\" in name or ":" in name or any(part in ("", ".", "..") for part in name.split("/")):
+            raise InvalidSource("The release includes a non-portable path.")
+        path = repo / prefix / name
+        if path.resolve(strict=True) != path or not path.is_file():
+            raise InvalidSource("Expected regular source files inside the plugin.")
+        content = path.read_bytes()
+        # Even a clean Git status can conceal edited bytes (e.g. assume-unchanged).
+        blob = hashlib.new("sha1" if len(oid) == 40 else "sha256", usedforsecurity=False)
+        blob.update(f"blob {len(content)}\0".encode())
+        blob.update(content)
+        if blob.hexdigest() != oid:
+            raise InvalidSource("Source bytes differ from the release.")
+        if name == ".codex-plugin/plugin.json":
+            manifest = json.loads(content)
+            if not isinstance(manifest, dict) or manifest.get("name") != plugin:
+                raise InvalidSource("The release manifest does not identify the selected plugin.")
+        files[name] = {"state": "present", "sha256": hashlib.sha256(content).hexdigest()}
+    if ".codex-plugin/plugin.json" not in files or not any(name.endswith("/SKILL.md") for name in files):
+        raise InvalidSource("The release must include a plugin manifest and a skill.")
+    return files
+
 
 def fingerprint(root: Path, relative: str) -> dict[str, str]:
     """Do not traverse symlinks outside the explicitly selected plugin root."""
     try:
+        root = root.resolve()
         path = root / relative
-        if not path.resolve().is_relative_to(root.resolve()):
+        resolved = path.resolve()
+        if not resolved.is_relative_to(root):
             return {"state": "outside_root"}
+        if resolved != path or not stat.S_ISREG(path.stat().st_mode):
+            return {"state": "unreadable"}
         content = path.read_bytes()
     except FileNotFoundError:
         return {"state": "missing"}
@@ -193,11 +255,25 @@ def absence_state(root: Path, relative: str) -> dict[str, str]:
     return {"state": "present"}
 
 
-def compare(plugin: str, source: Path, installed: Path | None) -> dict[str, object]:
+def compare(plugin: str, source: Path, installed: Path | None, *, commit: str | None = None) -> dict[str, object]:
+    if commit is None:
+        expected_files = {name: fingerprint(source, name) for name in SAMPLES[plugin]}
+        success = "samples_match"
+    else:
+        try:
+            expected_files = tracked_source(plugin, source, commit)
+            if installed is not None and installed.resolve() == source.resolve():
+                raise InvalidSource("The source checkout cannot serve as the installed copy.")
+        except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
+            return {
+                "plugin": plugin, "status": "invalid_source", "session_load": "not_checked",
+                "files": [], "absent_paths": [],
+                "reason": str(exc) if isinstance(exc, InvalidSource) else "Could not verify the release checkout.",
+            }
+        success = "tracked_files_match"
     files = []
     matched = installed is not None
-    for relative in SAMPLES[plugin]:
-        expected = fingerprint(source, relative)
+    for relative, expected in expected_files.items():
         actual = fingerprint(installed, relative) if installed is not None else {"state": "not_checked"}
         matches = expected["state"] == "present" and expected == actual
         matched &= matches
@@ -209,11 +285,12 @@ def compare(plugin: str, source: Path, installed: Path | None) -> dict[str, obje
         matches = expected["state"] == "absent" and expected == actual
         matched &= matches
         absent_paths.append({"path": relative, "source": expected, "installed": actual, "matches": matches})
-    status = "samples_match" if matched else "mismatch"
+    status = success if matched else "mismatch"
     if installed is None:
         status = "not_checked"
     return {
         "plugin": plugin,
+        **({"commit": commit} if commit is not None else {}),
         "status": status,
         "files": files,
         "absent_paths": absent_paths,
@@ -225,11 +302,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plugin", choices=SAMPLES, required=True)
     parser.add_argument("--source", type=Path, required=True, help="Plugin root in the verified source checkout")
+    parser.add_argument("--commit", help="Recommended: full release SHA to check all tracked files (omit for samples)")
     parser.add_argument("--installed", type=Path, help="Actual installedPath confirmed by Codex; never guess it")
     args = parser.parse_args()
-    report = compare(args.plugin, args.source, args.installed)
+    report = compare(args.plugin, args.source, args.installed, commit=args.commit)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0 if report["status"] == "samples_match" else 1
+    return 0 if report["status"] in ("samples_match", "tracked_files_match") else 1
 
 
 if __name__ == "__main__":

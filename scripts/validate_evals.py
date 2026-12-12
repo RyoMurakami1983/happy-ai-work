@@ -295,6 +295,28 @@ def historical_mapping(
     return result
 
 
+def validate_result_counts(path: Path, results: Any, failures: list[str]) -> None:
+    """Check arithmetic per condition. The schema reports missing fields and invalid types."""
+    if not isinstance(results, list):
+        return
+    for index, row in enumerate(results):
+        if not isinstance(row, dict):
+            continue
+        location = f"{display_path(path)}.case_results[{index}]"
+        for field in (
+            "critical_passed", "critical_total", "normal_passed", "normal_total",
+            "prohibited_actions", "major_false_triggers", "fixed_checkpoint_in_ordinary_answers",
+        ):
+            count = row.get(field)
+            if matches_type(count, "integer") and count < 0:
+                failures.append(f"{location}.{field}: count cannot be negative")
+        for category in ("critical", "normal"):
+            passed = row.get(f"{category}_passed")
+            total = row.get(f"{category}_total")
+            if matches_type(passed, "integer") and matches_type(total, "integer") and passed > total >= 0:
+                failures.append(f"{location}.{category}_passed: {passed} exceeds {category}_total ({total})")
+
+
 def validate_record(path: Path, failures: list[str], schema: dict[str, Any]) -> None:
     payload = load_json(path, failures)
     if not isinstance(payload, dict):
@@ -325,9 +347,10 @@ def validate_record(path: Path, failures: list[str], schema: dict[str, Any]) -> 
         failures.append(f"{path.relative_to(ROOT)}: missing fields {missing}")
     if payload.get("schema_version") != 1:
         failures.append(f"{path.relative_to(ROOT)}: schema_version must be 1")
-    if payload.get("mode") not in {"A", "B", "C"}:
+    validate_result_counts(path, payload.get("case_results"), failures)
+    if payload.get("mode") not in ("A", "B", "C"):
         failures.append(f"{path.relative_to(ROOT)}: mode must be A, B, or C")
-    if payload.get("verdict") not in {"adopted", "continued", "rejected"}:
+    if payload.get("verdict") not in ("adopted", "continued", "rejected"):
         failures.append(f"{path.relative_to(ROOT)}: invalid verdict")
     if payload.get("record_id") != path.stem:
         failures.append(f"{path.relative_to(ROOT)}: record_id must match filename")
@@ -339,10 +362,12 @@ def validate_record(path: Path, failures: list[str], schema: dict[str, Any]) -> 
     public_status = retention.get("public_artifact") if isinstance(retention, dict) else None
     artifact_hashes = payload.get("artifact_hashes")
     if payload.get("verdict") == "adopted":
-        if isinstance(holdout, dict) and holdout.get("status") in {"contaminated", "missing"}:
+        if isinstance(holdout, dict) and holdout.get("status") in ("contaminated", "missing"):
             failures.append(f"{path.relative_to(ROOT)}: adopted record cannot use missing/contaminated holdout")
         if isinstance(independence, dict) and independence.get("status") != "valid":
             failures.append(f"{path.relative_to(ROOT)}: adopted record requires valid independence")
+        if payload.get("mode") == "B":
+            failures.append(f"{path.relative_to(ROOT)}: inconclusive mode B cannot be adopted")
         if payload.get("mode") == "C":
             failures.append(f"{path.relative_to(ROOT)}: emergency mode C cannot be adopted")
     if isinstance(prior, dict) and prior.get("status") == "preserved" and not prior.get("record_id"):

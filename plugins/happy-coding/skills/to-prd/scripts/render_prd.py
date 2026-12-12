@@ -14,9 +14,12 @@ import argparse
 import json
 import os
 import re
+import shutil
+import stat
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
-from collections import Counter
+from collections import Counter, namedtuple
 from datetime import date
 from hashlib import sha256
 from html import escape
@@ -30,8 +33,16 @@ class PrdError(ValueError):
     pass
 
 
+DocumentError = PrdError
+DOCUMENT = "PRD"
+SUMMARY = "PRD"
+DETAIL = "要求"
+REVIEW = "要件・受入条件・合意状態・未確定事項の一致は別途確認してください。"
+
+
+# Shared renderer body. Edit render_design.py and run scripts/prepare_renderers.py.
 def fail(message):
-    raise PrdError(message)
+    raise DocumentError(message)
 
 
 def sha(path):
@@ -338,7 +349,7 @@ def render_markdown(source, records, base, reference_root, output):
         def md_link(match):
             try:
                 target = local_file(match[2], base, reference_root, "Markdown link", traversal=True)
-            except PrdError as exc:
+            except DocumentError as exc:
                 raise MarkdownFallback("外部URL・未解決リンクを含むため原文を表示") from exc
             return token(f'<a href="{link(target, output)}">{escape(match[1])}</a>')
 
@@ -398,7 +409,13 @@ def render_markdown(source, records, base, reference_root, output):
                 while i < len(lines) and (
                     bool(re.match(r"^\d+\. ", lines[i])) if ordered else lines[i].startswith("- ")
                 ):
-                    body.append("<li>" + inline(re.sub(r"^(?:- |\d+\. )", "", lines[i])) + "</li>")
+                    item = re.sub(r"^(?:- |\d+\. )", "", lines[i])
+                    task = re.fullmatch(r"\[([ xX])\] (.+)", item) if DOCUMENT == "Plan" and not ordered else None
+                    if task:
+                        state = "完了" if task[1].casefold() == "x" else "未完了"
+                        body.append('<li><span class="task-state">' + state + "</span> " + inline(task[2]) + "</li>")
+                    else:
+                        body.append("<li>" + inline(item) + "</li>")
                     i += 1
                 result.append(f"<{tag}>" + "".join(body) + f"</{tag}>")
                 continue
@@ -537,7 +554,7 @@ def build(spec_path, output, reference_root):
         )
     if cards:
         main.append(
-            '<section class="card" id="overview"><h2>PRDの要点</h2><div class="grid">'
+            f'<section class="card" id="overview"><h2>{SUMMARY}の要点</h2><div class="grid">'
             + "".join(cards)
             + "</div></section>"
         )
@@ -650,8 +667,8 @@ def build(spec_path, output, reference_root):
         nav.append(f'<a href="#{ident}">{escape(title)}</a>')
     detail, md_mode, md_notice = render_markdown(canonical_text, records, canonical.parent, reference_root, output)
     main.append(
-        '<section class="card" id="details"><h2>要求の詳細（MD正本）</h2>'
-        '<p>HTMLは正本を読むための派生資料です。要件・受入条件・合意状態・未確定事項の一致は別途確認してください。</p>'
+        f'<section class="card" id="details"><h2>{DETAIL}の詳細（MD正本）</h2>'
+        f'<p>HTMLは正本を読むための派生資料です。{REVIEW}</p>'
         + f'<p><a href="{link(canonical, output)}">MD正本を開く</a></p><details><summary>正本の全文</summary><div>'
         + detail
         + "</div></details></section>"
@@ -673,27 +690,27 @@ def build(spec_path, output, reference_root):
         )
         nav.append('<a href="#references">資料</a>')
     script = Path(__file__).resolve()
-    template_path = script.parent.parent / "assets" / "prd.html"
+    template_path = script.parent.parent / "assets" / f"{DOCUMENT.lower()}.html"
     if not template_path.is_file():
-        fail("missing assets/prd.html")
+        fail(f"missing assets/{template_path.name}")
     template_text = template_path.read_text(encoding="utf-8-sig")
     inputs.update((script, template_path))
     html = Template(template_text).substitute(
         TITLE=escape(spec["title"]),
-        LABEL=escape("PRD " + spec["number"]),
+        LABEL=escape(DOCUMENT.upper() + " " + spec["number"]),
         DATE=escape(spec["date"]),
         REVISION=escape(spec["revision"]),
         STATUS=escape(spec["status"]),
         SUBTITLE=escape(spec["subtitle"]),
         NAV="".join(nav),
         MAIN="\n".join(main),
-        FOOTER=escape(f"PRD {spec['number']} / {spec['revision']} / 派生資料・静的検証と意味レビューは別です。"),
+        FOOTER=escape(f"{DOCUMENT} {spec['number']} / {spec['revision']} / 派生資料・静的検証と意味レビューは別です。"),
     )
     static = validate_html(html, output, (base, reference_root))
     input_hashes = {relative(path, base): sha(path) for path in inputs if path not in (script, template_path)}
     manifest = {
         "schema_version": 1,
-        "prd_number": spec["number"],
+        f"{DOCUMENT.lower()}_number": spec["number"],
         "revision": spec["revision"],
         "reference_root": relative(reference_root, base),
         "output": relative(output, base),
@@ -710,6 +727,108 @@ def build(spec_path, output, reference_root):
         "validation_scope": "Static local generation only; no browser, network, external mutation, or UML rendering.",
     }
     return html, manifest, inputs
+
+
+ArtifactVersion = namedtuple("ArtifactVersion", "device inode modified_ns mode digest")
+
+
+def artifact_version(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode):
+        fail(f"expected a regular output file: {path}")
+    return ArtifactVersion(info.st_dev, info.st_ino, info.st_mtime_ns, info.st_mode, sha(path))
+
+
+def publish(staged, target, previous):
+    if previous is not None:
+        if artifact_version(target) != previous:
+            fail(f"output changed during generation: {target}")
+        staged.replace(target)
+        return
+
+    # Reserve the name without requiring hard links on the output volume.
+    with target.open("xb") as stream:
+        reserved = os.fstat(stream.fileno())
+
+    def still_reserved():
+        info = target.lstat()
+        return os.path.samestat(info, reserved) and info.st_size == 0 and info.st_mode == reserved.st_mode
+
+    if not still_reserved():
+        fail(f"output changed during generation: {target}")
+    try:
+        staged.replace(target)
+    except OSError:
+        if still_reserved():
+            target.unlink()
+        raise
+
+
+def save_pair(output, html, manifest_path, manifest, previous_versions):
+    old_html, old_manifest = previous_versions
+    page_bytes = html.encode("utf-8")
+    record_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(dir=output.parent, prefix=".render-"))
+    backup = stage / "previous.html"
+    keep_backup = False
+    try:
+        page, record = stage / "new.html", stage / "validation.json"
+        page.write_bytes(page_bytes)
+        record.write_bytes(record_bytes)
+        for target, staged, previous, saved in (
+            (output, page, old_html, backup),
+            (manifest_path, record, old_manifest, stage / "previous.json"),
+        ):
+            if previous is not None:
+                if artifact_version(target) != previous:
+                    fail(f"output changed during generation: {target}")
+                # Renaming alone would bypass a read-only file on POSIX.
+                if not previous.mode & 0o222:
+                    fail(f"read-only output: {target}")
+                with target.open("r+b"):
+                    staged.chmod(previous.mode & 0o777)
+                shutil.copy2(target, saved)
+                if sha(saved) != previous.digest:
+                    fail(f"output changed while backing up: {target}")
+        new_html = artifact_version(page)
+        # Keep the recovery directory until publication or a safe rollback is confirmed.
+        keep_backup = True
+        pending = page
+        try:
+            publish(page, output, old_html)
+            pending = record
+            publish(record, manifest_path, old_manifest)
+        except (OSError, ValueError) as error:
+            # A remote filesystem may report failure after completing a rename.
+            if not pending.exists():
+                raise OSError(f"save outcome unknown, run --check and inspect {stage}: {error}") from error
+            if pending == page:
+                keep_backup = False
+                raise
+            try:
+                if artifact_version(output) != new_html:
+                    fail("HTML changed during generation")
+                if old_html:
+                    backup.replace(output)
+                else:
+                    output.unlink()
+            except (OSError, ValueError) as rollback_error:
+                raise OSError(f"rollback stopped; inspect {stage}: {rollback_error}") from rollback_error
+            keep_backup = False
+            raise
+        try:
+            if output.read_bytes() != page_bytes or manifest_path.read_bytes() != record_bytes:
+                fail("published files changed")
+        except (OSError, ValueError) as error:
+            raise OSError(f"cannot verify saved pair; inspect {stage}: {error}") from error
+        keep_backup = False
+    finally:
+        if not keep_backup:
+            shutil.rmtree(stage)
 
 
 def main():
@@ -733,9 +852,15 @@ def main():
             fail("reference-root: existing directory required")
         if not within(output, base) or output == base or output.suffix.lower() != ".html":
             fail("output must be an HTML file inside spec directory")
-        manifest_path = (output.parent / "validation.json").resolve()
+        manifest_path = output.parent / "validation.json"
+        if not args.check and (args.output.is_symlink() or manifest_path.is_symlink()):
+            fail("cannot publish to a symbolic link")
+        manifest_path = manifest_path.resolve()
         if not within(manifest_path, base):
             fail("manifest must remain inside spec directory")
+        previous = None if args.check else (artifact_version(output), artifact_version(manifest_path))
+        if previous and any(previous) and not args.force:
+            fail("output/validation.json already exists; use --force to replace generated artifacts")
         html, manifest, inputs = build(spec_path, output, reference_root)
         if output in inputs or manifest_path.resolve() in inputs:
             fail("output or manifest would overwrite an input")
@@ -748,16 +873,10 @@ def main():
             validate_html(output.read_text(encoding="utf-8"), output, (base, reference_root))
             print("CHECK PASSED: hashes, local links, anchors and static content match; no files written.")
         else:
-            if (output.exists() or manifest_path.exists()) and not args.force:
-                fail("output/validation.json already exists; use --force to replace generated artifacts")
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text(html, encoding="utf-8", newline="\n")
-            manifest_path.write_text(
-                json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
-            )
+            save_pair(output, html, manifest_path, manifest, previous)
             print(f"GENERATED: {output.name} and validation.json; browser and semantic review remain unverified.")
         return 0
-    except (PrdError, OSError, UnicodeError, json.JSONDecodeError, KeyError, ValueError) as exc:
+    except (OSError, KeyError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 

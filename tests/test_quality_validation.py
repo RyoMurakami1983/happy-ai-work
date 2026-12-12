@@ -52,6 +52,11 @@ class QualityValidatorTests(unittest.TestCase):
         self.assertRegex(validator.RUFF_VERSION, r"^\d+\.\d+\.\d+$")
         self.assertRegex(validator.TY_VERSION, r"^\d+\.\d+\.\d+$")
 
+    def test_temporary_tools_do_not_require_the_home_tool_directory(self) -> None:
+        validator = load_validator()
+        ruff = validator.build_uvx_command("ruff", validator.RUFF_VERSION, ["check", "."])
+        self.assertEqual(ruff, ["uvx", "--isolated", f"ruff@{validator.RUFF_VERSION}", "check", "."])
+
         command = validator.build_uvx_command(
             "ty",
             validator.TY_VERSION,
@@ -60,13 +65,16 @@ class QualityValidatorTests(unittest.TestCase):
             with_packages=(f"PyYAML=={validator.PYYAML_VERSION}",),
         )
         self.assertEqual(
-            command[:5],
+            command,
             [
                 "uvx",
+                "--isolated",
                 "--offline",
                 "--with",
                 f"PyYAML=={validator.PYYAML_VERSION}",
                 f"ty@{validator.TY_VERSION}",
+                "check",
+                "scripts",
             ],
         )
 

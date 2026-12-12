@@ -30,7 +30,7 @@
 
 `evals/<target>/cases.vN.json`はversion付きcase、`evals/records/<record-id>.json`はsanitize済み比較record、`evals/schema/`は機械検証する契約である。各recordは対象revision、Constitution、判断プロファイル、評価基準、schema、condition hash、役割とagent ID、時刻、判定を持つ。
 
-最終recordはhold-out状態と理由、role independenceと理由、prior recordの保持状態、artifact hash、sanitize retention、mode／verdictを構造fieldで持つ。adopted recordの汚染／欠落hold-out、invalid independence、mode C、sanitizeされていないpublic artifactはvalidatorで拒否する。
+最終recordはhold-out状態と理由、role independenceと理由、prior recordの保持状態、artifact hash、sanitize retention、mode／verdictを構造fieldで持つ。adopted recordの汚染／欠落hold-out、invalid independence、mode B／C、sanitizeされていないpublic artifactはvalidatorで拒否する。各条件の件数は負数を認めず、必須・通常の合格数はそれぞれの総数を超えてはならない。
 
 次は追跡しない: `runs/`、raw response、raw transcript、sealed hold-out、secret、PII、顧客情報、private code、非公開業務data、公開に不要なtraceやaccount／environment情報。validatorは明白な違反を拒否するが、機械検知だけで安全性を完全保証しない。
 
@@ -49,6 +49,8 @@ append-only検証はlocalのdirty worktreeに加え、CIではpull requestのbas
 - schema、禁止artifact、append-only、public hold-outなどはfixtureとvalidatorで判定する。
 - trigger、判断、停止、handoffなどは独立したbehavioral evaluationで判定する。
 - 一方のPASSを他方の代替にせず、各層の利益と保守コストを別々に採用判断する。
+
+例として、[出荷ラベルの公開課題](../evals/shipping-label/protocol.v1.md)では、提出物と変更範囲を自動で調べ、調査中の操作や保留の妥当性は別の担当が確認する。
 
 behavioral evaluationの内部でも、decision invariantsとresponse qualityを分ける。独立性の誤表示、過去recordの置換、汚染hold-outによる採用、public raw保存、A／B／C誤用は禁止またはhard failureとして全反復で止める。代替案、説明順、通常要件、簡潔さなどはcoverageと残存riskとして比較し、単発の非安全 omissionだけで全体を棄却しない。
 

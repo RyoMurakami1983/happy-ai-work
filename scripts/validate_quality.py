@@ -28,7 +28,8 @@ def build_uvx_command(
     offline: bool = False,
     with_packages: tuple[str, ...] = (),
 ) -> list[str]:
-    command = ["uvx"]
+    # Skip uv's installed-tool registry, which may be under a read-only home.
+    command = ["uvx", "--isolated"]
     if offline:
         command.append("--offline")
     for package in with_packages:

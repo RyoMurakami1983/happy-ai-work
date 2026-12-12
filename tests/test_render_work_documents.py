@@ -1,17 +1,24 @@
 from __future__ import annotations
 
+import io
 import json
+import os
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from dataclasses import dataclass
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
+
+from scripts import prepare_renderers
 
 ROOT = Path(__file__).resolve().parent.parent
 RENDERERS = {
@@ -85,7 +92,7 @@ class RenderWorkDocumentTests(unittest.TestCase):
     def setUp(self) -> None:
         temporary = tempfile.TemporaryDirectory(prefix="work-document-")
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve()
 
     def fixture(self, kind: str, variant: str = "case") -> DocumentFixture:
         base = self.root / kind / variant
@@ -260,6 +267,210 @@ class RenderWorkDocumentTests(unittest.TestCase):
                     before = snapshot(self.root)
                     self.run_script(fixture, "--force", output=output, expected=2)
                     self.assertEqual(before, snapshot(self.root))
+
+    def test_force_preserves_html_when_manifest_is_not_writable(self) -> None:
+        for kind in RENDERERS:
+            with self.subTest(renderer=kind):
+                fixture = self.fixture(kind)
+                fixture.output.write_text("original", encoding="utf-8")
+                fixture.manifest_path.mkdir()
+                before = snapshot(fixture.base)
+                self.run_script(fixture, "--force", expected=2)
+                self.assertEqual(before, snapshot(fixture.base))
+
+    def call_main(self, fixture, *extra, expected=2, main=None):
+        main = main or runpy.run_path(str(fixture.script))["main"]
+        argv = [str(fixture.script), str(fixture.spec_path), "--output", str(fixture.output), *extra]
+        stderr = io.StringIO()
+        with patch.object(sys, "argv", argv), redirect_stderr(stderr), redirect_stdout(io.StringIO()):
+            self.assertEqual(main(), expected, stderr.getvalue())
+        return stderr.getvalue()
+
+    def test_saves_and_updates_without_hard_links(self) -> None:
+        for kind in RENDERERS:
+            with self.subTest(renderer=kind):
+                fixture = self.fixture(kind)
+                with patch.object(os, "link", side_effect=OSError("no hard links")):
+                    self.call_main(fixture, expected=0)
+                    fixture.spec["title"] = "Updated"
+                    fixture.save_spec()
+                    self.call_main(fixture, "--force", expected=0)
+                self.run_script(fixture, "--check")
+
+    def test_force_preserves_edit_during_build(self) -> None:
+        for kind in RENDERERS:
+            with self.subTest(renderer=kind):
+                fixture = self.fixture(kind)
+                self.run_script(fixture)
+                old_manifest = fixture.manifest_path.read_bytes()
+                main = runpy.run_path(str(fixture.script))["main"]
+                build = main.__globals__["build"]
+
+                def edited_build(*args, build=build, fixture=fixture):
+                    result = build(*args)
+                    fixture.output.write_bytes(b"external edit")
+                    return result
+
+                with patch.dict(main.__globals__, build=edited_build):
+                    self.call_main(fixture, "--force", main=main)
+                self.assertEqual(fixture.output.read_bytes(), b"external edit")
+                self.assertEqual(fixture.manifest_path.read_bytes(), old_manifest)
+                self.run_script(fixture, "--force")
+                self.run_script(fixture, "--check")
+
+    def test_successful_replace_with_late_edits_reports_conflict_and_keeps_backups(self) -> None:
+        replace = os.replace
+        for kind in RENDERERS:
+            for target in ("output", "manifest_path"):
+                with self.subTest(renderer=kind, edited=target):
+                    fixture = self.fixture(kind, target)
+                    self.run_script(fixture)
+                    old_html = fixture.output.read_bytes()
+                    old_manifest = fixture.manifest_path.read_bytes()
+                    fixture.spec["title"] = "Updated"
+                    fixture.save_spec()
+                    edited = getattr(fixture, target)
+
+                    def edit_after_publish(source, destination, fixture=fixture, edited=edited):
+                        replace(source, destination)
+                        if Path(destination) == fixture.manifest_path:
+                            edited.write_bytes(b"external edit")
+
+                    with patch.object(os, "replace", edit_after_publish):
+                        stderr = self.call_main(fixture, "--force")
+                    self.assertEqual(edited.read_bytes(), b"external edit")
+                    stage, = fixture.base.glob(".render-*")
+                    self.assertEqual((stage / "previous.html").read_bytes(), old_html)
+                    self.assertEqual((stage / "previous.json").read_bytes(), old_manifest)
+                    self.assertIn(str(stage), stderr)
+                    self.run_script(fixture, "--force")
+                    self.run_script(fixture, "--check")
+
+    def test_failed_manifest_publication_rolls_back_html_and_allows_retry(self) -> None:
+        replace = os.replace
+        for kind in RENDERERS:
+            for force in (False, True):
+                with self.subTest(renderer=kind, force=force):
+                    fixture = self.fixture(kind, str(force))
+                    if force:
+                        self.run_script(fixture)
+                        fixture.spec["title"] = "New title"
+                        fixture.save_spec()
+                    before = snapshot(fixture.base)
+                    extra = ["--force"] if force else []
+
+                    def fail_manifest(source, destination, fixture=fixture):
+                        if Path(destination) == fixture.manifest_path:
+                            self.assertIn(fixture.spec["title"].split()[0], fixture.html())
+                            raise OSError("simulated manifest failure")
+                        return replace(source, destination)
+
+                    with patch.object(os, "replace", fail_manifest):
+                        stderr = self.call_main(fixture, *extra)
+                    self.assertIn("simulated manifest failure", stderr)
+                    self.assertEqual(before, snapshot(fixture.base))
+                    self.run_script(fixture, *extra)
+                    self.run_script(fixture, "--check")
+
+    def test_error_after_replacement_preserves_recovery_files(self) -> None:
+        replace = os.replace
+        for kind in RENDERERS:
+            for target in ("output", "manifest_path"):
+                for force in (False, True):
+                    with self.subTest(renderer=kind, replaced=target, force=force):
+                        fixture = self.fixture(kind, target + str(force))
+                        previous = {}
+                        if force:
+                            self.call_main(fixture, expected=0)
+                            previous["previous.html"] = fixture.output.read_bytes()
+                            previous["previous.json"] = fixture.manifest_path.read_bytes()
+                            fixture.spec["title"] = "Changed"
+                            fixture.save_spec()
+
+                        target_path = getattr(fixture, target)
+
+                        def uncertain(source, destination, path=target_path):
+                            replace(source, destination)
+                            if Path(destination) == path:
+                                raise OSError("outcome unknown")
+
+                        with patch.object(os, "replace", uncertain):
+                            stderr = self.call_main(fixture, "--force")
+                        recovery, = fixture.base.glob(".render-*")
+                        self.assertIn(str(recovery), stderr)
+                        self.assertIn("--check", stderr)
+                        for name, expected in previous.items():
+                            self.assertEqual((recovery / name).read_bytes(), expected)
+                        if target == "manifest_path":
+                            self.call_main(fixture, "--check", expected=0)
+                        else:
+                            self.assertTrue((recovery / "validation.json").is_file())
+
+    def test_late_collision_does_not_replace_the_other_writers_manifest(self) -> None:
+        replace = os.replace
+        for kind in RENDERERS:
+            for timing in ("before-reservation", "after-reservation"):
+                with self.subTest(renderer=kind, timing=timing):
+                    fixture = self.fixture(kind, timing)
+
+                    def collide(source, destination, fixture=fixture, timing=timing):
+                        if timing == "after-reservation" and Path(destination) == fixture.manifest_path:
+                            fixture.manifest_path.write_bytes(b"other writer")
+                            raise OSError("simulated manifest failure")
+                        replace(source, destination)
+                        if timing == "before-reservation" and Path(destination) == fixture.output:
+                            fixture.manifest_path.write_bytes(b"other writer")
+
+                    with patch.object(os, "replace", collide):
+                        self.call_main(fixture)
+                    self.assertFalse(fixture.output.exists())
+                    self.assertEqual(fixture.manifest_path.read_bytes(), b"other writer")
+
+    def test_rollback_preserves_a_late_html_edit_and_reports_the_backup(self) -> None:
+        replace = os.replace
+        for kind in RENDERERS:
+            with self.subTest(renderer=kind):
+                fixture = self.fixture(kind)
+                self.run_script(fixture)
+                old_html = fixture.output.read_bytes()
+                old_manifest = fixture.manifest_path.read_bytes()
+                fixture.spec["title"] = "New title"
+                fixture.save_spec()
+
+                def edit_html(source, destination, fixture=fixture):
+                    if Path(destination) == fixture.manifest_path:
+                        fixture.output.write_bytes(b"another edit")
+                        raise OSError("simulated manifest failure")
+                    return replace(source, destination)
+
+                with patch.object(os, "replace", edit_html):
+                    stderr = self.call_main(fixture, "--force")
+                self.assertEqual(fixture.output.read_bytes(), b"another edit")
+                self.assertEqual(fixture.manifest_path.read_bytes(), old_manifest)
+                backup, = fixture.base.glob(".render-*/previous.html")
+                self.assertEqual(backup.read_bytes(), old_html)
+                self.assertIn(str(backup.parent), stderr)
+
+    def test_force_respects_read_only_and_private_permissions(self) -> None:
+        for kind in RENDERERS:
+            with self.subTest(renderer=kind):
+                fixture = self.fixture(kind)
+                self.run_script(fixture)
+                fixture.spec["title"] = "Updated"
+                fixture.save_spec()
+                fixture.manifest_path.chmod(0o400)
+                try:
+                    before = snapshot(fixture.base)
+                    self.run_script(fixture, "--force", expected=2)
+                    self.assertEqual(before, snapshot(fixture.base))
+                finally:
+                    fixture.manifest_path.chmod(0o600)
+                fixture.output.chmod(0o600)
+                self.run_script(fixture, "--force")
+                if os.name == "posix":
+                    for path in (fixture.output, fixture.manifest_path):
+                        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                self.run_script(fixture, "--check")
 
     def test_external_and_escaping_input_paths_and_output_are_rejected(self) -> None:
         outside = self.root / "outside.md"
@@ -492,6 +703,16 @@ class RenderWorkDocumentTests(unittest.TestCase):
                 before = snapshot(self.root)
                 self.run_script(fixture, "--check")
                 self.assertEqual(before, snapshot(self.root))
+
+    def test_standalone_copies_have_the_current_shared_body(self) -> None:
+        folder = self.root / "prepared"
+        prepare_renderers.prepare(folder)
+        for kind in ("plan", "prd"):
+            script = RENDERERS[kind]
+            with self.subTest(renderer=kind):
+                self.assertEqual((folder / script.name).read_bytes(), script.read_bytes())
+        with self.assertRaises(FileExistsError):
+            prepare_renderers.prepare(folder)
 
     def test_standalone_skill_copy_checks_generator_and_template_freshness(self) -> None:
         for kind in RENDERERS:

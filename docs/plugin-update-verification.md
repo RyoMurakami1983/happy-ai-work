@@ -45,25 +45,27 @@ codex plugin list --json
 - 導入済みpluginの実pathは、導入時の`add --json`が返した`installedPath`、または導入先の正式な診断で確認する。過去のpathやversion文字列から推測しない。更新前pathが確認できなければ、その段階は未確認として残す
 - 配布元のcloneとmarketplace rootでそれぞれ`git rev-parse HEAD`と`git status --porcelain`を確認し、full SHAとclean/dirtyを記録する。dirtyならcommitだけで実bytesを説明できないため、差分を確認するまで照合を止める。Git情報がない場合もcommit確認は未確認とする
 
-変数は実際に確認した値をローカルで設定する。以下の例の`$Source`は配布commitをcheckoutしたrepo、`$MarketplaceRoot`はlistが返したroot、`$InstalledCore`等は実際のinstalledPathを指す。cloneの`plugins/...`を導入先の代わりに渡さない。
+**更新確認には `--commit` で配布版を指定する。** `$ReleaseSha` に信頼できる配布記録で確認した完全なコミットSHAを設定する。以下の例の`$Source`はその版をcheckoutしたrepo、`$MarketplaceRoot`はlistが返したroot、`$InstalledCore`等は実際のinstalledPathを指す。cloneの`plugins/...`を導入先の代わりに渡さない。
 
 ```powershell
 git -C "$Source" rev-parse HEAD
 git -C "$Source" status --porcelain
 git -C "$MarketplaceRoot" rev-parse HEAD
 git -C "$MarketplaceRoot" status --porcelain
-python scripts/verify_plugin_update.py --plugin happy-core --source "$Source/plugins/happy-core" --installed "$InstalledCore"
-python scripts/verify_plugin_update.py --plugin happy-coding --source "$Source/plugins/happy-coding" --installed "$InstalledCoding"
+python scripts/verify_plugin_update.py --plugin happy-core --source "$Source/plugins/happy-core" --commit "$ReleaseSha" --installed "$InstalledCore"
+python scripts/verify_plugin_update.py --plugin happy-coding --source "$Source/plugins/happy-coding" --commit "$ReleaseSha" --installed "$InstalledCoding"
 ```
 
-repoルートから実行する。照合は読み取り専用で、対象ファイルの相対path・存在・SHA-256を出力する。sourceとinstalledのmanifest versionはローカルで確認して記録する。 [照合対象と判定条件](../scripts/verify_plugin_update.py)
+repoルートから実行する。[照合ツール](../scripts/verify_plugin_update.py)は、指定コミットの `plugins/<name>/` に記録された全ファイルを一覧にし、配布元の実ファイルがその版と一致することを確かめてから、導入先の同じ相対パスだけを読み取る。廃止指定のパスは存在を調べる。導入先を列挙せず、その他の余分なファイルや実行権限は検査しない。sourceとinstalledのmanifest versionはローカルで確認して記録する。
 
-- `samples_match`（exit 0）は、対象ファイルの内容一致と、指定された廃止pathの不在を示す。
+- `tracked_files_match`（exit 0）は、指定版の全配布ファイルの内容一致と、指定された廃止pathの不在を示す。
+- `invalid_source`（exit 1）は、配布元を確定できない、または導入先が配布元自身の場合。Git履歴、HEADと指定SHA、対象pluginのローカル変更、リンクの有無を確認する。サンプル照合への自動切替は行わない。
+- `samples_match`（exit 0）は、互換用に `--commit` を省略したときの限定的な一致。固定サンプルと廃止pathだけを検査するので、対象外のスクリプトや補足資料が古くても検出できない。
 - `mismatch`（exit 1）は、照合条件を満たさなかったことを示す。出力のpathごとの結果を確認する。
 - `not_checked`（exit 1）は、`--installed`が省略されて導入先が未照合であることを示す。導入有無はplugin一覧で確認する。
 - `session_load`は`not_checked`。読込元は新しい会話で実測する。 [手順3](#3-新しい会話と実homeは別確認)
 
-統合計画の更新では、計画のサンプルと廃止pathの両方を照合する。 [#59](https://github.com/RyoMurakami1983/happy-ai-work/issues/59)
+統合計画の更新では、計画の配布ファイルと廃止pathの両方を照合する。 [#59](https://github.com/RyoMurakami1983/happy-ai-work/issues/59)
 
 happy-previewは任意導入のまま。試用希望と導入が確認できた場合だけ、`--plugin happy-preview`、対応するsource、installedPathで比較する。未導入なら「未導入・更新対象外」と記録し、チェックを通すために導入しない。
 
@@ -99,7 +101,7 @@ codex plugin add happy-coding@happy-ai-work-marketplace --json
 
 - #46: installedの`implement`/`debug-and-fix`/`dotnet`と通知referenceを確認し、新しい会話で検証の事前通知・終了報告の指示が読み込まれるか確認する。長時間試験を実行する必要はない。実際の通知品質の観測は#44/#45で別に扱う
 - #47: 新しい会話で`happy-coding:pr-delivery`の利用可能性・読込元を確認する。preview側の旧登録が残っていないことも確認する。読込確認のためにPRをmergeしない。明示指定での読込と自動選択は別に記録する
-- #59: 新しい会話で`implement`の統合計画referenceが利用され、旧`implementation-plan`が独立したskillとして残っていないかを別に確認する。source/installedのsample一致と廃止pathの不在だけでは、この会話での状態は未確認
+- #59: 新しい会話で`implement`の統合計画referenceが利用され、旧`implementation-plan`が独立したskillとして残っていないかを別に確認する。配布ファイルの一致と廃止pathの不在だけでは、この会話での状態は未確認
 - coreの`configure-codex-home-agents-and-hooks`で実homeへ配布templateを適用するには、別途依頼を受けてdry-run・差分・backup・明示承認を経る。通知指示の配布template、実home適用、新しい会話での有効化は別々に確認する
 - 読込元を確認できない、CLIが未対応、認証/接続で止まる場合は「未確認」と停止理由を残す。hash一致だけで完了へ繰り上げない
 
@@ -112,7 +114,7 @@ codex plugin add happy-coding@happy-ai-work-marketplace --json
 配布元: repository URL / full commit SHA / clean or dirty
 marketplace: name / Git or local / full HEAD SHA / clean or dirty
 plugin: name / source version / installed version / installed・enabled状態
-対象file: allowlistの相対path / source SHA-256 / installed SHA-256 / 存在状態
+対象file: 指定版の全件または固定サンプル / 相対path / source SHA-256 / installed SHA-256 / 存在状態
 廃止path: allowlistの相対path / source・installedの不在・残存・未確認
 更新操作・結果: 未実施 / 実施したコマンドの種類 / 成功・失敗
 installed内容: 対象bytes一致 / 不一致 / 未導入 / 未確認
@@ -151,7 +153,7 @@ ADR 0012の再配置と、その後のID変更を経て使う呼出し先を示�
 - **任意pluginが未導入**: 更新確認のために追加しない。「未導入・更新対象外」と記録する。実務側のfeedback導線は元の仕事を閉じる契約だが、実Codexでの挙動は別に確認する。
 - **任意pluginが導入済み**: 確認した実際のinstalledPathで`--plugin happy-improvement`を指定して比較する。core/codingの比較成功で代用しない。
 
-再配置では、移動先のサンプルと移動元の指定旧pathを照合する。自動選択、新しい会話での読込、実homeへの適用は手順3で確かめる。 [照合対象](../scripts/verify_plugin_update.py)
+再配置では、移動先の配布ファイルと移動元の指定旧pathを照合する。自動選択、新しい会話での読込、実homeへの適用は手順3で確かめる。 [照合対象](../scripts/verify_plugin_update.py)
 
 Project Protectionの通常配布では、happy-coding側でスキル本文、導入スクリプト、フックを含む配布対象8ファイルを照合する。更新したhappy-previewでは旧Project Protectionディレクトリの不在を確認し、新しい会話で `happy-coding:project-protection` の読込元を確認する。
 

@@ -3,6 +3,9 @@
 import contextlib
 import io
 import json
+import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,6 +20,136 @@ PLANNING_SAMPLES = (
     "skills/implement/assets/plan.html",
     "skills/implement/scripts/render_plan.py",
 )
+
+
+class TrackedPluginTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        # A parent's Git environment must never redirect init, config or commit.
+        env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, HOME=temp.name, XDG_CONFIG_HOME=temp.name)
+        self.enterContext(patch.dict(os.environ, env, clear=True))
+        self.repo = Path(temp.name) / "release"
+        self.source = self.repo / "plugins/happy-core"
+        self.installed = Path(temp.name) / "installed"
+        self.extra = "skills/example/scripts/home_bootstrap.py"
+        self.payload = {
+            ".codex-plugin/plugin.json": b'{"name":"happy-core","version":"1.0.0"}',
+            "skills/example/SKILL.md": b"skill",
+            self.extra: b"release",
+            "skills/example/assets/図 1.bin": b"\0\xff",
+        }
+        for name, data in self.payload.items():
+            path = self.source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        shutil.copytree(self.source, self.installed)
+        self.git("init", "-q", "--template=")
+        self.git("config", "user.name", "Fixture")
+        self.git("config", "user.email", "fixture@example.invalid")
+        self.git("add", ".")
+        self.git("commit", "-qm", "release")
+        self.commit = self.git("rev-parse", "HEAD")
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.repo, text=True).strip()
+
+    def report(self):
+        return compare("happy-core", self.source, self.installed, commit=self.commit)
+
+    def test_unlisted_helper_and_binary_are_checked_but_unrelated_files_are_not(self):
+        (self.installed / "private.txt").write_bytes(b"other")
+        report = self.report()
+        self.assertEqual(report["status"], "tracked_files_match")
+        self.assertEqual(report["commit"], self.commit)
+        self.assertEqual(report["session_load"], "not_checked")
+        self.assertCountEqual((entry["file"] for entry in report["files"]), self.payload)
+        self.assertNotIn("private.txt", json.dumps(report))
+        for name in (self.extra, "skills/example/assets/図 1.bin"):
+            with self.subTest(path=name):
+                path = self.installed / name
+                path.write_bytes(b"old")
+                report = self.report()
+                self.assertEqual(report["status"], "mismatch")
+                self.assertEqual([item["file"] for item in report["files"] if not item["matches"]], [name])
+                path.unlink()
+                self.assertEqual(self.report()["status"], "mismatch")
+                path.write_bytes(self.payload[name])
+
+    def test_incomplete_or_unavailable_commit_never_falls_back_to_samples(self):
+        for sha in ("", "HEAD", self.commit[:8], "0" * 40):
+            with self.subTest(sha=sha):
+                report = compare("happy-core", self.source, self.installed, commit=sha)
+                self.assertEqual(report["status"], "invalid_source")
+                self.assertEqual(report["files"], [])
+        self.git("commit", "--allow-empty", "-qm", "next")
+        self.assertEqual(self.report()["status"], "invalid_source")
+
+    def test_missing_git_history_never_presents_samples_as_release_verification(self):
+        source = self.repo.parent / "copy/plugins/happy-core"
+        shutil.copytree(self.source, source)
+        # Even a shell forwarding another checkout's Git environment cannot supply missing history.
+        with patch.dict(os.environ, {"GIT_DIR": str(self.repo / ".git"), "GIT_WORK_TREE": str(self.repo)}):
+            report = compare("happy-core", source, self.installed, commit=self.commit)
+        self.assertEqual(report["status"], "invalid_source")
+        self.assertNotIn(str(self.repo.parent), json.dumps(report))
+
+    def test_changed_source_and_identical_installed_copy_cannot_match_the_commit(self):
+        self.git("update-index", "--assume-unchanged", f"plugins/happy-core/{self.extra}")
+        for root in (self.source, self.installed):
+            (root / self.extra).write_bytes(b"local edit")
+        self.assertEqual(self.report()["status"], "invalid_source")
+
+    def test_staged_deletion_and_untracked_files_do_not_redefine_the_release(self):
+        (self.source / "extra.py").write_bytes(b"extra")
+        self.assertEqual(self.report()["status"], "invalid_source")
+        (self.source / "extra.py").unlink()
+        (self.source / self.extra).unlink()
+        self.git("add", "-u")
+        self.assertEqual(self.report()["status"], "invalid_source")
+
+    def test_wrong_plugin_or_missing_manifest_is_not_a_distribution(self):
+        report = compare("happy-docs", self.source, self.installed, commit=self.commit)
+        self.assertEqual(report["status"], "invalid_source")
+        (self.source / ".codex-plugin/plugin.json").unlink()
+        self.git("commit", "-qam", "remove manifest")
+        self.commit = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.report()["status"], "invalid_source")
+
+    def test_retirement_and_installation_are_checked_separately(self):
+        report = compare("happy-core", self.source, None, commit=self.commit)
+        self.assertEqual(report["status"], "not_checked")
+        files = report["files"]
+        assert isinstance(files, list)
+        self.assertTrue(all(entry["installed"]["state"] == "not_checked" for entry in files))
+        same = compare("happy-core", self.source, self.source, commit=self.commit)
+        self.assertEqual(same["status"], "invalid_source")
+        (self.installed / "skills/home-bootstrap").mkdir()
+        self.assertEqual(self.report()["status"], "mismatch")
+
+    def test_links_cannot_send_verification_outside_selected_plugin(self):
+        path = self.installed / self.extra
+        path.unlink()
+        try:
+            path.symlink_to(self.source / self.extra)
+        except OSError:
+            self.skipTest("Symlinks unavailable on this platform")
+        self.assertEqual(self.report()["status"], "mismatch")
+        self.assertIn("outside_root", json.dumps(self.report()))
+        (self.source / "extra").symlink_to(self.installed / self.extra)
+        self.git("add", ".")
+        self.git("commit", "-qm", "unsupported linked file")
+        self.commit = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.report()["status"], "invalid_source")
+
+    def test_cli_exit_code_and_private_paths(self):
+        args = ["verify", "--plugin", "happy-core", "--source", str(self.source), "--installed", str(self.installed)]
+        for sha, code, status in ((self.commit, 0, "tracked_files_match"), ("HEAD", 1, "invalid_source")):
+            with patch("sys.argv", [*args, "--commit", sha]), contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(), code)
+            self.assertEqual(json.loads(output.getvalue())["status"], status)
+            self.assertNotIn(str(self.repo.parent), output.getvalue())
 
 
 class PluginUpdateVerificationTests(unittest.TestCase):
