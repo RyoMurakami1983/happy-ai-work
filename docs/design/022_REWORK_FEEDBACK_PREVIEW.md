@@ -1,13 +1,13 @@
 # 実装・設計の手戻りfeedbackをPreviewで試す
 
 Date: 2026-11-09 (UTC)
-Status: 所有者が試用実装を依頼。実利用効果は未確認。
+Status: 2026年12月13日に試用の追跡をいったん終了。実利用の効果は未検証。
 
 ## 判断概要
 
 `implement`と`technical-design`に、再利用できそうな手戻りだけを拾う短い導線を置き、整理手順は`happy-add-issue`のreferenceへ集約する。通常の完了条件は変えず、元の仕事を先に返す。原因の誤帰属、Issueの増殖、作業の中断を主要riskとし、観測事実と仮説・反対仮説の区別、同じ出来事の集約、投稿前確認で抑える。
 
-[試用Issue #80](https://github.com/RyoMurakami1983/happy-ai-work/issues/80)で継続追跡する。
+[試用Issue #80の終了記録](https://github.com/RyoMurakami1983/happy-ai-work/issues/80#issuecomment-7660575911)。12月8日の判断日を過ぎても、実案件で候補化から利用者の判断まで進んだ記録を確認できなかった。期間は延長せず、既存の機能はそのまま残す。効果の有無と本採用の判断は保留する。
 
 ## 根拠と対象
 
