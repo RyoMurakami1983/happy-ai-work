@@ -124,6 +124,8 @@ SAMPLES = {
     ),
     "happy-preview": (
         ".codex-plugin/plugin.json",
+        "skills/reference-driven-design/SKILL.md",
+        "skills/reference-driven-design/agents/openai.yaml",
         "skills/technical-feasibility-research/SKILL.md",
         "skills/technical-feasibility-research/assets/research-report.md",
         "skills/technical-feasibility-research/references/decision-support.md",

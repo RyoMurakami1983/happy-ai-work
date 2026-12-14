@@ -1,0 +1,4 @@
+interface:
+  display_name: "先行事例から設計する（試用版）"
+  short_description: "先行製品や過去の実装から、再利用する部分と作り直す部分を見極める"
+  default_prompt: "$happy-preview:reference-driven-design で、先行事例と私の案を比べ、取り入れる工夫と見送る機能を検証方法付きで提案してください。"
