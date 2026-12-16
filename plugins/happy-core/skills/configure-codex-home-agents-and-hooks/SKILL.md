@@ -9,7 +9,7 @@ description: Codexホームの AGENTS.md を安全に導入・更新し、Codex�
 
 ## 共通方針の編集
 
-正本は[assets/AGENTS.md](assets/AGENTS.md)。homeには普遍的な作業方針を置き、言語・framework・test command等は各repoの`AGENTS.md`へ置く。編集前に[短歌と俳句](../refine-without-losing-meaning/SKILL.md)を読み、意味・判断条件と指定の詳しさ・書式を保ち、既存の構成と調子へ統合する。「目的を把握する」は会話・repoからの判断に、「必要な情報から報告する」は伝達に適用する。
+正本は[assets/AGENTS.md](assets/AGENTS.md)。homeには普遍的な作業方針を置き、言語・framework・test command等は各repoの`AGENTS.md`へ置く。編集前に[短歌と俳句](../refine-without-losing-meaning/SKILL.md)を読み、意味・判断条件と指定の詳しさ・書式を保ち、既存の構成と調子へ統合する。個人の参照先や端末固有の指示は管理マーカーの外に残し、配布テンプレートには含めない。
 
 配布テンプレートだけの変更は依頼範囲とrepoの手順に従い、一時ファイルで検証する。`--template` で指定する場合も、管理マーカーは1組にし、前後には空白以外を置かない。個人のhomeを読んだり、適用の承認を求めたりしない。
 

@@ -148,7 +148,7 @@ Codex全体へ適用する指示は、通常 `~/.codex/AGENTS.md` に置きま�
 
 `configure-codex-home-agents-and-hooks` は管理対象マーカー内だけを更新します。変更がある場合は `--dry-run --show-full` で対象・差分・変更後の全文を手元で確認します。全文には個人の設定も含まれます。承認後に `--apply <plan_hash>` で表示された識別値を渡すと、対象と変更前後の内容を照合し、既存ファイルの控えを作ってから反映します。変更がなければ書き込みません。
 
-基本方針には、相談・Issue選択・要求合意と実装開始の許可を区別する指示を置きます。工程の詳細はskillsが担当し、PRDから直接実装へ渡す場合も、省略理由を説明してその内容での実装可否を確認します。同じ範囲で取得済みの許可は聞き直しません。垂直スライスと短縮条件は[共通reference](plugins/happy-coding/skills/implement/references/vertical-slice.md)を参照します。
+配布する[共通の作業方針](plugins/happy-core/skills/configure-codex-home-agents-and-hooks/assets/AGENTS.md)は、`happy-core` の判断軸、依頼の範囲、データの保護、伝え方などを7項目にまとめています。工程の詳細はskillsが担当し、PRDから直接実装へ渡す場合も、省略理由を説明してその内容での実装可否を確認します。同じ範囲で取得済みの許可は聞き直しません。垂直スライスと短縮条件は[共通reference](plugins/happy-coding/skills/implement/references/vertical-slice.md)を参照します。
 
 配布テンプレートの変更、pluginの更新、実homeへの適用、新しい会話での読込確認は別の段階です。テンプレートの更新だけで個人homeへ自動適用されることはありません。設計判断は[ADR 0005](docs/adr/0005-workflow-entry-and-optional-startup.md)に記録しています。
 
