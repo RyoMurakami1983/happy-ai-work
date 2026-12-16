@@ -21,3 +21,16 @@ ffmpeg -v error -xerror -i variant-a.mp4 -f null -
 ```
 
 `-n` は出力先が既にある場合の上書きを防ぐ。`-fps_mode passthrough` はフレームの表示時刻を引き継ぐ。尺や音声の有無を照合し、元と出力のフレーム時刻を厳密に比べる場合は、双方で `ffprobe -select_streams v:0 -show_entries frame=best_effort_timestamp_time -of json` を使う。音声がある場合はコピーし、MP4に入らない形式なら素材に合うコンテナか再エンコードを選ぶ。デコード検証でファイルエラーを調べ、別途再生して文言、文字化け、クリック同期、操作対象の見え方を確認する。
+
+## 音声
+
+- 字幕は短い要点、ナレーションは操作の理由や結果に使う。短い試聴で声と読みを決め、場面別の音声が尺を超えたら文や間を調整する。字幕の位置変更や音声の差し替えで再収録しなくて済むよう、原稿と各素材の開始秒・長さを残す。
+- 日本語の社内紹介なら、親しみやすい声の候補に VOICEVOX のずんだもん（ノーマル）がある。専用環境の Python（Windows の配置例は C:/tools/video-production/voicevox-core/.venv/Scripts/python.exe）で [読み上げ](../scripts/narrate.py) を使える。モデル、辞書、ランタイムは環境側に置く。[ソフトウェア](https://voicevox.hiroshiba.jp/term/)と[音源](https://zunko.jp/con_ongen_kiyaku.html)の条件を確認し、該当版の動画内などに「VOICEVOX:ずんだもん」と表示する。
+- BGM は再利用できる曲を優先する。静かなピアノ風の曲なら [Gentle Piano](../scripts/gentle_piano.py) で尺に合わせて生成できる。ナレーションに重ねるときは伴奏を約20 dB下げた状態から試聴し、声が埋もれず音割れしないよう調整する。音声なしの依頼では追加しない。
+
+例。出力先は案件ごとの空きファイルを指定する。読み上げは1場面分、伴奏は動画全体の秒数で作る。読み上げには CORE の仮想環境の親か VOICEVOX_CORE_DIR に公式配布の open_jtalk_dic*/sys.dic、voicevox_onnxruntime-*/lib/ 配下のライブラリ、0.vvm を用意する。
+
+```sh
+python scripts/narrate.py line.txt scene.wav
+uv run --script scripts/gentle_piano.py piano.wav --seconds 90
+```
