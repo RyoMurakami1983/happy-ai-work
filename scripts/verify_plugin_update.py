@@ -121,6 +121,7 @@ SAMPLES = {
         "skills/software-tutorial-video/agents/openai.yaml",
         "skills/software-tutorial-video/references/ffmpeg-subtitles.md",
         "skills/software-tutorial-video/references/visual-cues.md",
+        "skills/software-tutorial-video/scripts/check_narration.py",
         "skills/software-tutorial-video/scripts/gentle_piano.py",
         "skills/software-tutorial-video/scripts/narrate.py",
     ),
