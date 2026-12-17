@@ -253,6 +253,10 @@ class PluginUpdateVerificationTests(unittest.TestCase):
         self.installed = Path(self.directory.name) / "preview-installed"
         self.populate_samples("happy-preview")
         self.assertEqual(self.report("happy-preview")["status"], "samples_match")
+        for skill in ("linux-deploy", "technical-feasibility-research", "to-prototype"):
+            self.assertIn(f"skills/{skill}", ABSENT_PATHS["happy-preview"])
+            self.assertIn(f"skills/{skill}/SKILL.md", SAMPLES["happy-coding"])
+            self.assertNotIn(f"skills/{skill}/SKILL.md", SAMPLES["happy-preview"])
         for relative in ABSENT_PATHS["happy-preview"]:
             retired = self.installed / relative
             retired.mkdir()
@@ -330,10 +334,10 @@ class PluginUpdateVerificationTests(unittest.TestCase):
             ("happy-docs", "skills/software-tutorial-video/SKILL.md"),
             ("happy-docs", "skills/software-tutorial-video/agents/openai.yaml"),
             ("happy-preview", "skills/agent-team/SKILL.md"),
-            ("happy-preview", "skills/linux-deploy/SKILL.md"),
-            ("happy-preview", "skills/technical-feasibility-research/assets/research-report.md"),
-            ("happy-preview", "skills/technical-feasibility-research/references/decision-support.md"),
-            ("happy-preview", "skills/to-prototype/scripts/validate_prototype.py"),
+            ("happy-coding", "skills/linux-deploy/SKILL.md"),
+            ("happy-coding", "skills/technical-feasibility-research/assets/research-report.md"),
+            ("happy-coding", "skills/technical-feasibility-research/references/decision-support.md"),
+            ("happy-coding", "skills/to-prototype/scripts/validate_prototype.py"),
             ("happy-preview", "skills/wpf-webview-typescript/references/boundary.md"),
             ("happy-preview", "skills/wpf-webview-typescript/references/workload.md"),
             ("happy-improvement", "skills/happy-add-issue/references/rework-feedback-preview.md"),

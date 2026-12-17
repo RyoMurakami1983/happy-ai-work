@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = (
-    ROOT / "plugins/happy-preview/skills/technical-feasibility-research"
+    ROOT / "plugins/happy-coding/skills/technical-feasibility-research"
     / "scripts/init_research.py"
 )
 

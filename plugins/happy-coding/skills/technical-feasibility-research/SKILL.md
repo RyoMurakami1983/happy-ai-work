@@ -1,6 +1,6 @@
 ---
 name: technical-feasibility-research
-description: プレビュー（実利用検証中）。指定された外部技術で機能・環境・配布の条件を満たせるか調べる。固定技術の可否確認や、候補を比較して採用・見送りを判断するときに使う。
+description: 指定された外部技術で機能・環境・配布の条件を満たせるか調べる。固定技術の可否確認や、候補を比較して採用・見送りを判断するときに使う。
 ---
 
 # Technical Feasibility Research
