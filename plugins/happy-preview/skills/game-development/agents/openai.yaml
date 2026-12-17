@@ -1,0 +1,4 @@
+interface:
+  display_name: "ゲームを作る（試用版）"
+  short_description: "遊びの核を試作し、場面に合う画像・音楽・効果音を選んで調整する"
+  default_prompt: "$happy-preview:game-development で、片手で遊べるゲームを1面作り、成功と失敗を聞き分けられる効果音を選んでください。"
