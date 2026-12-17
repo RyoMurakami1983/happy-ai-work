@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT / "plugins" / "happy-preview" / "skills" / "to-prototype"
+SKILL = ROOT / "plugins" / "happy-coding" / "skills" / "to-prototype"
 INIT_SCRIPT = SKILL / "scripts" / "init_prototype.py"
 VALIDATE_SCRIPT = SKILL / "scripts" / "validate_prototype.py"
 TEMPLATE = SKILL / "assets" / "starter.html"

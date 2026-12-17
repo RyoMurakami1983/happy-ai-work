@@ -10,9 +10,9 @@ Source: [Issue #23](https://github.com/RyoMurakami1983/happy-ai-work/issues/23)
 
 利用者が指定した「環境・パスを実測して適用する」「正しいデータを正しい権限で扱えるか確認する」「失敗時に原因・残存状態・再実行方法を残す」をprimary purposeとする。
 
-[linux-deploy](../plugins/happy-preview/skills/linux-deploy/SKILL.md)は方式を強制せず、初期の具体的な経路としてComposeを参照文書で扱う。既存systemd／shellも尊重する。共有のパス・権限・FSROOTの判断は条件付きreferenceに分離した。OS導入手順をコピーした汎用インストーラーや、新しいデプロイエンジンは作らない。対象アプリの契約に応じたチェックを作成・実行するためのskillである。
+[linux-deploy](../plugins/happy-coding/skills/linux-deploy/SKILL.md)は方式を強制せず、初期の具体的な経路としてComposeを参照文書で扱う。既存systemd／shellも尊重する。共有のパス・権限・FSROOTの判断は条件付きreferenceに分離した。OS導入手順をコピーした汎用インストーラーや、新しいデプロイエンジンは作らない。対象アプリの契約に応じたチェックを作成・実行するためのskillである。
 
-通常配布に必要な実利用の証拠はまだないため、ADR 0004に従いhappy-previewに置く。Issueの実環境Acceptance Criteriaを、このskillファイルの作成だけで完了扱いにしない。
+初版はADR 0004に従いhappy-previewで試用した。[通常配布の判断](design/THREE_SKILL_PROMOTIONS.md)は後日、実案件の記録を踏まえて行った。Issueの実環境Acceptance Criteriaを、このskillファイルの作成だけで完了扱いにしない。
 
 ## 初版の確認
 

@@ -14,7 +14,7 @@
 
 > $happy-preview:reference-driven-design で、予約の変更を1画面で済ませる案を、既存サービスの操作手順と旧アプリのテストに照らして検討してください。通常の予約変更と、同じ枠に別の予約が入った場合を比べ、残す操作と省く操作を提案してください。
 
-候補技術で要件を満たせるかを調べる場合は [technical-feasibility-research](../plugins/happy-preview/skills/technical-feasibility-research/SKILL.md) を使います。先行事例を設計に応用する際は、見かけが似ていても前提が違うところに注目します。例えば、受付履歴の照会ができない端末で、他製品の再試行ボタンをそのまま採用すると何が起きるかを調べます。
+候補技術で要件を満たせるかを調べる場合は [technical-feasibility-research](../plugins/happy-coding/skills/technical-feasibility-research/SKILL.md) を使います。先行事例を設計に応用する際は、見かけが似ていても前提が違うところに注目します。例えば、受付履歴の照会ができない端末で、他製品の再試行ボタンをそのまま採用すると何が起きるかを調べます。
 
 ## 基本検証の範囲
 

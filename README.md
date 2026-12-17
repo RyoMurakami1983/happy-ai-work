@@ -73,10 +73,15 @@ Project Protectionを利用していた場合は、happy-codingとhappy-preview�
 - 言語／ecosystem: `dotnet`、`python`、`typescript`、`rust`、`dotnet-framework-bridge`、`nuget-local`
 - framework: `wpf`、`tauri`
 - UI設計・評価: `ui-design`
+- [technical-feasibility-research](plugins/happy-coding/skills/technical-feasibility-research/SKILL.md): 固定技術の可否と根拠を確認。採用判断では同じ条件で候補を比べ、利益・負担と推奨を提示
+- [to-prototype](plugins/happy-coding/skills/to-prototype/SKILL.md): UI設計案を操作可能なオフラインHTMLで試し、利用者の反応を設計へ戻す
+- [linux-deploy](plugins/happy-coding/skills/linux-deploy/SKILL.md) は、実機がなくても配備手順やインストーラーを作成・試験できます。配置・更新の依頼では対象ホストでの実測、実サービス権限での検証、失敗診断・再実行まで扱います。
 - 調査・修正: `repo-onboarding`、`debug-and-fix`
 - 品質: `deep-review`、`ci-debug`
 - [pr-delivery](plugins/happy-coding/skills/pr-delivery/SKILL.md): 明示されたPRのマージから、base同期と安全な対象branch・専用worktree整理まで完了
 - [technical-design-review](plugins/happy-coding/skills/technical-design-review/SKILL.md): 実装前の技術設計を目的・要件・契約から独立レビューし、判定と戻り先を提示
+
+技術実現性調査・操作試作・Linux配備は `happy-coding` 0.13.0 へ移りました。旧版を利用していた場合は `happy-coding` を導入・更新し、`happy-preview` も 0.15.0 以降へ更新してください。明示呼出しは `$happy-coding:technical-feasibility-research`、`$happy-coding:to-prototype`、`$happy-coding:linux-deploy` に変更してください。重複が残る場合は旧版の3件だけを無効にしてください。[採用理由と検証範囲](docs/design/THREE_SKILL_PROMOTIONS.md)
 
 依頼に合う個別skillを使います。`coding` routerは廃止しました。旧版で利用していた場合はpluginを更新し、設計は`technical-design`、実装は`implement`等を直接指定してください。
 
@@ -122,18 +127,11 @@ codex plugin add happy-docs@happy-ai-work-marketplace
 
 - [wpf-webview-typescript](plugins/happy-preview/skills/wpf-webview-typescript/SKILL.md): 既存C#とWeb UIの境界、待ち時間、取消し後の入力保持、切断後の再開を設計・検証（実利用検証中）
 - [agent-team](plugins/happy-preview/skills/agent-team/SKILL.md) — 指揮役が最新のLuna・Terra・Sol・Astraから担当ごとのモデルと推論量を選び、必要な独立レビューと受け入れ確認まで進める
-- [linux-deploy](plugins/happy-preview/skills/linux-deploy/SKILL.md) は、実機がなくても配備手順やインストーラーを作成・試験できます。配置・更新の依頼では対象ホストでの実測、実サービス権限での検証、失敗診断・再実行まで扱います。
 - [reference-driven-design](plugins/happy-preview/skills/reference-driven-design/SKILL.md) は、原案がない段階から先行製品や過去の実装を調べ、得られた着想と確かめ方を提案します。原案があれば比較し、残す工夫と省く機能を選びます。[試し方と検証範囲](docs/reference-driven-design-preview.md)
-- [technical-feasibility-research](plugins/happy-preview/skills/technical-feasibility-research/SKILL.md): 固定技術の可否と根拠を確認。採用判断では同じ条件で候補を比べ、利益・負担と推奨を提示
-- [to-prototype](plugins/happy-preview/skills/to-prototype/SKILL.md): UI設計案を操作可能なオフラインHTMLで試し、利用者の反応を設計へ戻す
 
 初版は基本検証と模擬依頼を確認済みで、実制作での検証はこれからです。試用時は「作りたかったもの、実際の成果、困った点、次に直すこと」を残します。記録に実名や実案件の未加工データは不要です。
 
 極めと残心はhappy-coreへ配置を変更しました。設計・実装には仕事に即した判断を記述し、coreの読込を前提にしません。具体的なUI・保存・計測手順はhappy-codingが所有し、preview未導入でも既存手順を続けられます。[範囲・基本検証・比較方針](docs/design/023_KIME_ZANSHIN_PREVIEW.md)を参照してください。
-
-LinuxデプロイはRaspberry PiとUbuntu Serverのテスト環境で配置・復旧を試しました。実案件で確認漏れや修正後の再実行が減るかは未検証です。[設計と試用条件](docs/linux-deploy-preview.md)
-
-技術実現性調査の初版はGPT-6向けに設計し、GPT-6 Astraによる5件の架空ケースを独立採点しました。[評価記録](evals/records/technical-feasibility-research-preview-001.json)の範囲で基本検証済みです。実案件での効果、自動起動、他モデルでの再現性は未検証です。
 
 WPF・WebView2・TypeScript連携の初版は[試用条件と検証範囲](docs/wpf-webview-typescript-preview.md)を参照してください。個人用の同名スキルを使っていた場合、preview導入後は重複利用を避け、呼出しを`$happy-preview:wpf-webview-typescript`へ切り替えてください。
 

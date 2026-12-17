@@ -19,7 +19,7 @@
 
 余白と極めと残心はADR 0012に基づきhappy-coreへ移動した。本文の再定義と効果検証は別変更であり、移動を実利用検証PASSとは扱わない。基本検証後の試用と正式化は[ADR 0004](adr/0004-preview-plugin-distribution.md)に従う。
 
-`to-prototype`はUI設計案の操作と状態を実装前に試し、反応を設計へ戻すプレビューskill。初版は共通のHTML土台と初期化・基本検証だけを提供し、案件の画面構成を共通テンプレートで固定しない。
+`technical-feasibility-research`、`to-prototype`、`linux-deploy`は[実案件での試用を経て通常配布](design/THREE_SKILL_PROMOTIONS.md)へ移した。`to-prototype`はUI設計案の操作と状態を実装前に試し、反応を設計へ戻す。初版は共通のHTML土台と初期化・基本検証だけを提供し、案件の画面構成を共通テンプレートで固定しない。
 
 `technical-design-review`はhappy-codingへ昇格する。実装前の設計案を目的・要件・契約から検証し、判定と戻り先を返す独立目的を持つ。設計を作る`technical-design`、実装差分を検査する`deep-review`とは入力と判定対象を分ける。[設計・試用条件](design/007_TECHNICAL_DESIGN_REVIEW.md)を参照する。
 
