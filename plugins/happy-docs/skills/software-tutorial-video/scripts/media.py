@@ -136,7 +136,8 @@ def review(graphics: Graphics, run: dict, out: Path) -> None:
 def render(graphics: Graphics, run: dict, root: Path, out: Path, target: Path) -> None:
     project = run["project"]
     source = root / project["screen"]
-    streams = probe(source)["streams"]
+    metadata = probe(source)
+    streams = metadata["streams"]
     screen = next((s for s in streams if s["codec_type"] == "video"), None)
     if not screen:
         raise ValueError("画面映像がありません")
@@ -145,7 +146,12 @@ def render(graphics: Graphics, run: dict, root: Path, out: Path, target: Path) -
     if type(fps) is not int or not 1 <= fps <= 120:
         raise ValueError("fps は1〜120の整数で指定してください")
     frames = round(seconds * fps)
-    if not frames or float(screen["duration"]) + 0.5 / fps < seconds:
+    duration = screen.get("duration")
+    if duration in (None, "", "N/A"):
+        duration = metadata.get("format", {}).get("duration")
+    if duration in (None, "", "N/A"):
+        raise ValueError("画面映像の再生時間を取得できません")
+    if not frames or not math.isfinite(float(duration)) or float(duration) + 0.5 / fps < seconds:
         raise ValueError("画面映像の時間が足りません")
     band = project.get("bandHeight", round(width * 0.075 / 2) * 2)
     reserved = project.get("reservedBand", False)

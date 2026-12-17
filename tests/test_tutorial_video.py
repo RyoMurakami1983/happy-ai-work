@@ -280,3 +280,15 @@ class TimelineTest(unittest.TestCase):
         self.assertEqual(muted.returncode, 0, muted.stderr)
         self.assertEqual(len(probe(self.root / "silent/preview.mp4")["streams"]), 1)
         self.assertFalse(list((self.root / "silent/qc").glob("*.wav")))
+
+        # Matroska often exposes duration only on the container.
+        mkv = self.root / "screen.mkv"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-nostdin", "-i", str(screen), "-an", "-c:v", "copy", str(mkv)], check=True
+        )
+        self.project["screen"] = mkv.name
+        converted = cli("container")
+        self.assertEqual(converted.returncode, 0, converted.stderr)
+        self.assertEqual(probe(self.root / "container/preview.mp4")["streams"][0]["nb_frames"], "50")
+        self.project["seconds"] = 4
+        self.assertNotEqual(cli("short").returncode, 0)
