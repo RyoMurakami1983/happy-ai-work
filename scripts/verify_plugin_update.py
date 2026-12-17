@@ -152,6 +152,8 @@ SAMPLES = {
         "skills/game-development/SKILL.md",
         "skills/game-development/agents/openai.yaml",
         "skills/game-development/references/assets.md",
+        "skills/game-development/references/audio.md",
+        "skills/game-development/references/game-feel.md",
         "skills/game-development/references/playtest.md",
         "skills/game-development/references/production.md",
         "skills/reference-driven-design/SKILL.md",
