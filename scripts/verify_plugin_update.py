@@ -149,6 +149,11 @@ SAMPLES = {
     ),
     "happy-preview": (
         ".codex-plugin/plugin.json",
+        "skills/game-development/SKILL.md",
+        "skills/game-development/agents/openai.yaml",
+        "skills/game-development/references/assets.md",
+        "skills/game-development/references/playtest.md",
+        "skills/game-development/references/production.md",
         "skills/reference-driven-design/SKILL.md",
         "skills/reference-driven-design/agents/openai.yaml",
         "skills/agent-team/SKILL.md",

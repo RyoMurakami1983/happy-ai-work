@@ -125,6 +125,7 @@ codex plugin add happy-docs@happy-ai-work-marketplace
 
 試したい場合だけ、marketplaceの`Happy Preview（試用版）`を導入してください。通常pluginへの同梱や既定導入は行いません。導入後のskillは通常どおり自動選択されます。
 
+- [game-development](plugins/happy-preview/skills/game-development/SKILL.md) は、ゲームの企画を一面にして操作感や難易度を調整します。「クイズの正解音を探す場所だけ」でも使えます。[場面別の素材帳](plugins/happy-preview/skills/game-development/references/assets.md) · [使い方と検証範囲](docs/game-development-preview.md)
 - [wpf-webview-typescript](plugins/happy-preview/skills/wpf-webview-typescript/SKILL.md): 既存C#とWeb UIの境界、待ち時間、取消し後の入力保持、切断後の再開を設計・検証（実利用検証中）
 - [agent-team](plugins/happy-preview/skills/agent-team/SKILL.md) — 指揮役が最新のLuna・Terra・Sol・Astraから担当ごとのモデルと推論量を選び、必要な独立レビューと受け入れ確認まで進める
 - [reference-driven-design](plugins/happy-preview/skills/reference-driven-design/SKILL.md) は、原案がない段階から先行製品や過去の実装を調べ、得られた着想と確かめ方を提案します。原案があれば比較し、残す工夫と省く機能を選びます。[試し方と検証範囲](docs/reference-driven-design-preview.md)
