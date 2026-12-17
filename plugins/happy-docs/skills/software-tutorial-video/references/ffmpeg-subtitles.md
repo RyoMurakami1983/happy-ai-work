@@ -34,3 +34,13 @@ ffmpeg -v error -xerror -i variant-a.mp4 -f null -
 python scripts/narrate.py line.txt scene.wav
 uv run --script scripts/gentle_piano.py piano.wav --seconds 90
 ```
+
+### ナレーションの結合と異常検知
+
+同じ形式の場面別PCM WAVを、音量加工・BGM合成前に[結合・検査](../scripts/check_narration.py)する。開始秒を整数のサンプルフレームに丸めてからバイト位置に変換する。秒数から直接バイト数を切り捨てると、1バイトのずれでも激しい雑音になる。
+
+```sh
+python scripts/check_narration.py voice.wav --create --seconds 30 --clip 0.4 intro.wav --clip 17.4 action.wav
+```
+
+既存トラックは `--create` を外して検査する。開始順に全場面を指定し、原音と間の無音が一致しなければミックスを止め、原音から組み直す。加工後や圧縮後は完全一致しないため、完成動画の各場面を原音と聴き比べる。デコード成功だけで音質を判断しない。
