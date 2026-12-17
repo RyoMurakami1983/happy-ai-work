@@ -1,0 +1,4 @@
+interface:
+  display_name: "先行事例から設計する（試用版）"
+  short_description: "先行事例から解決策を見つけ、構想や既存案に生かす工夫を選ぶ"
+  default_prompt: "$happy-preview:reference-driven-design で、先行事例から解決策を探し、原案があれば比較し、新たな着想と確かめ方を提案してください。"
