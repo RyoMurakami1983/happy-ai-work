@@ -1,0 +1,4 @@
+interface:
+  display_name: "業務を妨げないGUIテスト"
+  short_description: "画面を占有しない日常テストと実機確認を分け、検証範囲と未確認点を報告する"
+  default_prompt: "$non-disruptive-gui-testing を使い、業務画面を奪わずにGUIの変更を検証してください。"

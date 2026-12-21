@@ -60,6 +60,8 @@ plugin配下を変更したPRでは、CIが対象pluginのversion増加を自動
 
 ### happy-coding
 
+- [non-disruptive-gui-testing](plugins/happy-coding/skills/non-disruptive-gui-testing/SKILL.md) は、利用者が作業を続けられる非表示テストと、実画面で確認する操作を切り分けます。
+
 - `github-issue`: 現repoの後続作業を実行可能なGitHub Issueへ整理
 
 - `workspace-bootstrap` は依頼済みの新規作成を検証まで進め、既存のファイルや有効な指示を保護します。
