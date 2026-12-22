@@ -32,7 +32,7 @@ description: 合意済みの要件・設計・Issueや明確な変更依頼か�
 ## 必要なときに参照する
 
 - 断続的な失敗、停止、性能劣化は[再現と検証](../debug-and-fix/SKILL.md)に従い、修正前に判定基準と試行枠を決め、条件を揃えて前後を比較する。既存テストでも単発成功で解消としない。
-- 検証前に、選んだコマンドが実行する試験とその影響をスクリプトやテスト分類から確かめ、許可範囲と照合する。長時間・高負荷・実環境・外部接続・外部ツールを含む場合や不明な場合は[検証ガイド](references/verification-communication.md)に従う。影響のある試験は開始時にまとめて知らせ、合意済みの再検証で許可を聞き直さない。
+- 検証前に、選んだコマンドが実行する試験とその影響をスクリプトやテスト分類から確かめ、許可範囲と照合する。長時間・高負荷・実環境・外部接続・外部ツールを含む場合や不明な場合は[検証ガイド](references/verification-communication.md)に従う。影響のある検証は計画と実行条件を照合し、**最初の実行ツールを呼ぶ前**に、全体の見込みと打ち切り条件を含めて一度知らせる。短い通常テストや同じ条件の再検証を含め、合意済みの範囲は返信を待たずに進める。
 - 新しい画面や操作の変更は[UI設計](../ui-design/SKILL.md)を参照し、既決の設計を活かす。実行時の確認が必要なら[起動の準備](references/interactive-app-bootstrap-checklist.md)と該当する手順だけ使う。[Web](references/runtime-evidence/playwright.md)・[Windows](references/runtime-evidence/flaui.md)・[Python GUI](references/runtime-evidence/python-gui.md)・[旧画面との互換](references/runtime-evidence/webview2-compatibility.md)で、[利用者の操作と実際の結果](../ui-design/references/runtime-evidence.md)を照合する。ビルドだけで合格にしない。
 - 権限境界、移行、データ喪失、並行処理、広い影響、画面操作、自己検証が弱い場合や指定時は[独立レビュー](references/independent-review.md)を使う。並列実装も同じ手順に従う。明確で低リスクなら単独で完了できる。
 - 複数リポジトリの `plan.md` に `dependencies.contracts.requires` があれば[依存先を読み取り照合](references/planning.md#複数repoの照合)する。図入り計画は[HTML](references/html-plan.md)、比較実験は[比較条件](references/interactive-app-comparable-harness-contract.md)を使う。
