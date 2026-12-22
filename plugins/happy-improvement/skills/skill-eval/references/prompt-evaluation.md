@@ -1,6 +1,6 @@
 # Prompt evaluation
 
-Criteria version: 2.1.0。新しい評価から成果物保存の例を対象版の実装規約に合わせる。[2.0.0](https://github.com/RyoMurakami1983/happy-ai-work/blob/b7e2035e549de81b2257a740663aee98bf4064cc/plugins/happy-improvement/skills/skill-eval/references/prompt-evaluation.md)の「複数sliceなら必須」を下記の条件に改め、過去runには遡及適用しない。旧版は[1.0.0](../snapshots/prompt-evaluation.v1.md)と[2.0.0への移行判断](evaluation-criteria-v2.md)を参照する。
+Criteria version: 2.2.0。新しい比較から提示順・回答量の偏りと変更要素ごとの効果を点検する。[2.1.0](https://github.com/RyoMurakami1983/happy-ai-work/blob/24fdd84522b774a76e00f4586a333b163eff39ff/plugins/happy-improvement/skills/skill-eval/references/prompt-evaluation.md)で成果物保存の例を対象版の実装規約に合わせた。[2.0.0](https://github.com/RyoMurakami1983/happy-ai-work/blob/b7e2035e549de81b2257a740663aee98bf4064cc/plugins/happy-improvement/skills/skill-eval/references/prompt-evaluation.md)の「複数sliceなら必須」を下記の条件に改め、過去runには遡及適用しない。旧版は[1.0.0](../snapshots/prompt-evaluation.v1.md)と[2.0.0への移行判断](evaluation-criteria-v2.md)を参照する。
 
 ## Scenario set
 
@@ -21,6 +21,11 @@ Criteria version: 2.1.0。新しい評価から成果物保存の例を対象版
 - **条件を揃える。** skillなし、旧版、現行版のうち問いに必要な条件だけを比較する。共通指示は揃え、baselineに対象skillが混入していないか確認する。skill効果の比較では対象skillだけを変える。自動起動の評価と、明示適用した後の品質評価は分ける。
 - **再現条件を残す。** model・設定・tool・権限、共通指示、実際のpromptと入力artifact、対象skillと参照のrevision／hash、読込・適用の確認方法、独立実行と盲検の対応を記録する。取得不能は不明とし、適用の自己申告だけを読込証拠にしない。生入力・出力はsessionまたは許可された非公開領域へ置き、公開時はsanitize済み情報とhashだけを残す。hashだけで再現可能とは主張しない。
 - **層と揺れを見る。** 通常課題と難問、case別・反復別の達成と失敗を分けて示す。課題構成を伏せた総合点や単発の差だけで一般化しない。反復不足やばらつきも限界として残す。
+
+### 差の理由を確かめる
+
+- **主観的な一対比較**では、版を伏せた同じ回答を逆順でも独立に採点する。提示順で勝者が逆転した組は引き分けとし、両判定を残す。長い回答に勝ちが偏るときは、短い回答が満たさなかった要件を特定できるか確かめる。分量だけで優劣を決めず、機械判定の結果や重大な違反を主観評価で覆さない。
+- **複数の変更をまとめて試す**とき、採否を分けたい要素があれば、全変更版からその要素だけを外す比較（アブレーション）を事前に組む。他の条件を揃え、狙った効果と適用外での負担を比べる。差が出なくても、他の要素による代替や未検証の例外があれば、単独で不要とは言えない。
 
 両条件が満点に近ければ、基礎要件の達成と測定の識別力を分ける。課題が容易すぎる、採点が粗い、共通指示が効果を代替する、skillが適用されていない可能性を点検する。「差を観測できなかった」と報告し、同等性やskill不要の証明にしない。難度・採点の見直しは次の評価として設計し、今回の得点を変えない。
 
