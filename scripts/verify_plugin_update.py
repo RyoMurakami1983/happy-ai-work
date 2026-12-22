@@ -35,6 +35,8 @@ SAMPLES = {
         ".codex-plugin/plugin.json",
         "skills/improvement-loop/SKILL.md",
         "skills/furikaeri/SKILL.md",
+        "skills/furikaeri/references/tokeneconomizer.md",
+        "skills/furikaeri/scripts/read-observations.ps1",
         "skills/skill-eval/SKILL.md",
         "skills/happy-add-issue/SKILL.md",
         "skills/happy-add-issue/agents/openai.yaml",

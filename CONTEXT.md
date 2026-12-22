@@ -13,7 +13,7 @@
 
 - CodexデスクトップアプリとCodex CLIを対象にする。
 - Windowsを第一対象とし、Ubuntu CIとWSL2の早期検証を行う。
-- `happy-core` は採用した判断軸とhome初期化を扱う。`happy-improvement` はスキル開発者向けの任意導入で、改善ループ・Issue intake・skill評価を扱う。通常backlogを扱う`github-issue`はhappy-codingへ配置する。
+- `happy-core` は採用した判断軸とhome初期化を扱う。`happy-improvement` はスキル開発者向けの任意導入で、改善ループ・Issue intake・skill評価を扱う。振り返りでは明示依頼または対象リポジトリでの設定により、外部で記録済みの利用件数を任意参照する。収集・学習は外部ツールが担う（[ADR 0013](docs/adr/0013-optional-observations.md)）。通常backlogを扱う`github-issue`はhappy-codingへ配置する。
 - `happy-coding` は要件整理、technical design、implementation plan、実装、言語／framework支援、debug-and-fix、レビュー、CI対応を扱う。
 - `happy-docs` は利用者向けの操作手引きや変更案内を扱う任意導入plugin。
 - 構想段階の候補はplugin外の`incubator/`へ置く。基本検証を通った試用skillは`happy-preview`で任意配布し、実利用で価値を確認してから通常pluginへ移す。
