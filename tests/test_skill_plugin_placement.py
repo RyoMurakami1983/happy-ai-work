@@ -3,6 +3,8 @@ import json
 import unittest
 from pathlib import Path
 
+from tests.retired_skill import assert_retired_skill
+
 ROOT = Path(__file__).resolve().parents[1]
 CORE_RENAMES = (
     ('mokuteki-to-michi', 'choose-path-to-goal', '目的と道'),
@@ -48,7 +50,7 @@ class SkillPlacementTests(unittest.TestCase):
         for old, new, display_name in CORE_RENAMES:
             with self.subTest(skill=new):
                 for plugin in (ROOT / 'plugins').iterdir():
-                    self.assertFalse((plugin / 'skills' / old).exists(), plugin.name)
+                    assert_retired_skill(ROOT, plugin / 'skills' / old)
                 skill = ROOT / 'plugins/happy-core/skills' / new
                 self.assertTrue((skill / 'SKILL.md').is_file())
                 header = (skill / 'SKILL.md').read_text(encoding="utf-8").split('---', 2)[1]
@@ -61,7 +63,7 @@ class SkillPlacementTests(unittest.TestCase):
     def test_legacy_sennosen_identifier_remains_retired(self):
         old = 'sen-no-sen-to-go-no-sen'
         for plugin in (ROOT / 'plugins').iterdir():
-            self.assertFalse((plugin / 'skills' / old).exists())
+            assert_retired_skill(ROOT, plugin / 'skills' / old)
         for path in (ROOT / 'plugins').rglob('*'):
             if path.suffix in ('.md', '.yaml', '.json'):
                 self.assertNotIn(old, path.read_text(encoding="utf-8"), str(path))

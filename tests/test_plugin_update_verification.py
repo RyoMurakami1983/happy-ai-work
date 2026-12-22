@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.verify_plugin_update import ABSENT_PATHS, SAMPLES, compare, main
+from tests.retired_skill import assert_retired_skill
 
 PLANNING_SAMPLES = (
     "skills/implement/references/planning.md",
@@ -125,7 +126,12 @@ class TrackedPluginTests(unittest.TestCase):
         self.assertTrue(all(entry["installed"]["state"] == "not_checked" for entry in files))
         same = compare("happy-core", self.source, self.source, commit=self.commit)
         self.assertEqual(same["status"], "invalid_source")
-        (self.installed / "skills/home-bootstrap").mkdir()
+        retired = self.installed / "skills/home-bootstrap"
+        retired.mkdir()
+        self.assertEqual(self.report()["status"], "mismatch")
+        cache = retired / "scripts/__pycache__"
+        cache.mkdir(parents=True)
+        (cache / "home_bootstrap.cpython-314.pyc").touch()
         self.assertEqual(self.report()["status"], "mismatch")
 
     def test_links_cannot_send_verification_outside_selected_plugin(self):
@@ -180,7 +186,7 @@ class PluginUpdateVerificationTests(unittest.TestCase):
         for plugin, paths in ABSENT_PATHS.items():
             for relative in paths:
                 with self.subTest(plugin=plugin, absent_path=relative):
-                    self.assertFalse((root / plugin / relative).exists())
+                    assert_retired_skill(root.parent, root / plugin / relative)
 
     def test_all_distributed_skill_entrypoints_are_sampled_once(self):
         root = Path(__file__).resolve().parent.parent / "plugins"
