@@ -99,8 +99,7 @@ Project Protectionを利用していた場合は、happy-codingとhappy-preview�
 
 ### happy-improvement（強化と改善・任意導入）
 
-- `furikaeri`（ふりかえり）: 今日の実績からY／W／T、通常タスク、改善候補を整理
-
+- `furikaeri`（ふりかえり）: 実績をYWTやKPTで振り返り、次の行動と改善候補を整理
 - `improvement-loop`: 選択済みの改善候補を次のタスク、検証、採否判断へつなぐ
 - `happy-add-issue`: Happy AI Workへのfeedbackを母艦Issueへ安全に記録
 - `skill-eval`: 実務に即した通常課題・難問で、素のモデルや旧版との差、triggerと振る舞いを評価
@@ -110,6 +109,8 @@ Project Protectionを利用していた場合は、happy-codingとhappy-preview�
 ```sh
 codex plugin add happy-improvement@happy-ai-work-marketplace
 ```
+
+**開発の振り返りに利用実績を添える（任意）**　別途TokenEconomizerで記録している場合は、対象リポジトリで「TokenEconomizerの記録も使って振り返って」と頼めます。happy-improvement自体はフックを追加しません。未導入でも会話だけで振り返れます。[対象の限定・有効化・読み方・解除](docs/tokeneconomizer.md)
 
 ### happy-docs（利用者向け資料・任意導入）
 
