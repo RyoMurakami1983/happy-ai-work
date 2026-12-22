@@ -1,8 +1,10 @@
 import importlib.util
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR_PATH = ROOT / "scripts" / "validate_quality.py"
@@ -44,6 +46,17 @@ class RepositoryTraversalTests(unittest.TestCase):
 
 
 class QualityValidatorTests(unittest.TestCase):
+    def test_quality_child_and_grandchild_disable_bytecode(self) -> None:
+        validator = load_validator()
+        child = "import sys; sys.exit(0 if sys.dont_write_bytecode else 1)"
+        parent = (
+            "import subprocess, sys; "
+            "assert sys.dont_write_bytecode; "
+            f"subprocess.run([sys.executable, '-c', {child!r}], check=True)"
+        )
+        with patch.dict(os.environ, PYTHONDONTWRITEBYTECODE=""):
+            self.assertTrue(validator.run_step("probe", [sys.executable, "-c", parent]))
+
     def test_toolchain_is_pinned_to_python_314(self) -> None:
         validator = load_validator()
 

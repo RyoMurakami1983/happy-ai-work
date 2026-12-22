@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -41,7 +42,8 @@ def build_uvx_command(
 def run_step(label: str, command: list[str]) -> bool:
     print(f"\n== {label} ==")
     print(subprocess.list2cmdline(command))
-    result = subprocess.run(command, cwd=ROOT, check=False)
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    result = subprocess.run(command, cwd=ROOT, check=False, env=env)
     if result.returncode:
         print(f"FAILED ({result.returncode}): {label}", file=sys.stderr)
         return False
