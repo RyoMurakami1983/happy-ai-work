@@ -14,4 +14,4 @@ description: Happy AI Workの利用中に生じた軽い違和感や未成熟な
 
 ## 手戻りfeedback（Preview）
 
-`implement`／`technical-design`から改善候補を受けたとき、または利用者が実装・設計で実際に起きた手戻りの候補化を求めたときだけ、[共通の整理手順](references/rework-feedback-preview.md)を読む。元の作業結果を先に返し、事実と原因仮説を分け、同じ出来事は一候補にまとめる。候補化の許可は投稿・スキル更新に広げず、Issue整理中の修正で再起動しない。試用効果は未確認。
+`implement`／`technical-design`から改善候補を受けたとき、または利用者が実装・設計で実際に起きた手戻りの候補化を求めたときだけ、[共通の整理手順](references/rework-feedback-preview.md)を読む。元の成果か再開点を先に返す。自発的な候補は上の手順1・2までで、投稿案や確認待ちを増やさない。候補化の許可は投稿・スキル更新に広げず、Issue整理中の修正で再起動しない。試用効果は未確認。
