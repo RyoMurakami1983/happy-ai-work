@@ -95,7 +95,7 @@ Project Protectionを利用していた場合は、happy-codingとhappy-preview�
 
 `technical-design-review`はhappy-previewからhappy-codingへ移動しました。happy-codingを導入・更新し、呼出しnamespaceも変更してください。未使用の`video-game-design`／`unity-beginner-development`は配布を終了しました。既存インストールが自動削除されるとは限りません。happy-previewも更新し、古い登録が残る場合は旧skillを無効化・削除してください。他の試用skillを使う場合はplugin全体を無効化しないでください。[判断と制約](docs/design/017_SKILL_DISTRIBUTION.md)を参照してください。
 
-`implement`と`technical-design`の「手戻りfeedback（Preview）」は、元の仕事を先に返し、再利用できそうな手戻りだけを`happy-add-issue`で改善候補に整理します。自動投稿はしません。[試用の追跡](docs/design/022_REWORK_FEEDBACK_PREVIEW.md)は実利用の効果を未検証のまま、いったん終了しました。
+`implement` と `technical-design` は、手戻りが起きた時に、別の仕事でも役立つ改善を探します。任意の `happy-improvement` が使える場合は、重複を確認し、元の成果や再開点の後に有力な候補だけを短く添えます。返信は不要です。自動投稿はしません。[手戻りfeedback（Preview）の試用条件](docs/design/022_REWORK_FEEDBACK_PREVIEW.md)
 
 ### happy-improvement（強化と改善・任意導入）
 
