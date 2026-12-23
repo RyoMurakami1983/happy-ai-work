@@ -91,6 +91,8 @@ Project Protectionを利用していた場合は、happy-codingとhappy-preview�
 
 旧repoのleaf skillをそのまま並べず、独立した利用目的がない詳細は各skillの`references/`へ統合しています。移植判断は[docs/SKILL-PORTFOLIO.md](docs/SKILL-PORTFOLIO.md)を参照してください。
 
+コメントの整理（no-comments）は [implement](plugins/happy-coding/skills/implement/SKILL.md) に「今回の変更でコードの意図が名前から分かるよう整理して」と頼めます。変更せずに確認するときは [deep-review](plugins/happy-coding/skills/deep-review/SKILL.md) を使います。設備固有の理由や公開契約は保ちます。
+
 [implement](plugins/happy-coding/skills/implement/SKILL.md) は明確で低リスクな変更なら実装と検証へ直接進みます。たとえば既存テストが不具合を捉えていれば、同じテストで修正前後を確かめ、影響する既存の動作も確認します。公開契約の変更や移行などでは計画を保存します。計画のみの依頼では実装しません。旧 `implementation-plan` の計画も再利用できます。[判断と移行](docs/adr/0011-integrated-implementation-planning.md)を参照してください。
 
 `technical-design-review`はhappy-previewからhappy-codingへ移動しました。happy-codingを導入・更新し、呼出しnamespaceも変更してください。未使用の`video-game-design`／`unity-beginner-development`は配布を終了しました。既存インストールが自動削除されるとは限りません。happy-previewも更新し、古い登録が残る場合は旧skillを無効化・削除してください。他の試用skillを使う場合はplugin全体を無効化しないでください。[判断と制約](docs/design/017_SKILL_DISTRIBUTION.md)を参照してください。
@@ -127,6 +129,8 @@ codex plugin add happy-docs@happy-ai-work-marketplace
 
 試したい場合だけ、marketplaceの`Happy Preview（試用版）`を導入してください。通常pluginへの同梱や既定導入は行いません。導入後のskillは通常どおり自動選択されます。
 
+- [no-prose](plugins/happy-preview/skills/no-prose/SKILL.md) に「AGENTS.md の指示を点検し、自動で防げる違反を教えて」と頼めます。改修を任せると、検査が違反を拒み正常例を通すことまで確認します。
+- [formal-verification](plugins/happy-preview/skills/formal-verification/SKILL.md) で「保存の完了順が逆でも最新の値が残るか」を検証できます。[.NET 10 で試せる全探索例](plugins/happy-preview/skills/formal-verification/references/save-order.md)を同梱しています。
 - [game-development](plugins/happy-preview/skills/game-development/SKILL.md) は、届けたい体験に合わせてゲームを試作し、遊びや演出を磨きます。「クイズの正解音を探す場所だけ」でも使えます。[場面別の素材帳](plugins/happy-preview/skills/game-development/references/assets.md) · [使い方と検証範囲](docs/game-development-preview.md)
 - [wpf-webview-typescript](plugins/happy-preview/skills/wpf-webview-typescript/SKILL.md): 既存C#とWeb UIの境界、待ち時間、取消し後の入力保持、切断後の再開を設計・検証（実利用検証中）
 - [agent-team](plugins/happy-preview/skills/agent-team/SKILL.md) — 指揮役が最新のLuna・Terra・Sol・Astraから担当ごとのモデルと推論量を選び、必要な独立レビューと受け入れ確認まで進める

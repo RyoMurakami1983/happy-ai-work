@@ -100,6 +100,30 @@ class PreviewDistributionTests(unittest.TestCase):
                     "happy-preview: marketplace policy is incomplete",
                 ])
 
+    def test_skill_links_survive_installing_only_their_plugin(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            skills = root / "plugins/happy-preview/skills"
+            entry = skills / "sample/SKILL.md"
+            entry.parent.mkdir(parents=True)
+            local = skills / "helper/SKILL.md"
+            outside = root / "plugins/happy-coding/skills/helper/SKILL.md"
+            for target in (local, outside):
+                target.parent.mkdir(parents=True)
+                target.write_text("Helper", encoding="utf-8")
+            with patch.object(validate_repo, "ROOT", root), patch.object(
+                validate_repo, "iter_owned_files", return_value=[entry]
+            ):
+                failures: list[str] = []
+                entry.write_text("[helper](../helper/SKILL.md#usage)", encoding="utf-8")
+                validate_repo.validate_links_and_secrets(failures)
+                self.assertEqual([], failures)
+                link = "../../../happy-coding/skills/helper/SKILL.md"
+                entry.write_text(f"[helper]({link})", encoding="utf-8")
+                validate_repo.validate_links_and_secrets(failures)
+                self.assertEqual(len(failures), 1)
+                self.assertIn(link, failures[0])
+
     def test_preview_cannot_duplicate_regular_skill(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
