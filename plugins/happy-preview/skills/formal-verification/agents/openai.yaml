@@ -1,0 +1,4 @@
+interface:
+  display_name: "形式的検証（試用版）"
+  short_description: "処理の順序が変わっても守るべき性質を調べ、反例を再現します"
+  default_prompt: "$formal-verification で、非同期処理の完了順が変わっても最新の保存結果が守られるか確認してください。"

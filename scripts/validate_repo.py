@@ -275,8 +275,21 @@ def validate_links_and_secrets(failures: list[str]) -> None:
                 if target.startswith(("http://", "https://", "#", "mailto:")) or "<" in target:
                     continue
                 target_path = target.split("#", 1)[0]
-                if target_path and not (path.parent / target_path).resolve().exists():
+                if not target_path:
+                    continue
+                destination = (path.parent / target_path).resolve()
+                if not destination.exists():
                     fail(f"{path}: broken local link {target}", failures)
+                elif path.is_relative_to(ROOT / "plugins"):
+                    parts = path.relative_to(ROOT / "plugins").parts
+                    if len(parts) >= 3 and parts[1] == "skills":
+                        package = (ROOT / "plugins" / parts[0]).resolve()
+                        if not destination.is_relative_to(package):
+                            fail(
+                                f"{path}: {target} leaves {parts[0]}. Bundle the resource "
+                                "or use a published URL for external documentation.",
+                                failures,
+                            )
 
 
 def main() -> int:

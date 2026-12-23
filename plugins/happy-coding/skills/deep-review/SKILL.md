@@ -1,6 +1,6 @@
 ---
 name: deep-review
-description: 実装者と独立した視点で差分をレビューし、再現可能で高信頼な指摘だけを重要度順に返す。PR前の深いレビュー、回帰・境界・テスト不足の確認、または別レビュアー視点が必要なときに使う。
+description: 実装者と独立した視点で差分をレビューし、再現可能で高信頼な指摘だけを重要度順に返す。コードコメントの点検（no-comments）、PR前の深いレビュー、回帰・境界・テスト不足の確認、または別レビュアー視点が必要なときに使う。
 ---
 
 # Deep Review
@@ -8,6 +8,7 @@ description: 実装者と独立した視点で差分をレビューし、再現�
 依頼範囲の差分を固定する。利用可能なら実装者とは別の担当に、比較元・対象版と差分、合意済み要件・受入条件、適用規約、再現手順、検証結果、関連ログを必要な範囲で渡す。機密を除き、先行評価の結論は伏せる。別担当が使えなければ観点を変えて手元で調べる。Copilot CLIの実験は明示依頼時だけ行い、結果をコードとテストで再検証する。
 
 - [preflight.md](references/preflight.md)で変更前の準備・正本・非破壊性・配布経路を確認する。複数案や決定変更を経て恒久成果物（AGENTS.md・SKILL.md・reference・README・実装・test等）を変更した場合は、instruction finalizationも独立確認する。
+- 差分のコメントが実装と食い違う、または回避策を正当化している場合は[意図と制約の照合](../implement/references/comment-intent.md)を使う。コメントの有無だけで欠陥とせず、誤った判断につながる箇所と具体的な影響を示す。
 - module境界・結合構造が主題なら[modularity.md](references/modularity.md)を読む。
 - 外部ツールのテストでは、[実行ファイルの代役に関する基準](../implement/references/verification-communication.md)に照らして別製品名での配置を指摘する。
 

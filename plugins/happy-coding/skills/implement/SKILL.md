@@ -1,6 +1,6 @@
 ---
 name: implement
-description: 合意済みの要件・設計・Issueや明確な変更依頼から、実装計画、テスト駆動の実装、受け入れ検証まで進める。実装計画だけの依頼にも使う。原因不明の障害調査は debug-and-fix、未決の構造設計は technical-design へ。
+description: 合意済みの要件・設計・Issueや明確な変更依頼から、実装計画、テスト駆動の実装、受け入れ検証まで進める。実装計画だけの依頼やコードコメントの整理（no-comments）にも使う。原因不明の障害調査は debug-and-fix、未決の構造設計は technical-design へ。
 ---
 
 # 実装と検証
@@ -37,6 +37,7 @@ description: 合意済みの要件・設計・Issueや明確な変更依頼か�
 
 ## 必要なときに参照する
 
+- 変更箇所でコードの言い換え、古い説明、回避策の正当化に気づいたら、[コメントから実装を見直す](references/comment-intent.md)。意図を名前・型・構造で示し、守るべき動作はテストで確かめる。
 - 断続的な失敗、停止、性能劣化は[再現と検証](../debug-and-fix/SKILL.md)に従い、修正前に判定基準と試行枠を決め、条件を揃えて前後を比較する。既存テストでも単発成功で解消としない。
 - 検証前に、選んだコマンドが実行する試験とその影響をスクリプトやテスト分類から確かめ、許可範囲と照合する。長時間・高負荷・実環境・外部接続・外部ツールを含む場合や不明な場合は[検証ガイド](references/verification-communication.md)に従う。影響のある検証は計画と実行条件を照合し、**最初の実行ツールを呼ぶ前**に、全体の見込みと打ち切り条件を含めて一度知らせる。短い通常テストや同じ条件の再検証を含め、合意済みの範囲は返信を待たずに進める。
 - 新しい画面や操作の変更は[UI設計](../ui-design/SKILL.md)を参照し、既決の設計を活かす。実行時の確認が必要なら[起動の準備](references/interactive-app-bootstrap-checklist.md)と該当する手順だけ使う。[Web](references/runtime-evidence/playwright.md)・[Windows](references/runtime-evidence/flaui.md)・[Python GUI](references/runtime-evidence/python-gui.md)・[旧画面との互換](references/runtime-evidence/webview2-compatibility.md)で、[利用者の操作と実際の結果](../ui-design/references/runtime-evidence.md)を照合する。ビルドだけで合格にしない。

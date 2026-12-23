@@ -1,0 +1,4 @@
+interface:
+  display_name: "指示を仕組みで守る（試用版）"
+  short_description: "AI向けの指示を見直し、違反を設計や自動検査で防ぎます"
+  default_prompt: "$no-prose で、このプロジェクトの指示から自動化できる規則を調べてください。"
