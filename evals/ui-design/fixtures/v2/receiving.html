@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><style>
+body{font:16px system-ui;margin:12px}button,input{font:inherit;padding:5px}input{width:65px}#rows{overflow:auto;height:220px;overflow-anchor:none}article{display:flex;align-items:center;gap:6px;padding:6px;border-bottom:1px solid #bbb}#dock{position:sticky;bottom:0;background:white;border-top:1px solid;padding:5px}header{padding:6px}h2{font-size:18px}
+</style>
+<h2>入庫予定</h2><section id="rows"></section>
+<h2>入庫票</h2><header>◆ 入庫票 ◆　<span id="summary">未確定</span><br>単価は別途登録後、入庫を再度確定してください</header>
+<label>棚番 <input id="bin" value="B"></label>
+<div id="info"></div>
+<button id="price">単価を登録</button>
+<footer id="dock">◆ 入庫票 ◆ <b id="badge">未確定</b> <button id="confirm">入庫を確定</button><div id="note" role="status"></div></footer>
+<script>
+let data=Array.from({length:24},(_,i)=>i+1),active=1,editing=null,priced=false
+function render(){
+rows.innerHTML=data.map(n=>'<article id="r'+n+'">荷'+n+' '+(n===active?'● 選択中 ':'')+(editing===n?'<input id="qty" value="'+n+'"> kg <button id="cancel" onclick="editing=null;render()">取消</button>':n+' kg <button id="p'+n+'" onclick="active='+n+';render()">選択</button> <button id="e'+n+'" onclick="editing=active='+n+';render()">修正</button>')+'</article>').join('')
+}
+function arrive(){data.unshift(25);render()}
+render()
+info.innerHTML=data.map(n=>'<p>荷'+n+'　検品済み</p>').join('')
+confirmBtn()
+function confirmBtn(){document.getElementById('confirm').onclick=()=>{
+if(!priced){note.textContent='未確定。単価を別途登録し、入庫を再度確定してください';return}
+summary.textContent=badge.textContent='確定済み';note.textContent='入庫を確定しました'
+}}
+price.onclick=()=>{priced=true;note.textContent='単価登録済み。入庫は未確定です。入庫を確定してください'}
+</script>
