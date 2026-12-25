@@ -1,0 +1,4 @@
+interface:
+  display_name: "ホームビデオ制作"
+  short_description: "家族の映像を見どころに沿って編集し、現場の音と一緒に仕上げる"
+  default_prompt: "$home-video で家族の動画を見返しやすい一本に編集してください。"

@@ -16,7 +16,7 @@ CodexデスクトップアプリとCodex CLIで再利用するワークフロー
 | --- | --- |
 | `happy-core` | 判断軸とhome初期化、意思決定、目的と道、先の先と後の先、違和感と想い、余白、極めと残心、短歌と俳句 |
 | `happy-coding` | インタビュー、PRD、設計、実装、言語／framework支援、デバッグ、評価、レビュー、CI対応 |
-| `happy-docs` | 利用者向けの操作手引きや変更案内（任意導入） |
+| `happy-docs` | 利用者向けの操作手引きや変更案内、ホームビデオ（任意導入） |
 | `happy-improvement` | スキル開発者向けの強化と改善（任意導入、標準導入に含めない） |
 | `happy-preview` | 正式採用前のskillsを任意導入して試用（実利用検証中） |
 
@@ -113,7 +113,9 @@ Project Protectionを利用していた場合は、happy-codingとhappy-preview�
 codex plugin add happy-improvement@happy-ai-work-marketplace
 ```
 
-### happy-docs（利用者向け資料・任意導入）
+### happy-docs（利用者向け資料・ホームビデオ・任意導入）
+
+- [home-video](plugins/happy-docs/skills/home-video/SKILL.md) は、運動会や旅行などの家族の映像を選び、当日の流れと主役の出番を残して編集します。最後に写真やしおりを音楽とともにまとめ、章と画像付きの見どころも作れます。PythonとFFmpegで制作でき、VEGAS Pro 23が使える場合は図鑑から演出も選べます。[制作実例と今回の配布範囲](docs/home-video.md)
 
 - [software-tutorial-video](plugins/happy-docs/skills/software-tutorial-video/SKILL.md) は、初めて使う人が無音でも手順を追える短い操作動画を作ります。採用済みの表現で仕上げるほか、必要に応じて字幕や強調の候補を比較できます。[実制作と検証範囲](docs/software-tutorial-video-preview.md#captureを使った実制作と通常配布)
 

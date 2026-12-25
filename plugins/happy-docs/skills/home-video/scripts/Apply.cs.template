@@ -1,0 +1,70 @@
+﻿using System;
+using System.IO;
+using System.Globalization;
+using ScriptPortal.Vegas;
+public class EntryPoint {
+    const string root=@"@@ROOT@@";
+    string PathOf(string s){return Path.Combine(root,s);}
+    string Clean(string s){return s.Replace("\n"," ").Replace("\r"," ").Replace("\t"," ");}
+    VideoEvent Add(VideoTrack track, Media media, Timecode length) {
+        if (media.Length.ToMilliseconds()+1<length.ToMilliseconds()) throw new Exception("short clip");
+        var e=track.AddVideoEvent(Timecode.FromFrames(0),length);
+        e.AddTake(media.GetVideoStreamByIndex(0));
+        return e;
+    }
+    public void FromVegas(Vegas v) {
+        var p=v.Project;
+        if(!String.IsNullOrEmpty(p.FilePath)||p.Tracks.Count!=0||p.MediaPool.Count!=0){
+            File.WriteAllText(PathOf("status.txt"),"Existing project");return;
+        }
+        string status="Unconfirmed";
+        try {
+            var f=File.ReadAllLines(PathOf("job.txt"));
+            string kind=f[0],id=f[1];
+            int index=int.Parse(f[2]),height=int.Parse(f[4]),width=height*16/9;
+            double rate=double.Parse(f[5],CultureInfo.InvariantCulture);
+            RenderTemplate selected=null;
+            foreach(Renderer r in v.Renderers)if(r.Name=="AVC (H.264)")
+                foreach(RenderTemplate t in r.Templates)
+                    if(t.IsValid()&&t.VideoWidth==width&&t.VideoHeight==height&&
+                       Math.Abs(t.VideoFrameRate-rate)<0.001&&!t.Name.Contains("HDR")&&!t.Name.Contains("HLG")){
+                        selected=t;break;
+                    }
+            if(selected==null)throw new Exception("No matching SDR template");
+            p.Video.Width=width;p.Video.Height=height;p.Video.FrameRate=selected.VideoFrameRate;
+            p.Video.FieldOrder=VideoFieldOrder.ProgressiveScan;
+            var duration=Timecode.FromFrames(int.Parse(f[6]));
+            var nodes=kind=="Transition"?v.Transitions:kind=="Generator"?v.Generators:v.VideoFX;
+            var node=nodes.GetChildByUniqueID(id);
+            if(node==null)throw new Exception("Missing plugin");
+            var name=node.Presets[index].Name;
+            if(Clean(name)!=f[3])throw new Exception("Preset order or language changed");
+            var a=new Media(f[7]);
+            var track=p.AddVideoTrack();
+            Effect fx;
+            if(kind=="Generator"){
+                var front=p.AddVideoTrack();
+                if(front.Index>track.Index){var tmp=track;track=front;front=tmp;}
+                var gen=new Media(node,name);gen.Length=duration;
+                Add(front,gen,duration);Add(track,a,duration);fx=gen.Generator;
+            }else if(kind=="Transition"){
+                var b=new Media(f[8]);
+                var pad=Timecode.FromFrames(2);
+                var both=Timecode.FromFrames(int.Parse(f[6])+2);
+                Add(track,a,both);
+                var next=Add(track,b,both);next.Start=pad;
+                next.FadeIn.Length=duration;fx=new Effect(node);next.FadeIn.Transition=fx;
+                fx.Preset=name;
+            }else if(kind=="FX"){
+                fx=new Effect(node);Add(track,a,duration).Effects.Add(fx);fx.Preset=name;
+            }else throw new Exception("Unknown kind");
+            string got=fx.CurrentPreset==null?"?":Clean(fx.CurrentPreset.Name);
+            File.WriteAllLines(PathOf("record.txt"),new string[]{id,Clean(name),got,selected.Name});
+            if(got!=f[3] && !(kind=="Generator"&&(id.EndsWith(":solidcolor}")||id.EndsWith(":noisetexture}"))))throw new Exception("Preset readback mismatch");
+            var result=v.Render(PathOf("video.mp4"),selected,Timecode.FromFrames(kind=="Transition"?2:0),duration);
+            status=result==RenderStatus.Complete?(got==f[3]?"Rendered":"Inspect generator"):result.ToString();
+        }catch(Exception e){status="Fallback "+e.Message;}
+        File.WriteAllText(PathOf("status.txt"),status);
+        if(v.Project==p&&String.IsNullOrEmpty(p.FilePath)){v.NewProject(false,false);v.Exit();}
+    }
+}

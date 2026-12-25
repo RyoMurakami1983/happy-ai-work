@@ -1,0 +1,977 @@
+﻿Number,Kind,Effect,Preset,Plugin,Index,Difference,Note,Sheet
+1,FX,ソフトコントラスト,コントラスト弱～標準,{0065ED0E-1232-42BF-A455-133867EE9A4A},0,12.62,,001.jpg
+2,FX,ソフトコントラスト,コントラスト強,{0065ED0E-1232-42BF-A455-133867EE9A4A},1,20.48,,001.jpg
+3,FX,ソフトコントラスト,暖色ビネット,{0065ED0E-1232-42BF-A455-133867EE9A4A},2,43.07,,001.jpg
+4,FX,光線,光線 (弱),{1EF9E213-8361-48F6-9911-7221ED1DBC4A},0,3.97,,001.jpg
+5,FX,光線,光線 (標準),{1EF9E213-8361-48F6-9911-7221ED1DBC4A},1,6.41,,001.jpg
+6,FX,光線,光線 (強),{1EF9E213-8361-48F6-9911-7221ED1DBC4A},2,10.1,,001.jpg
+7,FX,光線,感度 (高),{1EF9E213-8361-48F6-9911-7221ED1DBC4A},3,6.2,,001.jpg
+8,FX,光線,感度 (低),{1EF9E213-8361-48F6-9911-7221ED1DBC4A},4,8.07,,001.jpg
+9,FX,光線,フェザー付きスポットライト,{1EF9E213-8361-48F6-9911-7221ED1DBC4A},5,113.51,,001.jpg
+10,FX,光線,標準境界付き スポットライト,{1EF9E213-8361-48F6-9911-7221ED1DBC4A},6,22.03,,001.jpg
+11,FX,光線,シアン スポットライト,{1EF9E213-8361-48F6-9911-7221ED1DBC4A},7,120.57,,001.jpg
+12,FX,光線,間接スポットライト (赤),{1EF9E213-8361-48F6-9911-7221ED1DBC4A},8,105.42,,001.jpg
+13,FX,光線,間接スポットライト  (明るい黄),{1EF9E213-8361-48F6-9911-7221ED1DBC4A},9,113.37,,001.jpg
+14,FX,光線,スパークリング光線,{1EF9E213-8361-48F6-9911-7221ED1DBC4A},10,9.44,,001.jpg
+15,FX,光線,なしにリセット,{1EF9E213-8361-48F6-9911-7221ED1DBC4A},11,0.11, 昼の素材と差が小さい出力です。,001.jpg
+16,FX,グラデーション マップ,なしにリセット,{300F2F5F-D7C7-48BE-B796-90FC740B654E},0,0.1, 昼の素材と差が小さい出力です。,001.jpg
+17,FX,グラデーション マップ,夜景,{300F2F5F-D7C7-48BE-B796-90FC740B654E},1,47.26,,001.jpg
+18,FX,グラデーション マップ,青い光,{300F2F5F-D7C7-48BE-B796-90FC740B654E},2,28.45,,001.jpg
+19,FX,グラデーション マップ,赤い光,{300F2F5F-D7C7-48BE-B796-90FC740B654E},3,40.19,,001.jpg
+20,FX,グラデーション マップ,緑の光,{300F2F5F-D7C7-48BE-B796-90FC740B654E},4,33.29,,001.jpg
+21,FX,グラデーション マップ,露出過度,{300F2F5F-D7C7-48BE-B796-90FC740B654E},5,59.69,,021.jpg
+22,FX,グラデーション マップ,日没,{300F2F5F-D7C7-48BE-B796-90FC740B654E},6,90.19,,021.jpg
+23,FX,グラデーション マップ,暖色,{300F2F5F-D7C7-48BE-B796-90FC740B654E},7,26.04,,021.jpg
+24,FX,グラデーション マップ,クール,{300F2F5F-D7C7-48BE-B796-90FC740B654E},8,26.14,,021.jpg
+25,FX,グリント,輝き,{56122D6B-4FD1-481A-8700-3F79603E2D1C},0,45.53,,021.jpg
+26,FX,グリント,センター マスク、輝度,{56122D6B-4FD1-481A-8700-3F79603E2D1C},1,0, 昼の素材と差が小さい出力です。,021.jpg
+27,FX,光線,輝度,{929DBBC0-641E-4887-BB4E-1A0CC2697101},0,78.41,,021.jpg
+28,FX,光線,アルファ,{929DBBC0-641E-4887-BB4E-1A0CC2697101},1,127.67,,021.jpg
+29,FX,渦巻,最大渦巻、右回り,{B3A8C4CF-E5AD-4B2F-A603-2F0FCB3B546E},0,32.71,,021.jpg
+30,FX,渦巻,標準渦巻、右回り,{B3A8C4CF-E5AD-4B2F-A603-2F0FCB3B546E},1,33.44,,021.jpg
+31,FX,渦巻,最大渦巻、左回り,{B3A8C4CF-E5AD-4B2F-A603-2F0FCB3B546E},2,32.54,,021.jpg
+32,FX,渦巻,標準渦巻、左回り,{B3A8C4CF-E5AD-4B2F-A603-2F0FCB3B546E},3,33.14,,021.jpg
+33,FX,渦巻,最大渦巻、右回り、ハーフ スケール,{B3A8C4CF-E5AD-4B2F-A603-2F0FCB3B546E},4,8.93,,021.jpg
+34,FX,渦巻,最大渦巻、左回り、ハーフ スケール,{B3A8C4CF-E5AD-4B2F-A603-2F0FCB3B546E},5,8.71,,021.jpg
+35,FX,渦巻,なしにリセット,{B3A8C4CF-E5AD-4B2F-A603-2F0FCB3B546E},6,0.71, 昼の素材と差が小さい出力です。,021.jpg
+36,FX,フィルム粒子,微小,{B78CBE2C-9292-4C7C-9682-5D8A71CC984B},0,13.45,,021.jpg
+37,FX,フィルム粒子,極度,{B78CBE2C-9292-4C7C-9682-5D8A71CC984B},1,32.24,,021.jpg
+38,FX,フィルム粒子,カラー,{B78CBE2C-9292-4C7C-9682-5D8A71CC984B},2,32.29,,021.jpg
+39,FX,TV シミュレータ,TV 表示,{B892D510-9487-4022-B261-738123B55E47},0,22.59,,021.jpg
+40,FX,TV シミュレータ,同期不良,{B892D510-9487-4022-B261-738123B55E47},1,45.28,,021.jpg
+41,FX,TV シミュレータ,なしにリセット,{B892D510-9487-4022-B261-738123B55E47},2,0.13, 昼の素材と差が小さい出力です。,041.jpg
+42,FX,スレッショルド,25 %,{C3062BE8-E69D-11D1-9AA9-00A0C99B12C5},0,80.53,,041.jpg
+43,FX,スレッショルド,40 %,{C3062BE8-E69D-11D1-9AA9-00A0C99B12C5},1,68.46,,041.jpg
+44,FX,スレッショルド,50 %,{C3062BE8-E69D-11D1-9AA9-00A0C99B12C5},2,64.15,,041.jpg
+45,FX,スレッショルド,60 %,{C3062BE8-E69D-11D1-9AA9-00A0C99B12C5},3,67.32,,041.jpg
+46,FX,スレッショルド,75 %,{C3062BE8-E69D-11D1-9AA9-00A0C99B12C5},4,90.92,,041.jpg
+47,FX,ピンチ/パンチ,最大パンチ,{C8E20570-4059-4EDF-9CAE-EEF966DF3B19},0,19.24,,041.jpg
+48,FX,ピンチ/パンチ,標準パンチ,{C8E20570-4059-4EDF-9CAE-EEF966DF3B19},1,13.26,,041.jpg
+49,FX,ピンチ/パンチ,最大ピンチ,{C8E20570-4059-4EDF-9CAE-EEF966DF3B19},2,18.17,,041.jpg
+50,FX,ピンチ/パンチ,標準ピンチ,{C8E20570-4059-4EDF-9CAE-EEF966DF3B19},3,12.86,,041.jpg
+51,FX,ピンチ/パンチ,最大パンチ、ハーフ  スケール,{C8E20570-4059-4EDF-9CAE-EEF966DF3B19},4,19.25,,041.jpg
+52,FX,ピンチ/パンチ,最大ピンチ、ハーフ  スケール,{C8E20570-4059-4EDF-9CAE-EEF966DF3B19},5,18.17,,041.jpg
+53,FX,ピンチ/パンチ,なしにリセット,{C8E20570-4059-4EDF-9CAE-EEF966DF3B19},6,0, 昼の素材と差が小さい出力です。,041.jpg
+54,FX,フィルム エフェクト,なしにリセット,{D9A65BA3-0D06-11D2-9AAC-00A0C99B12C5},0,0.1, 昼の素材と差が小さい出力です。,041.jpg
+55,FX,フィルム エフェクト,非常に古いフィルム,{D9A65BA3-0D06-11D2-9AAC-00A0C99B12C5},1,61.32,,041.jpg
+56,FX,フィルム エフェクト,低品質のカラー フィルム,{D9A65BA3-0D06-11D2-9AAC-00A0C99B12C5},2,15.84,,041.jpg
+57,FX,フィルム エフェクト,1908 年頃,{D9A65BA3-0D06-11D2-9AAC-00A0C99B12C5},3,66.26,,041.jpg
+58,FX,フィルム エフェクト,1980 年頃,{D9A65BA3-0D06-11D2-9AAC-00A0C99B12C5},4,8.96,,041.jpg
+59,FX,ウェーブ,なしにリセット,{EC1A2314-0C38-11D2-9AAC-00A0C99B12C5},0,0.28, 昼の素材と差が小さい出力です。,041.jpg
+60,FX,ウェーブ,大,{EC1A2314-0C38-11D2-9AAC-00A0C99B12C5},1,20.95,,041.jpg
+61,FX,ウェーブ,メディア,{EC1A2314-0C38-11D2-9AAC-00A0C99B12C5},2,20.84,,061.jpg
+62,FX,ウェーブ,小,{EC1A2314-0C38-11D2-9AAC-00A0C99B12C5},3,14.21,,061.jpg
+63,FX,ウェーブ,垂直方向のみ,{EC1A2314-0C38-11D2-9AAC-00A0C99B12C5},4,11.39,,061.jpg
+64,FX,ウェーブ,水平方向のみ,{EC1A2314-0C38-11D2-9AAC-00A0C99B12C5},5,11.82,,061.jpg
+65,FX,変形,なしにリセット,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},0,0.08, 昼の素材と差が小さい出力です。,061.jpg
+66,FX,変形,水平方向に刈り取り,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},1,51.88,,061.jpg
+67,FX,変形,垂直方向に刈り取り,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},2,66.79,,061.jpg
+68,FX,変形,上をスクイーズ,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},3,76.1,,061.jpg
+69,FX,変形,下をスクイーズ,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},4,68.62,,061.jpg
+70,FX,変形,左をスクイーズ,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},5,71.74,,061.jpg
+71,FX,変形,右をスクイーズ,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},6,73.59,,061.jpg
+72,FX,変形,上を曲げる,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},7,40.73,,061.jpg
+73,FX,変形,下を曲げる,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},8,60.36,,061.jpg
+74,FX,変形,左を曲げる,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},9,55.28,,061.jpg
+75,FX,変形,右を曲げる,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},10,25.31,,061.jpg
+76,FX,変形,水平方向に曲げる,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},11,34.92,,061.jpg
+77,FX,変形,垂直方向に曲げる,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},12,51.28,,061.jpg
+78,FX,変形,水平方向に圧縮,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},13,74.34,,061.jpg
+79,FX,変形,垂直方向に圧縮,{F4205AB4-E8C1-468F-9AD2-4FEB8DF04538},14,78.84,,061.jpg
+80,FX,モーション ブラー,(デフォルト),{Svfx:com.magix:MotionBlur},0,0.15, 昼の素材と差が小さい出力です。,061.jpg
+81,FX,デュアルフィッシュアイスティッチ,(デフォルト),{Svfx:com.magix.ofx.vr.dual.stich},0,45.35,,081.jpg
+82,FX,360°手ブレ補正,(デフォルト),{Svfx:com.magix.ofx.vr.stabilization},0,0.44, 昼の素材と差が小さい出力です。,081.jpg
+83,FX,シーン回転,(デフォルト),{Svfx:com.magixsoftware:panorotation},0,0.7, 昼の素材と差が小さい出力です。,081.jpg
+84,FX,ノイズの追加,(デフォルト),{Svfx:com.vegascreativesoftware:addnoise},0,2.91, 昼の素材と差が小さい出力です。,081.jpg
+85,FX,ノイズの追加,中,{Svfx:com.vegascreativesoftware:addnoise},1,3.2,,081.jpg
+86,FX,ノイズの追加,粒状,{Svfx:com.vegascreativesoftware:addnoise},2,1.82, 昼の素材と差が小さい出力です。,081.jpg
+87,FX,ノイズの追加,極度,{Svfx:com.vegascreativesoftware:addnoise},3,29.69,,081.jpg
+88,FX,ノイズの追加,カラー,{Svfx:com.vegascreativesoftware:addnoise},4,8.87,,081.jpg
+89,FX,ノイズの追加,スクリーン,{Svfx:com.vegascreativesoftware:addnoise},5,1.53, 昼の素材と差が小さい出力です。,081.jpg
+90,FX,AutoLooks,(デフォルト),{Svfx:com.vegascreativesoftware:autolooks},0,0.14, 昼の素材と差が小さい出力です。,081.jpg
+91,FX,AutoLooks,Conception,{Svfx:com.vegascreativesoftware:autolooks},1,41.13,,081.jpg
+92,FX,AutoLooks,Crime City,{Svfx:com.vegascreativesoftware:autolooks},2,36.26,,081.jpg
+93,FX,AutoLooks,Grand Berlin Hotel,{Svfx:com.vegascreativesoftware:autolooks},3,22.48,,081.jpg
+94,FX,AutoLooks,Hug Club,{Svfx:com.vegascreativesoftware:autolooks},4,23.32,,081.jpg
+95,FX,AutoLooks,Losing Private Brian,{Svfx:com.vegascreativesoftware:autolooks},5,36.61,,081.jpg
+96,FX,AutoLooks,Modfather,{Svfx:com.vegascreativesoftware:autolooks},6,14.01,,081.jpg
+97,FX,AutoLooks,Nade Gunner,{Svfx:com.vegascreativesoftware:autolooks},7,29.56,,081.jpg
+98,FX,AutoLooks,Nemesis,{Svfx:com.vegascreativesoftware:autolooks},8,22.57,,081.jpg
+99,FX,AutoLooks,Pirates of the Atlantic,{Svfx:com.vegascreativesoftware:autolooks},9,37.76,,081.jpg
+100,FX,AutoLooks,The Tomb,{Svfx:com.vegascreativesoftware:autolooks},10,15.51,,081.jpg
+101,FX,AutoLooks,The Wobbit,{Svfx:com.vegascreativesoftware:autolooks},11,14.62,,101.jpg
+102,FX,AutoLooks,Winter is Coming,{Svfx:com.vegascreativesoftware:autolooks},12,29.06,,101.jpg
+103,FX,AutoLooks,90s Music Video,{Svfx:com.vegascreativesoftware:autolooks},13,13.77,,101.jpg
+104,FX,AutoLooks,Beer and Clothing in Las Vegas,{Svfx:com.vegascreativesoftware:autolooks},14,30.9,,101.jpg
+105,FX,AutoLooks,Dan's Labyrinth,{Svfx:com.vegascreativesoftware:autolooks},15,23.78,,101.jpg
+106,FX,AutoLooks,Incarnation,{Svfx:com.vegascreativesoftware:autolooks},16,23.3,,101.jpg
+107,FX,AutoLooks,Lutney Lope,{Svfx:com.vegascreativesoftware:autolooks},17,47.76,,101.jpg
+108,FX,AutoLooks,Muffelo 33,{Svfx:com.vegascreativesoftware:autolooks},18,13,,101.jpg
+109,FX,AutoLooks,Rad Jack 2015,{Svfx:com.vegascreativesoftware:autolooks},19,15.93,,101.jpg
+110,FX,AutoLooks,The Block,{Svfx:com.vegascreativesoftware:autolooks},20,13.82,,101.jpg
+111,FX,AutoLooks,The Book of Lie,{Svfx:com.vegascreativesoftware:autolooks},21,18.06,,101.jpg
+112,FX,AutoLooks,Urban Area,{Svfx:com.vegascreativesoftware:autolooks},22,7.89,,101.jpg
+113,FX,AutoLooks,Golden Field,{Svfx:com.vegascreativesoftware:autolooks},23,14.44,,101.jpg
+114,FX,AutoLooks,Teal and Orange (Version One),{Svfx:com.vegascreativesoftware:autolooks},24,26.42,,101.jpg
+115,FX,AutoLooks,Downtown,{Svfx:com.vegascreativesoftware:autolooks},25,14.56,,101.jpg
+116,FX,AutoLooks,Clean Film Look,{Svfx:com.vegascreativesoftware:autolooks},26,19.81,,101.jpg
+117,FX,AutoLooks,Feeling Blue,{Svfx:com.vegascreativesoftware:autolooks},27,26.26,,101.jpg
+118,FX,AutoLooks,Cinematic,{Svfx:com.vegascreativesoftware:autolooks},28,24.79,,101.jpg
+119,FX,AutoLooks,Spring Heat,{Svfx:com.vegascreativesoftware:autolooks},29,8.51,,101.jpg
+120,FX,AutoLooks,Old Poster,{Svfx:com.vegascreativesoftware:autolooks},30,17.3,,101.jpg
+121,FX,AutoLooks,Siberian Winter,{Svfx:com.vegascreativesoftware:autolooks},31,16.97,,121.jpg
+122,FX,AutoLooks,Film Print,{Svfx:com.vegascreativesoftware:autolooks},32,15.14,,121.jpg
+123,FX,AutoLooks,Swampy Place,{Svfx:com.vegascreativesoftware:autolooks},33,14.03,,121.jpg
+124,FX,AutoLooks,Summer Warmth,{Svfx:com.vegascreativesoftware:autolooks},34,19.8,,121.jpg
+125,FX,AutoLooks,Dusty Storm,{Svfx:com.vegascreativesoftware:autolooks},35,23.35,,121.jpg
+126,FX,AutoLooks,Numero Siete,{Svfx:com.vegascreativesoftware:autolooks},36,15.46,,121.jpg
+127,FX,AutoLooks,Teal and Orange (Version Two),{Svfx:com.vegascreativesoftware:autolooks},37,16.78,,121.jpg
+128,FX,AutoLooks,Ektar,{Svfx:com.vegascreativesoftware:autolooks},38,15.13,,121.jpg
+129,FX,AutoLooks,Blockbuster Movie,{Svfx:com.vegascreativesoftware:autolooks},39,14.11,,121.jpg
+130,FX,AutoLooks,Vintage Film Strip,{Svfx:com.vegascreativesoftware:autolooks},40,24.35,,121.jpg
+131,FX,AutoLooks,Atlantic Coast,{Svfx:com.vegascreativesoftware:autolooks},41,18.82,,121.jpg
+132,FX,モノクロ,(デフォルト),{Svfx:com.vegascreativesoftware:blackandwhite},0,38.4,,121.jpg
+133,FX,モノクロ,25% モノクロ,{Svfx:com.vegascreativesoftware:blackandwhite},1,9.51,,121.jpg
+134,FX,モノクロ,50% モノクロ,{Svfx:com.vegascreativesoftware:blackandwhite},2,19.12,,121.jpg
+135,FX,モノクロ,75% モノクロ,{Svfx:com.vegascreativesoftware:blackandwhite},3,28.73,,121.jpg
+136,FX,モノクロ,100% モノクロ,{Svfx:com.vegascreativesoftware:blackandwhite},4,38.4,,121.jpg
+137,FX,ブラックバーフィル,(デフォルト),{Svfx:com.vegascreativesoftware:blackbarfill},0,0, 昼の素材と差が小さい出力です。,121.jpg
+138,FX,ブラックバーフィル,前景 スケーリング済み,{Svfx:com.vegascreativesoftware:blackbarfill},1,14.19,,121.jpg
+139,FX,ブラックバーフィル,前景 左、影なし,{Svfx:com.vegascreativesoftware:blackbarfill},2,32.08,,121.jpg
+140,FX,ブラックバーフィル,前景 右、影なし,{Svfx:com.vegascreativesoftware:blackbarfill},3,40.05,,121.jpg
+141,FX,ブラックバーフィル,前景 影なし,{Svfx:com.vegascreativesoftware:blackbarfill},4,0, 昼の素材と差が小さい出力です。,141.jpg
+142,FX,ブラックバーフィル,前景 影最大,{Svfx:com.vegascreativesoftware:blackbarfill},5,0.1, 昼の素材と差が小さい出力です。,141.jpg
+143,FX,ブラックバーフィル,背景 ぼかしなし,{Svfx:com.vegascreativesoftware:blackbarfill},6,0.09, 昼の素材と差が小さい出力です。,141.jpg
+144,FX,ブラックバーフィル,背景 ぼかし最大,{Svfx:com.vegascreativesoftware:blackbarfill},7,0, 昼の素材と差が小さい出力です。,141.jpg
+145,FX,ブラックバーフィル,背景 最大スケール,{Svfx:com.vegascreativesoftware:blackbarfill},8,0.1, 昼の素材と差が小さい出力です。,141.jpg
+146,FX,黒の復元,(デフォルト),{Svfx:com.vegascreativesoftware:blackrestore},0,0.09, 昼の素材と差が小さい出力です。,141.jpg
+147,FX,黒の復元,ストリーミング,{Svfx:com.vegascreativesoftware:blackrestore},1,0, 昼の素材と差が小さい出力です。,141.jpg
+148,FX,境界,(デフォルト),{Svfx:com.vegascreativesoftware:border},0,0.1, 昼の素材と差が小さい出力です。,141.jpg
+149,FX,境界,ソフト エッジ,{Svfx:com.vegascreativesoftware:border},1,13.41,,141.jpg
+150,FX,境界,ベベル,{Svfx:com.vegascreativesoftware:border},2,12.35,,141.jpg
+151,FX,境界,白の単色境界,{Svfx:com.vegascreativesoftware:border},3,39.47,,141.jpg
+152,FX,境界,青の透明境界,{Svfx:com.vegascreativesoftware:border},4,17.48,,141.jpg
+153,FX,境界,ピラミッド,{Svfx:com.vegascreativesoftware:border},5,50.08,,141.jpg
+154,FX,明るさとコントラスト,(デフォルト),{Svfx:com.vegascreativesoftware:brightnessandcontrast},0,0, 昼の素材と差が小さい出力です。,141.jpg
+155,FX,明るさとコントラスト,より明るい,{Svfx:com.vegascreativesoftware:brightnessandcontrast},1,25.34,,141.jpg
+156,FX,明るさとコントラスト,非常に明るい,{Svfx:com.vegascreativesoftware:brightnessandcontrast},2,60.9,,141.jpg
+157,FX,明るさとコントラスト,より暗い,{Svfx:com.vegascreativesoftware:brightnessandcontrast},3,23.91,,141.jpg
+158,FX,明るさとコントラスト,非常に暗い,{Svfx:com.vegascreativesoftware:brightnessandcontrast},4,57.14,,141.jpg
+159,FX,明るさとコントラスト,より明るい、 コントラスト (強),{Svfx:com.vegascreativesoftware:brightnessandcontrast},5,42.28,,141.jpg
+160,FX,明るさとコントラスト,より明るい、 コントラスト (弱),{Svfx:com.vegascreativesoftware:brightnessandcontrast},6,32.33,,141.jpg
+161,FX,明るさとコントラスト,より暗い、コントラスト (強),{Svfx:com.vegascreativesoftware:brightnessandcontrast},7,38.96,,161.jpg
+162,FX,明るさとコントラスト,より暗い、コントラスト (弱),{Svfx:com.vegascreativesoftware:brightnessandcontrast},8,31.95,,161.jpg
+163,FX,明るさとコントラスト,フラット,{Svfx:com.vegascreativesoftware:brightnessandcontrast},9,25.4,,161.jpg
+164,FX,ブロードキャスト カラー,(デフォルト),{Svfx:com.vegascreativesoftware:broadcastcolors},0,0.1, 昼の素材と差が小さい出力です。,161.jpg
+165,FX,ブロードキャスト カラー,非厳密,{Svfx:com.vegascreativesoftware:broadcastcolors},1,0.37, 昼の素材と差が小さい出力です。,161.jpg
+166,FX,ブロードキャスト カラー,非厳密 - 7.5 設定,{Svfx:com.vegascreativesoftware:broadcastcolors},2,0.21, 昼の素材と差が小さい出力です。,161.jpg
+167,FX,ブロードキャスト カラー,コンサバティブ,{Svfx:com.vegascreativesoftware:broadcastcolors},3,0.6, 昼の素材と差が小さい出力です。,161.jpg
+168,FX,ブロードキャスト カラー,コンサバティブ - 7.5 設定,{Svfx:com.vegascreativesoftware:broadcastcolors},4,0.52, 昼の素材と差が小さい出力です。,161.jpg
+169,FX,ブロードキャスト カラー,コンサバティブ (強),{Svfx:com.vegascreativesoftware:broadcastcolors},5,1.29, 昼の素材と差が小さい出力です。,161.jpg
+170,FX,ブロードキャスト カラー,コンサバティブ (強) - 7.5 設定,{Svfx:com.vegascreativesoftware:broadcastcolors},6,1.31, 昼の素材と差が小さい出力です。,161.jpg
+171,FX,バンプ マップ,(デフォルト),{Svfx:com.vegascreativesoftware:bumpmapfilter},0,27.61,,161.jpg
+172,FX,バンプ マップ,上向きスポットライト  (フラット),{Svfx:com.vegascreativesoftware:bumpmapfilter},1,72.53,,161.jpg
+173,FX,バンプ マップ,左下スポットライト,{Svfx:com.vegascreativesoftware:bumpmapfilter},2,48,,161.jpg
+174,FX,バンプ マップ,右上グロー,{Svfx:com.vegascreativesoftware:bumpmapfilter},3,60.5,,161.jpg
+175,FX,ベジェマスキング,(デフォルト),{Svfx:com.vegascreativesoftware:bzmasking},0,91.29,,161.jpg
+176,FX,ベジェマスキング,サークル,{Svfx:com.vegascreativesoftware:bzmasking},1,108.08,,161.jpg
+177,FX,ベジェマスキング,正方形,{Svfx:com.vegascreativesoftware:bzmasking},2,103.31,,161.jpg
+178,FX,ベジェマスキング,ひし形,{Svfx:com.vegascreativesoftware:bzmasking},3,113.89,,161.jpg
+179,FX,チャンネル ブレンド,(デフォルト),{Svfx:com.vegascreativesoftware:channelblend},0,0, 昼の素材と差が小さい出力です。,161.jpg
+180,FX,チャンネル ブレンド,グレースケール,{Svfx:com.vegascreativesoftware:channelblend},1,38.4,,161.jpg
+181,FX,チャンネル ブレンド,赤を配る,{Svfx:com.vegascreativesoftware:channelblend},2,58.52,,181.jpg
+182,FX,チャンネル ブレンド,緑を配る,{Svfx:com.vegascreativesoftware:channelblend},3,34.45,,181.jpg
+183,FX,チャンネル ブレンド,青を配る,{Svfx:com.vegascreativesoftware:channelblend},4,45.39,,181.jpg
+184,FX,チャンネル ブレンド,レッドチャンネルのみ,{Svfx:com.vegascreativesoftware:channelblend},5,126.28,,181.jpg
+185,FX,チャンネル ブレンド,グリーンチャンネルのみ,{Svfx:com.vegascreativesoftware:channelblend},6,85.75,,181.jpg
+186,FX,チャンネル ブレンド,青チャンネルのみ,{Svfx:com.vegascreativesoftware:channelblend},7,78.9,,181.jpg
+187,FX,チャンネル ブレンド,RGBA -> BGRA,{Svfx:com.vegascreativesoftware:channelblend},8,67.38,,181.jpg
+188,FX,クロマ ブラー,(デフォルト),{Svfx:com.vegascreativesoftware:chromablur},0,0.37, 昼の素材と差が小さい出力です。,181.jpg
+189,FX,クロマ ブラー,低ブラー,{Svfx:com.vegascreativesoftware:chromablur},1,0.35, 昼の素材と差が小さい出力です。,181.jpg
+190,FX,クロマ ブラー,標準ブラー,{Svfx:com.vegascreativesoftware:chromablur},2,0.35, 昼の素材と差が小さい出力です。,181.jpg
+191,FX,クロマ ブラー,最大ブラー,{Svfx:com.vegascreativesoftware:chromablur},3,0.37, 昼の素材と差が小さい出力です。,181.jpg
+192,FX,クロマ キーヤー,(デフォルト),{Svfx:com.vegascreativesoftware:chromakeyer},0,55.03,,181.jpg
+193,FX,クロマ キーヤー,ブルー スクリーン,{Svfx:com.vegascreativesoftware:chromakeyer},1,55.03,,181.jpg
+194,FX,クロマ キーヤー,グリーン スクリーン,{Svfx:com.vegascreativesoftware:chromakeyer},2,38.06,,181.jpg
+195,FX,クロマ キーヤー,ピュア レッド  スクリーン,{Svfx:com.vegascreativesoftware:chromakeyer},3,3.62,,181.jpg
+196,FX,クロマ キーヤー,ピュア グリーン  スクリーン,{Svfx:com.vegascreativesoftware:chromakeyer},4,27.48,,181.jpg
+197,FX,クロマ キーヤー,ピュア ブルー  スクリーン,{Svfx:com.vegascreativesoftware:chromakeyer},5,29.96,,181.jpg
+198,FX,カラー バランス,(デフォルト),{Svfx:com.vegascreativesoftware:colorbalance},0,0, 昼の素材と差が小さい出力です。,181.jpg
+199,FX,カラー バランス,赤の中間色,{Svfx:com.vegascreativesoftware:colorbalance},1,14.92,,181.jpg
+200,FX,カラー バランス,緑の中間色,{Svfx:com.vegascreativesoftware:colorbalance},2,15.09,,181.jpg
+201,FX,カラー バランス,青の中間色,{Svfx:com.vegascreativesoftware:colorbalance},3,15.12,,201.jpg
+202,FX,カラー バランス,赤のハイライト,{Svfx:com.vegascreativesoftware:colorbalance},4,11.82,,201.jpg
+203,FX,カラー バランス,緑のハイライト,{Svfx:com.vegascreativesoftware:colorbalance},5,11.97,,201.jpg
+204,FX,カラー バランス,青のハイライト,{Svfx:com.vegascreativesoftware:colorbalance},6,12.09,,201.jpg
+205,FX,色補正,(デフォルト),{Svfx:com.vegascreativesoftware:colorcorrector},0,0, 昼の素材と差が小さい出力です。,201.jpg
+206,FX,色補正,赤の中間色,{Svfx:com.vegascreativesoftware:colorcorrector},1,15.09,,201.jpg
+207,FX,色補正,緑の中間色,{Svfx:com.vegascreativesoftware:colorcorrector},2,19.56,,201.jpg
+208,FX,色補正,青の中間色,{Svfx:com.vegascreativesoftware:colorcorrector},3,18.42,,201.jpg
+209,FX,色補正,赤のハイライト,{Svfx:com.vegascreativesoftware:colorcorrector},4,5.03,,201.jpg
+210,FX,色補正,緑のハイライト,{Svfx:com.vegascreativesoftware:colorcorrector},5,6.94,,201.jpg
+211,FX,色補正,青のハイライト,{Svfx:com.vegascreativesoftware:colorcorrector},6,6.52,,201.jpg
+212,FX,色補正,黄色みの削除,{Svfx:com.vegascreativesoftware:colorcorrector},7,16.92,,201.jpg
+213,FX,色補正 (セカンダリ),(デフォルト),{Svfx:com.vegascreativesoftware:colorcorrectorsecondary},0,0.08, 昼の素材と差が小さい出力です。,201.jpg
+214,FX,色補正 (セカンダリ),反転色,{Svfx:com.vegascreativesoftware:colorcorrectorsecondary},1,78.23,,201.jpg
+215,FX,色補正 (セカンダリ),赤以外の彩度を減らす,{Svfx:com.vegascreativesoftware:colorcorrectorsecondary},2,37.04,,201.jpg
+216,FX,色補正 (セカンダリ),高い彩度を減らす,{Svfx:com.vegascreativesoftware:colorcorrectorsecondary},3,7.21,,201.jpg
+217,FX,色補正 (セカンダリ),中間色をブースト,{Svfx:com.vegascreativesoftware:colorcorrectorsecondary},4,11.56,,201.jpg
+218,FX,色補正 (セカンダリ),中間色を濃くする,{Svfx:com.vegascreativesoftware:colorcorrectorsecondary},5,13.27,,201.jpg
+219,FX,色補正 (セカンダリ),緑の彩度を高める,{Svfx:com.vegascreativesoftware:colorcorrectorsecondary},6,0.42, 昼の素材と差が小さい出力です。,201.jpg
+220,FX,カラー曲線,(デフォルト),{Svfx:com.vegascreativesoftware:colorcurves},0,0.09, 昼の素材と差が小さい出力です。,201.jpg
+221,FX,カラー曲線,暖色,{Svfx:com.vegascreativesoftware:colorcurves},1,10.9,,221.jpg
+222,FX,カラー曲線,寒色,{Svfx:com.vegascreativesoftware:colorcurves},2,11.34,,221.jpg
+223,FX,カラー曲線,コントラストを下げる,{Svfx:com.vegascreativesoftware:colorcurves},3,16.78,,221.jpg
+224,FX,カラー曲線,コントラストを上げる,{Svfx:com.vegascreativesoftware:colorcurves},4,24.4,,221.jpg
+225,FX,カラー曲線,輝度を上げる,{Svfx:com.vegascreativesoftware:colorcurves},5,16.86,,221.jpg
+226,FX,カラー曲線,シャドウのハイライト,{Svfx:com.vegascreativesoftware:colorcurves},6,6.09,,221.jpg
+227,FX,カラー曲線,黄色の濃淡,{Svfx:com.vegascreativesoftware:colorcurves},7,16.26,,221.jpg
+228,FX,カラー曲線,暗黒,{Svfx:com.vegascreativesoftware:colorcurves},8,81.29,,221.jpg
+229,FX,カラー曲線,赤外線,{Svfx:com.vegascreativesoftware:colorcurves},9,69.16,,221.jpg
+230,FX,カラー曲線,ネガティブ シャドウ,{Svfx:com.vegascreativesoftware:colorcurves},10,15.04,,221.jpg
+231,FX,カラー曲線,青および黄,{Svfx:com.vegascreativesoftware:colorcurves},11,31.82,,221.jpg
+232,FX,カラーグレーディング,(デフォルト),{Svfx:com.vegascreativesoftware:colorgrading},0,0.08, 昼の素材と差が小さい出力です。,221.jpg
+233,FX,カラー マッチング,(デフォルト),{Svfx:com.vegascreativesoftware:colormatch},0,0.09, 昼の素材と差が小さい出力です。,221.jpg
+234,FX,カラー マッチング,パステル,{Svfx:com.vegascreativesoftware:colormatch},1,0, 昼の素材と差が小さい出力です。,221.jpg
+235,FX,カラー マッチング,都心部,{Svfx:com.vegascreativesoftware:colormatch},2,0.1, 昼の素材と差が小さい出力です。,221.jpg
+236,FX,カラー マッチング,ノワール,{Svfx:com.vegascreativesoftware:colormatch},3,0.09, 昼の素材と差が小さい出力です。,221.jpg
+237,FX,カラー マッチング,夜空,{Svfx:com.vegascreativesoftware:colormatch},4,0, 昼の素材と差が小さい出力です。,221.jpg
+238,FX,カラー マッチング,日の出,{Svfx:com.vegascreativesoftware:colormatch},5,0.1, 昼の素材と差が小さい出力です。,221.jpg
+239,FX,カラー マッチング,南太平洋の夕暮れ,{Svfx:com.vegascreativesoftware:colormatch},6,0.09, 昼の素材と差が小さい出力です。,221.jpg
+240,FX,カラー マッチング,コガモとオレンジ,{Svfx:com.vegascreativesoftware:colormatch},7,0, 昼の素材と差が小さい出力です。,221.jpg
+241,FX,コンボリューション カーネル,(デフォルト),{Svfx:com.vegascreativesoftware:convolutionkernel},0,0.1, 昼の素材と差が小さい出力です。,241.jpg
+242,FX,コンボリューション カーネル,ブラー,{Svfx:com.vegascreativesoftware:convolutionkernel},1,0.13, 昼の素材と差が小さい出力です。,241.jpg
+243,FX,コンボリューション カーネル,エンボス,{Svfx:com.vegascreativesoftware:convolutionkernel},2,50.9,,241.jpg
+244,FX,コンボリューション カーネル,バンプ,{Svfx:com.vegascreativesoftware:convolutionkernel},3,14.35,,241.jpg
+245,FX,コンボリューション カーネル,エッジの検索,{Svfx:com.vegascreativesoftware:convolutionkernel},4,119.96,,241.jpg
+246,FX,コンボリューション カーネル,エッジをシャープにする,{Svfx:com.vegascreativesoftware:convolutionkernel},5,0.94, 昼の素材と差が小さい出力です。,241.jpg
+247,FX,コンボリューション カーネル,シャープにする,{Svfx:com.vegascreativesoftware:convolutionkernel},6,0.35, 昼の素材と差が小さい出力です。,241.jpg
+248,FX,クッキー カッター,(デフォルト),{Svfx:com.vegascreativesoftware:cookiecutter},0,65.94,,241.jpg
+249,FX,クッキー カッター,円形、中心,{Svfx:com.vegascreativesoftware:cookiecutter},1,85.8,,241.jpg
+250,FX,クッキー カッター,正方形、中心、 白色境界,{Svfx:com.vegascreativesoftware:cookiecutter},2,97.65,,241.jpg
+251,FX,クッキー カッター,ひし形、中心、ブラー,{Svfx:com.vegascreativesoftware:cookiecutter},3,80.61,,241.jpg
+252,FX,クッキー カッター,円形切り取り、中心、 ブラー,{Svfx:com.vegascreativesoftware:cookiecutter},4,58.03,,241.jpg
+253,FX,クッキー カッター,2 つの長方形,{Svfx:com.vegascreativesoftware:cookiecutter},5,102.16,,241.jpg
+254,FX,クッキー カッター,三角形切り取り、 青色境界,{Svfx:com.vegascreativesoftware:cookiecutter},6,13.95,,241.jpg
+255,FX,クッキー カッター,正方形、左上、境界,{Svfx:com.vegascreativesoftware:cookiecutter},7,108.4,,241.jpg
+256,FX,クッキー カッター,ひし形切り取り、 右下,{Svfx:com.vegascreativesoftware:cookiecutter},8,23.22,,241.jpg
+257,FX,クッキー カッター,左上縦方向,{Svfx:com.vegascreativesoftware:cookiecutter},9,110.07,,241.jpg
+258,FX,クッキー カッター,イエロー グロー 縦方向,{Svfx:com.vegascreativesoftware:cookiecutter},10,108.94,,241.jpg
+259,FX,クッキー カッター,ポップアップ、右下,{Svfx:com.vegascreativesoftware:cookiecutter},11,110.65,,241.jpg
+260,FX,クッキー カッター,ピクチャインピクチャ,{Svfx:com.vegascreativesoftware:cookiecutter},12,107.69,,241.jpg
+261,FX,クッキー カッター,暖炉,{Svfx:com.vegascreativesoftware:cookiecutter},13,27.95,,261.jpg
+262,FX,クッキー カッター,○×ゲーム,{Svfx:com.vegascreativesoftware:cookiecutter},14,53.05,,261.jpg
+263,FX,クロップ,(デフォルト),{Svfx:com.vegascreativesoftware:crop},0,0.07, 昼の素材と差が小さい出力です。,261.jpg
+264,FX,クロップ,左半分、角度なし、不透明,{Svfx:com.vegascreativesoftware:crop},1,60.84,,261.jpg
+265,FX,クロップ,右半分、角度なし、不透明,{Svfx:com.vegascreativesoftware:crop},2,63.39,,261.jpg
+266,FX,クロップ,上半分、角度なし、不透明,{Svfx:com.vegascreativesoftware:crop},3,73.04,,261.jpg
+267,FX,クロップ,下半分、角度なし、不透明,{Svfx:com.vegascreativesoftware:crop},4,51.09,,261.jpg
+268,FX,デフォーカス,(デフォルト),{Svfx:com.vegascreativesoftware:defocusvelvetmatter},0,17.59,,261.jpg
+269,FX,デフォーカス,円、標準ブルーム,{Svfx:com.vegascreativesoftware:defocusvelvetmatter},1,11.15,,261.jpg
+270,FX,デフォーカス,六角形,{Svfx:com.vegascreativesoftware:defocusvelvetmatter},2,16.15,,261.jpg
+271,FX,デフォーカス,外輪を表示,{Svfx:com.vegascreativesoftware:defocusvelvetmatter},3,11.61,,261.jpg
+272,FX,フィル ライト,(デフォルト),{Svfx:com.vegascreativesoftware:filllightvelvetmatter},0,11.96,,261.jpg
+273,FX,フィル ライト,標準,{Svfx:com.vegascreativesoftware:filllightvelvetmatter},1,11.96,,261.jpg
+274,FX,フィル ライト,強、暖色,{Svfx:com.vegascreativesoftware:filllightvelvetmatter},2,15.73,,261.jpg
+275,FX,ガウス ブラー,(デフォルト),{Svfx:com.vegascreativesoftware:gaussianblur},0,8.95,,261.jpg
+276,FX,ガウス ブラー,標準ブラー,{Svfx:com.vegascreativesoftware:gaussianblur},1,8.52,,261.jpg
+277,FX,ガウス ブラー,低ブラー,{Svfx:com.vegascreativesoftware:gaussianblur},2,0.8, 昼の素材と差が小さい出力です。,261.jpg
+278,FX,ガウス ブラー,高ブラー,{Svfx:com.vegascreativesoftware:gaussianblur},3,21.37,,261.jpg
+279,FX,ガウス ブラー,ソフトにする,{Svfx:com.vegascreativesoftware:gaussianblur},4,2.21, 昼の素材と差が小さい出力です。,261.jpg
+280,FX,ガウス ブラー,イエロー グロウ,{Svfx:com.vegascreativesoftware:gaussianblur},5,0.72, 昼の素材と差が小さい出力です。,261.jpg
+281,FX,グロー,(デフォルト),{Svfx:com.vegascreativesoftware:glow},0,0.08, 昼の素材と差が小さい出力です。,281.jpg
+282,FX,グロー,ホワイト ソフト グロウ,{Svfx:com.vegascreativesoftware:glow},1,67.06,,281.jpg
+283,FX,グロー,ホワイト インテンス グロウ,{Svfx:com.vegascreativesoftware:glow},2,119.85,,281.jpg
+284,FX,グロー,ホワイト ハイライト,{Svfx:com.vegascreativesoftware:glow},3,35.39,,281.jpg
+285,FX,グロー,レッド グロウ,{Svfx:com.vegascreativesoftware:glow},4,43.05,,281.jpg
+286,FX,グロー,ブルー グロー (全体),{Svfx:com.vegascreativesoftware:glow},5,49.48,,281.jpg
+287,FX,グロー,グリーン ハイライト  (明るい部分),{Svfx:com.vegascreativesoftware:glow},6,0.6, 昼の素材と差が小さい出力です。,281.jpg
+288,FX,HSL 調整,(デフォルト),{Svfx:com.vegascreativesoftware:hsladjust},0,0.1, 昼の素材と差が小さい出力です。,281.jpg
+289,FX,HSL 調整,彩度を減らす,{Svfx:com.vegascreativesoftware:hsladjust},1,40.71,,281.jpg
+290,FX,HSL 調整,反転色,{Svfx:com.vegascreativesoftware:hsladjust},2,81.55,,281.jpg
+291,FX,HSL 調整,彩度 (最大),{Svfx:com.vegascreativesoftware:hsladjust},3,32.74,,281.jpg
+292,FX,HSL 調整,彩度 (ハーフ),{Svfx:com.vegascreativesoftware:hsladjust},4,20.31,,281.jpg
+293,FX,HSL 調整,彩度と輝度ブースト,{Svfx:com.vegascreativesoftware:hsladjust},5,33.52,,281.jpg
+294,FX,反転,(デフォルト),{Svfx:com.vegascreativesoftware:invert},0,101.7,,281.jpg
+295,FX,反転,60% 反転,{Svfx:com.vegascreativesoftware:invert},1,61.12,,281.jpg
+296,FX,反転,75% 反転,{Svfx:com.vegascreativesoftware:invert},2,76.34,,281.jpg
+297,FX,反転,100% 反転,{Svfx:com.vegascreativesoftware:invert},3,101.69,,281.jpg
+298,FX,LAB 調整,(デフォルト),{Svfx:com.vegascreativesoftware:labadjust},0,0, 昼の素材と差が小さい出力です。,281.jpg
+299,FX,LAB 調整,より軽く,{Svfx:com.vegascreativesoftware:labadjust},1,15.24,,281.jpg
+300,FX,LAB 調整,より暗い,{Svfx:com.vegascreativesoftware:labadjust},2,15.78,,281.jpg
+301,FX,LAB 調整,より赤く,{Svfx:com.vegascreativesoftware:labadjust},3,21.72,,301.jpg
+302,FX,LAB 調整,より緑に,{Svfx:com.vegascreativesoftware:labadjust},4,19.64,,301.jpg
+303,FX,LAB 調整,より黄色に,{Svfx:com.vegascreativesoftware:labadjust},5,23.39,,301.jpg
+304,FX,LAB 調整,より青く,{Svfx:com.vegascreativesoftware:labadjust},6,25.73,,301.jpg
+305,FX,LAB 調整,明度の逆転,{Svfx:com.vegascreativesoftware:labadjust},7,72.78,,301.jpg
+306,FX,LAB 調整,彩度 (ハーフ),{Svfx:com.vegascreativesoftware:labadjust},8,20.91,,301.jpg
+307,FX,LAB 調整,彩度を減らす,{Svfx:com.vegascreativesoftware:labadjust},9,36.8,,301.jpg
+308,FX,レイヤー次元,(デフォルト),{Svfx:com.vegascreativesoftware:layerdimensionality},0,0.07, 昼の素材と差が小さい出力です。,301.jpg
+309,FX,レイヤー次元,暗いインナー グロー付きドロップ シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},1,0, 昼の素材と差が小さい出力です。,301.jpg
+310,FX,レイヤー次元,ダウン ライト付きドロップ シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},2,0.1, 昼の素材と差が小さい出力です。,301.jpg
+311,FX,レイヤー次元,エンボス付きドロップ シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},3,0.09, 昼の素材と差が小さい出力です。,301.jpg
+312,FX,レイヤー次元,上方ライト付きドロップ シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},4,0, 昼の素材と差が小さい出力です。,301.jpg
+313,FX,レイヤー次元,微妙な不透明度のドロップ シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},5,0.1, 昼の素材と差が小さい出力です。,301.jpg
+314,FX,レイヤー次元,上ライト付きドロップ シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},6,0.09, 昼の素材と差が小さい出力です。,301.jpg
+315,FX,レイヤー次元,左上ライト付きドロップ シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},7,0, 昼の素材と差が小さい出力です。,301.jpg
+316,FX,レイヤー次元,エッジ グロー青,{Svfx:com.vegascreativesoftware:layerdimensionality},8,0.1, 昼の素材と差が小さい出力です。,301.jpg
+317,FX,レイヤー次元,インナー シャドー付きエッジ グロー,{Svfx:com.vegascreativesoftware:layerdimensionality},9,0.09, 昼の素材と差が小さい出力です。,301.jpg
+318,FX,レイヤー次元,エンボス強,{Svfx:com.vegascreativesoftware:layerdimensionality},10,0, 昼の素材と差が小さい出力です。,301.jpg
+319,FX,レイヤー次元,エンボス微小,{Svfx:com.vegascreativesoftware:layerdimensionality},11,0.1, 昼の素材と差が小さい出力です。,301.jpg
+320,FX,レイヤー次元,右上ライト付きインナー シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},12,0.09, 昼の素材と差が小さい出力です。,301.jpg
+321,FX,レイヤー次元,左下ライト付きインナー シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},13,0, 昼の素材と差が小さい出力です。,321.jpg
+322,FX,レイヤー次元,エッジ グロー付きインナー シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},14,0.1, 昼の素材と差が小さい出力です。,321.jpg
+323,FX,レイヤー次元,アウター グロー付きインナー シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},15,0.09, 昼の素材と差が小さい出力です。,321.jpg
+324,FX,レイヤー次元,ストローク付きインナー シャドー,{Svfx:com.vegascreativesoftware:layerdimensionality},16,0, 昼の素材と差が小さい出力です。,321.jpg
+325,FX,レイヤー次元,ドロップ シャドー付きアウター グロー,{Svfx:com.vegascreativesoftware:layerdimensionality},17,0.1, 昼の素材と差が小さい出力です。,321.jpg
+326,FX,レイヤー次元,エンボス付きアウター グロー,{Svfx:com.vegascreativesoftware:layerdimensionality},18,0.09, 昼の素材と差が小さい出力です。,321.jpg
+327,FX,レンズ フレア,(デフォルト),{Svfx:com.vegascreativesoftware:lensflare},0,0, 昼の素材と差が小さい出力です。,321.jpg
+328,FX,レンズ フレア,35mm レンズ,{Svfx:com.vegascreativesoftware:lensflare},1,5.96,,321.jpg
+329,FX,レンズ フレア,105mm プライム レンズ,{Svfx:com.vegascreativesoftware:lensflare},2,6.79,,321.jpg
+330,FX,レンズ フレア,70～300mm  ズーム レンズ,{Svfx:com.vegascreativesoftware:lensflare},3,5.44,,321.jpg
+331,FX,レンズ フレア,標準レンズ,{Svfx:com.vegascreativesoftware:lensflare},4,6.94,,321.jpg
+332,FX,レンズ フレア,サンバースト エフェクト,{Svfx:com.vegascreativesoftware:lensflare},5,12.23,,321.jpg
+333,FX,レベル,(デフォルト),{Svfx:com.vegascreativesoftware:levels},0,0, 昼の素材と差が小さい出力です。,321.jpg
+334,FX,レベル,明るくする,{Svfx:com.vegascreativesoftware:levels},1,45.88,,321.jpg
+335,FX,レベル,比較 (暗),{Svfx:com.vegascreativesoftware:levels},2,41.59,,321.jpg
+336,FX,レベル,ガンマを上げる,{Svfx:com.vegascreativesoftware:levels},3,39.28,,321.jpg
+337,FX,レベル,ガンマを下げる,{Svfx:com.vegascreativesoftware:levels},4,21.82,,321.jpg
+338,FX,レベル,スタジオ RGB から コンピュータ RGB へ,{Svfx:com.vegascreativesoftware:levels},5,7.83,,321.jpg
+339,FX,レベル,コンピュータ RGB から スタジオ RGB へ,{Svfx:com.vegascreativesoftware:levels},6,7.48,,321.jpg
+340,FX,リニア ブラー,(デフォルト),{Svfx:com.vegascreativesoftware:linearblur},0,0.1, 昼の素材と差が小さい出力です。,321.jpg
+341,FX,リニア ブラー,水平方向 (低),{Svfx:com.vegascreativesoftware:linearblur},1,3.85,,341.jpg
+342,FX,リニア ブラー,垂直方向 (低),{Svfx:com.vegascreativesoftware:linearblur},2,4.83,,341.jpg
+343,FX,リニア ブラー,水平方向 (標準),{Svfx:com.vegascreativesoftware:linearblur},3,7.28,,341.jpg
+344,FX,リニア ブラー,垂直方向 (高),{Svfx:com.vegascreativesoftware:linearblur},4,18.35,,341.jpg
+345,FX,リニア ブラー,45 度,{Svfx:com.vegascreativesoftware:linearblur},5,9.31,,341.jpg
+346,FX,リニア ブラー,30 度 (低),{Svfx:com.vegascreativesoftware:linearblur},6,4.17,,341.jpg
+347,FX,リニア ブラー,60 度 (高),{Svfx:com.vegascreativesoftware:linearblur},7,17.62,,341.jpg
+348,FX,LUT フィルタ,(デフォルト),{Svfx:com.vegascreativesoftware:lutfilter},0,0, 昼の素材と差が小さい出力です。,341.jpg
+349,FX,マスク ジェネレータ,(デフォルト),{Svfx:com.vegascreativesoftware:maskgenerator},0,38.4,,341.jpg
+350,FX,マスク ジェネレータ,輝度マスク,{Svfx:com.vegascreativesoftware:maskgenerator},1,38.4,,341.jpg
+351,FX,マスク ジェネレータ,レッド チャンネル マスク,{Svfx:com.vegascreativesoftware:maskgenerator},2,58.52,,341.jpg
+352,FX,マスク ジェネレータ,グリーン チャンネル マスク,{Svfx:com.vegascreativesoftware:maskgenerator},3,34.45,,341.jpg
+353,FX,マスク ジェネレータ,ブルー チャンネル マスク,{Svfx:com.vegascreativesoftware:maskgenerator},4,45.39,,341.jpg
+354,FX,マスク ジェネレータ,アルファ マスク,{Svfx:com.vegascreativesoftware:maskgenerator},5,128.93,,341.jpg
+355,FX,中央値,(デフォルト),{Svfx:com.vegascreativesoftware:median},0,1.2, 昼の素材と差が小さい出力です。,341.jpg
+356,FX,中央値,25%,{Svfx:com.vegascreativesoftware:median},1,1.99, 昼の素材と差が小さい出力です。,341.jpg
+357,FX,中央値,50 %,{Svfx:com.vegascreativesoftware:median},2,4.37,,341.jpg
+358,FX,中央値,75 %,{Svfx:com.vegascreativesoftware:median},3,7.13,,341.jpg
+359,FX,中央値,ライト ノイズ除去,{Svfx:com.vegascreativesoftware:median},4,0.65, 昼の素材と差が小さい出力です。,341.jpg
+360,FX,中央値,ラウンド 50 %,{Svfx:com.vegascreativesoftware:median},5,3.55,,341.jpg
+361,FX,中央値,ラウンド ノイズ除去,{Svfx:com.vegascreativesoftware:median},6,0.31, 昼の素材と差が小さい出力です。,361.jpg
+362,FX,中央値,ラウンド高 (水平方向),{Svfx:com.vegascreativesoftware:median},7,4.23,,361.jpg
+363,FX,中央値,ラウンド最大,{Svfx:com.vegascreativesoftware:median},8,38.45,,361.jpg
+364,FX,最小と最大,(デフォルト),{Svfx:com.vegascreativesoftware:minandmax},0,12.7,,361.jpg
+365,FX,最小と最大,最小 50 %,{Svfx:com.vegascreativesoftware:minandmax},1,35,,361.jpg
+366,FX,最小と最大,最大 50 %,{Svfx:com.vegascreativesoftware:minandmax},2,42.01,,361.jpg
+367,FX,ミラー,(デフォルト),{Svfx:com.vegascreativesoftware:mirror},0,27.12,,361.jpg
+368,FX,ミラー,上を反射,{Svfx:com.vegascreativesoftware:mirror},1,27.13,,361.jpg
+369,FX,ミラー,下を反射,{Svfx:com.vegascreativesoftware:mirror},2,27.07,,361.jpg
+370,FX,ミラー,左を反射,{Svfx:com.vegascreativesoftware:mirror},3,11.76,,361.jpg
+371,FX,ミラー,右を反射,{Svfx:com.vegascreativesoftware:mirror},4,11.8,,361.jpg
+372,FX,ミラー,左上に反射,{Svfx:com.vegascreativesoftware:mirror},5,22.16,,361.jpg
+373,FX,ミラー,右上に反射,{Svfx:com.vegascreativesoftware:mirror},6,20.15,,361.jpg
+374,FX,ミラー,左下に反射,{Svfx:com.vegascreativesoftware:mirror},7,19.8,,361.jpg
+375,FX,ミラー,右下に反射,{Svfx:com.vegascreativesoftware:mirror},8,18.18,,361.jpg
+376,FX,ニュースプリント,(デフォルト),{Svfx:com.vegascreativesoftware:newsprint},0,0.08, 昼の素材と差が小さい出力です。,361.jpg
+377,FX,ニュースプリント,新聞紙,{Svfx:com.vegascreativesoftware:newsprint},1,49.31,,361.jpg
+378,FX,ニュースプリント,カラー印刷,{Svfx:com.vegascreativesoftware:newsprint},2,67.28,,361.jpg
+379,FX,ニュースプリント,オフセット印刷,{Svfx:com.vegascreativesoftware:newsprint},3,85.13,,361.jpg
+380,FX,ニュースプリント,新聞紙 (ズーム),{Svfx:com.vegascreativesoftware:newsprint},4,72.4,,361.jpg
+381,FX,ニュースプリント,カラー印刷 (ズーム),{Svfx:com.vegascreativesoftware:newsprint},5,86.03,,381.jpg
+382,FX,ニュースプリント,オフセット印刷 (ズーム),{Svfx:com.vegascreativesoftware:newsprint},6,86.94,,381.jpg
+383,FX,オフセットとラップ,(デフォルト),{Svfx:com.vegascreativesoftware:offset},0,0, 昼の素材と差が小さい出力です。,381.jpg
+384,FX,ピクチャ・イン・ピクチャ,(デフォルト),{Svfx:com.vegascreativesoftware:pictureinpicture},0,104.16,,381.jpg
+385,FX,ピクチャ・イン・ピクチャ,左上、サイズ固定、アングルなし、不透明,{Svfx:com.vegascreativesoftware:pictureinpicture},1,114.98,,381.jpg
+386,FX,ピクチャ・イン・ピクチャ,右上、サイズ固定、アングルなし、不透明,{Svfx:com.vegascreativesoftware:pictureinpicture},2,111.57,,381.jpg
+387,FX,ピクチャ・イン・ピクチャ,左下、サイズ固定、アングルなし、不透明,{Svfx:com.vegascreativesoftware:pictureinpicture},3,116.65,,381.jpg
+388,FX,ピクチャ・イン・ピクチャ,右下、サイズ固定、アングルなし、不透明,{Svfx:com.vegascreativesoftware:pictureinpicture},4,116.81,,381.jpg
+389,FX,ピクチャ・イン・ピクチャ,左中央、サイズ固定、アングルなし、透明,{Svfx:com.vegascreativesoftware:pictureinpicture},5,111.55,,381.jpg
+390,FX,ピクセレート,(デフォルト),{Svfx:com.vegascreativesoftware:pixelate},0,0, 昼の素材と差が小さい出力です。,381.jpg
+391,FX,ピクセレート,小,{Svfx:com.vegascreativesoftware:pixelate},1,0.21, 昼の素材と差が小さい出力です。,381.jpg
+392,FX,ピクセレート,中,{Svfx:com.vegascreativesoftware:pixelate},2,0.3, 昼の素材と差が小さい出力です。,381.jpg
+393,FX,ピクセレート,大,{Svfx:com.vegascreativesoftware:pixelate},3,0.67, 昼の素材と差が小さい出力です。,381.jpg
+394,FX,ピクセレート,標準 (水平方向),{Svfx:com.vegascreativesoftware:pixelate},4,0.15, 昼の素材と差が小さい出力です。,381.jpg
+395,FX,ピクセレート,標準 (垂直方向),{Svfx:com.vegascreativesoftware:pixelate},5,0.23, 昼の素材と差が小さい出力です。,381.jpg
+396,FX,クイック ブラー,(デフォルト),{Svfx:com.vegascreativesoftware:quickblur},0,0, 昼の素材と差が小さい出力です。,381.jpg
+397,FX,放射状ブラー,(デフォルト),{Svfx:com.vegascreativesoftware:radialblur},0,0.1, 昼の素材と差が小さい出力です。,381.jpg
+398,FX,放射状ブラー,固定放射 (弱),{Svfx:com.vegascreativesoftware:radialblur},1,9.48,,381.jpg
+399,FX,放射状ブラー,固定放射 (標準),{Svfx:com.vegascreativesoftware:radialblur},2,14.43,,381.jpg
+400,FX,放射状ブラー,固定放射 (強),{Svfx:com.vegascreativesoftware:radialblur},3,29.21,,381.jpg
+401,FX,放射状ブラー,プロポーショナル (弱),{Svfx:com.vegascreativesoftware:radialblur},4,1.37, 昼の素材と差が小さい出力です。,401.jpg
+402,FX,放射状ブラー,プロポーショナル  (標準),{Svfx:com.vegascreativesoftware:radialblur},5,9.32,,401.jpg
+403,FX,放射状ブラー,プロポーショナル (強),{Svfx:com.vegascreativesoftware:radialblur},6,21.75,,401.jpg
+404,FX,放射状ピクセレート,(デフォルト),{Svfx:com.vegascreativesoftware:radialpixelate},0,0.07, 昼の素材と差が小さい出力です。,401.jpg
+405,FX,放射状ピクセレート,放射状 (弱),{Svfx:com.vegascreativesoftware:radialpixelate},1,0.25, 昼の素材と差が小さい出力です。,401.jpg
+406,FX,放射状ピクセレート,放射状 (標準),{Svfx:com.vegascreativesoftware:radialpixelate},2,0.39, 昼の素材と差が小さい出力です。,401.jpg
+407,FX,放射状ピクセレート,放射状 (強),{Svfx:com.vegascreativesoftware:radialpixelate},3,1.04, 昼の素材と差が小さい出力です。,401.jpg
+408,FX,放射状ピクセレート,円形 (弱),{Svfx:com.vegascreativesoftware:radialpixelate},4,0.34, 昼の素材と差が小さい出力です。,401.jpg
+409,FX,放射状ピクセレート,円形 (標準),{Svfx:com.vegascreativesoftware:radialpixelate},5,0.55, 昼の素材と差が小さい出力です。,401.jpg
+410,FX,放射状ピクセレート,円形 (強),{Svfx:com.vegascreativesoftware:radialpixelate},6,1.61, 昼の素材と差が小さい出力です。,401.jpg
+411,FX,彩度調整,(デフォルト),{Svfx:com.vegascreativesoftware:saturationadjust},0,0.07, 昼の素材と差が小さい出力です。,401.jpg
+412,FX,彩度調整,中間色のブースト,{Svfx:com.vegascreativesoftware:saturationadjust},1,14.12,,401.jpg
+413,FX,彩度調整,高彩度の色を減らす,{Svfx:com.vegascreativesoftware:saturationadjust},2,1.46, 昼の素材と差が小さい出力です。,401.jpg
+414,FX,彩度調整,カラー ノイズを減らす,{Svfx:com.vegascreativesoftware:saturationadjust},3,0.19, 昼の素材と差が小さい出力です。,401.jpg
+415,FX,彩度調整,選択して彩度を減らす,{Svfx:com.vegascreativesoftware:saturationadjust},4,4.65,,401.jpg
+416,FX,セピア,(デフォルト),{Svfx:com.vegascreativesoftware:sepia},0,0.1, 昼の素材と差が小さい出力です。,401.jpg
+417,FX,セピア,中間色,{Svfx:com.vegascreativesoftware:sepia},1,52.07,,401.jpg
+418,FX,セピア,暖色,{Svfx:com.vegascreativesoftware:sepia},2,55.41,,401.jpg
+419,FX,セピア,コールド,{Svfx:com.vegascreativesoftware:sepia},3,38.65,,401.jpg
+420,FX,セピア,古い写真,{Svfx:com.vegascreativesoftware:sepia},4,49.25,,401.jpg
+421,FX,セピア,古い新聞,{Svfx:com.vegascreativesoftware:sepia},5,44.58,,421.jpg
+422,FX,セピア,通貨,{Svfx:com.vegascreativesoftware:sepia},6,44.33,,421.jpg
+423,FX,シャープ化,(デフォルト),{Svfx:com.vegascreativesoftware:sharpen},0,0.15, 昼の素材と差が小さい出力です。,421.jpg
+424,FX,シャープ化,中,{Svfx:com.vegascreativesoftware:sharpen},1,0.14, 昼の素材と差が小さい出力です。,421.jpg
+425,FX,シャープ化,ライト,{Svfx:com.vegascreativesoftware:sharpen},2,0.14, 昼の素材と差が小さい出力です。,421.jpg
+426,FX,シャープ化,極太,{Svfx:com.vegascreativesoftware:sharpen},3,0.27, 昼の素材と差が小さい出力です。,421.jpg
+427,FX,球形,(デフォルト),{Svfx:com.vegascreativesoftware:spherize},0,27.71,,421.jpg
+428,FX,球形,最大球形イン,{Svfx:com.vegascreativesoftware:spherize},1,27.72,,421.jpg
+429,FX,球形,標準球形イン,{Svfx:com.vegascreativesoftware:spherize},2,20,,421.jpg
+430,FX,球形,最大球形アウト,{Svfx:com.vegascreativesoftware:spherize},3,25.49,,421.jpg
+431,FX,球形,標準球形アウト,{Svfx:com.vegascreativesoftware:spherize},4,18.29,,421.jpg
+432,FX,球形,最大球形イン、 ハーフ スケール,{Svfx:com.vegascreativesoftware:spherize},5,4.73,,421.jpg
+433,FX,球形,最大球形アウト、 ハーフ スケール,{Svfx:com.vegascreativesoftware:spherize},6,6.71,,421.jpg
+434,FX,スターバースト,(デフォルト),{Svfx:com.vegascreativesoftware:starburstvelvetmatter},0,0.08, 昼の素材と差が小さい出力です。,421.jpg
+435,FX,スターバースト,簡易 4 ポイント,{Svfx:com.vegascreativesoftware:starburstvelvetmatter},1,51.23,,421.jpg
+436,FX,スターバースト,中央を明るく,{Svfx:com.vegascreativesoftware:starburstvelvetmatter},2,53.33,,421.jpg
+437,FX,タイムコード,(デフォルト),{Svfx:com.vegascreativesoftware:timecode},0,1.34, 昼の素材と差が小さい出力です。,421.jpg
+438,FX,タイムコード,SMPTE ドロップ (29.97 fps),{Svfx:com.vegascreativesoftware:timecode},1,1.41, 昼の素材と差が小さい出力です。,421.jpg
+439,FX,タイムコード,SMPTE ドロップ  (29.97 fps)、小,{Svfx:com.vegascreativesoftware:timecode},2,0.73, 昼の素材と差が小さい出力です。,421.jpg
+440,FX,タイムコード,SMPTE ドロップなし (29.97 fps),{Svfx:com.vegascreativesoftware:timecode},3,1.35, 昼の素材と差が小さい出力です。,421.jpg
+441,FX,タイムコード,SMPTE フィルム IVTC (23.976 fps),{Svfx:com.vegascreativesoftware:timecode},4,1.42, 昼の素材と差が小さい出力です。,441.jpg
+442,FX,タイムコード,SMPTE フィルム (24 fps),{Svfx:com.vegascreativesoftware:timecode},5,1.4, 昼の素材と差が小さい出力です。,441.jpg
+443,FX,タイムコード,秒,{Svfx:com.vegascreativesoftware:timecode},6,0.76, 昼の素材と差が小さい出力です。,441.jpg
+444,FX,タイムコード,絶対フレーム,{Svfx:com.vegascreativesoftware:timecode},7,0.9, 昼の素材と差が小さい出力です。,441.jpg
+445,FX,タイムコード,時間およびフレーム,{Svfx:com.vegascreativesoftware:timecode},8,1.39, 昼の素材と差が小さい出力です。,441.jpg
+446,FX,アンシャープ マスク,(デフォルト),{Svfx:com.vegascreativesoftware:unsharpmask},0,0, 昼の素材と差が小さい出力です。,441.jpg
+447,FX,アンシャープ マスク,ライト,{Svfx:com.vegascreativesoftware:unsharpmask},1,0.52, 昼の素材と差が小さい出力です。,441.jpg
+448,FX,アンシャープ マスク,中,{Svfx:com.vegascreativesoftware:unsharpmask},2,1.19, 昼の素材と差が小さい出力です。,441.jpg
+449,FX,アンシャープ マスク,強度,{Svfx:com.vegascreativesoftware:unsharpmask},3,2.34, 昼の素材と差が小さい出力です。,441.jpg
+450,FX,アンシャープ マスク,極度,{Svfx:com.vegascreativesoftware:unsharpmask},4,8.28,,441.jpg
+451,FX,アンシャープ マスク,ネガティブ,{Svfx:com.vegascreativesoftware:unsharpmask},5,69.89,,441.jpg
+452,FX,アンシャープ マスク,アウトライン,{Svfx:com.vegascreativesoftware:unsharpmask},6,2.32, 昼の素材と差が小さい出力です。,441.jpg
+453,FX,ビネット,(デフォルト),{Svfx:com.vegascreativesoftware:vignette},0,19.56,,441.jpg
+454,FX,ビネット,エッジ,{Svfx:com.vegascreativesoftware:vignette},1,8.26,,441.jpg
+455,FX,ビネット,ハイライト,{Svfx:com.vegascreativesoftware:vignette},2,6.05,,441.jpg
+456,FX,ビネット,スポットライト,{Svfx:com.vegascreativesoftware:vignette},3,105.87,,441.jpg
+457,FX,ビネット,微小,{Svfx:com.vegascreativesoftware:vignette},4,9.45,,441.jpg
+458,FX,ビネット,白,{Svfx:com.vegascreativesoftware:vignette},5,26.96,,441.jpg
+459,FX,ホワイト バランス,(デフォルト),{Svfx:com.vegascreativesoftware:whitebalance},0,2.6, 昼の素材と差が小さい出力です。,441.jpg
+460,FX,AI ヘイズ除去,(デフォルト),{Svfx:de.magix:AiDehaze},0,11.22,,441.jpg
+461,FX,AI シャープニング,(デフォルト),{Svfx:de.magix:AiSharpen},0,8.01,,461.jpg
+462,FX,AI スムーズ,(デフォルト),{Svfx:de.magix:AiSmooth},0,2.95, 昼の素材と差が小さい出力です。,461.jpg
+463,FX,AI オートリフレーム,(デフォルト),{Svfx:de.magix:autoframe},0,0.07, 昼の素材と差が小さい出力です。,461.jpg
+464,FX,AI カラー化,(デフォルト),{Svfx:de.magix:Colorization},0,26.07,,461.jpg
+465,FX,AI カラー化,高度なモデル,{Svfx:de.magix:Colorization},1,47.03,,461.jpg
+466,FX,ノイズリダクション,(デフォルト),{Svfx:de.magix:DenoisingNLM},0,0.89, 昼の素材と差が小さい出力です。,461.jpg
+467,FX,フリッカーコントロール,(デフォルト),{Svfx:de.magix:FlickerReducer},0,0.19, 昼の素材と差が小さい出力です。,461.jpg
+468,FX,フリッカーコントロール,フリッカー低減,{Svfx:de.magix:FlickerReducer},1,0.25, 昼の素材と差が小さい出力です。,461.jpg
+469,FX,フリッカーコントロール,フリッカー低減 (タイムラプス),{Svfx:de.magix:FlickerReducer},2,0.09, 昼の素材と差が小さい出力です。,461.jpg
+470,FX,フリッカーコントロール,50Hzフリッカーを追加,{Svfx:de.magix:FlickerReducer},3,0, 昼の素材と差が小さい出力です。,461.jpg
+471,FX,フリッカーコントロール,60Hzフリッカーを追加,{Svfx:de.magix:FlickerReducer},4,3.17,,461.jpg
+472,FX,フリッカーコントロール,セルロイドフリッカーを追加,{Svfx:de.magix:FlickerReducer},5,7.34,,461.jpg
+473,FX,レンズ補正,(デフォルト),{Svfx:de.magix:LensCorrection},0,0.11, 昼の素材と差が小さい出力です。,461.jpg
+474,FX,メッシュワープ,(デフォルト),{Svfx:de.magix:MeshWarp},0,0.09, 昼の素材と差が小さい出力です。,461.jpg
+475,FX,モーション トラッカー,(デフォルト),{Svfx:de.magix:MotionTracker},0,0, 昼の素材と差が小さい出力です。,461.jpg
+476,FX,AI Smart Mask 2.0,(デフォルト),{Svfx:de.magix:samasking},0,0.1, 昼の素材と差が小さい出力です。,461.jpg
+477,FX,シーン検出,(デフォルト),{Svfx:de.magix:ShotDetector},0,0.09, 昼の素材と差が小さい出力です。,461.jpg
+478,FX,ビデオ手ブレ補正,(デフォルト),{Svfx:de.magix:Stabilize},0,0, 昼の素材と差が小さい出力です。,461.jpg
+479,FX,タイニープラネット,(デフォルト),{Svfx:de.magix:stereographicProjectionOCL},0,51.94,,461.jpg
+480,FX,タイニープラネット,タイニープラネット,{Svfx:de.magix:stereographicProjectionOCL},1,51.93,,461.jpg
+481,FX,タイニープラネット,タイニースカイ,{Svfx:de.magix:stereographicProjectionOCL},2,42.82,,481.jpg
+482,FX,タイニープラネット,まっすぐな水平線,{Svfx:de.magix:stereographicProjectionOCL},3,42.1,,481.jpg
+483,FX,AI スタイル転送,(デフォルト),{Svfx:de.magix:StyleTransfer},0,66.37, 480×270の入力で処理。,481.jpg
+484,FX,AI スタイル転送,自画像（ピカソ）,{Svfx:de.magix:StyleTransfer},1,76.84, 480×270の入力で処理。,481.jpg
+485,FX,AI スタイル転送,ブラック アンド ホワイト（KLH）,{Svfx:de.magix:StyleTransfer},2,95.74, 480×270の入力で処理。,481.jpg
+486,FX,AI スタイル転送,星月夜（ゴッホ）,{Svfx:de.magix:StyleTransfer},3,74.64, 480×270の入力で処理。,481.jpg
+487,FX,AI スタイル転送,パンドリカが開く（ゴッホ）,{Svfx:de.magix:StyleTransfer},4,90.42, 480×270の入力で処理。,481.jpg
+488,FX,AI スタイル転送,しだれ女（ピカソ）,{Svfx:de.magix:StyleTransfer},5,81.89, 480×270の入力で処理。,481.jpg
+489,FX,AI スタイル転送,バークパターン,{Svfx:de.magix:StyleTransfer},6,69.82, 480×270の入力で処理。,481.jpg
+490,FX,AI スタイル転送,フォントパターン,{Svfx:de.magix:StyleTransfer},7,90.36, 480×270の入力で処理。,481.jpg
+491,FX,AI スタイル転送,リーフパターン,{Svfx:de.magix:StyleTransfer},8,77.27, 480×270の入力で処理。,481.jpg
+492,FX,AI スタイル転送,リック アンド モーティ,{Svfx:de.magix:StyleTransfer},9,87.7, 480×270の入力で処理。,481.jpg
+493,FX,AI スタイル転送,キャンディ,{Svfx:de.magix:StyleTransfer},10,65.38, 480×270の入力で処理。,481.jpg
+494,FX,AI スタイル転送,モザイク,{Svfx:de.magix:StyleTransfer},11,56.81, 480×270の入力で処理。,481.jpg
+495,FX,AI スタイル転送,点描画,{Svfx:de.magix:StyleTransfer},12,57.64, 480×270の入力で処理。,481.jpg
+496,FX,AI スタイル転送,レインプリンセス（レオニードアフレモフ）,{Svfx:de.magix:StyleTransfer},13,63.25, 480×270の入力で処理。,481.jpg
+497,FX,AI スタイル転送,ウドニー（フランシス ピカビア）,{Svfx:de.magix:StyleTransfer},14,47.07, 480×270の入力で処理。,481.jpg
+498,FX,AI スタイル転送,叫び (エドヴァルド・ムンク),{Svfx:de.magix:StyleTransfer},15,57.8, 480×270の入力で処理。,481.jpg
+499,FX,AI スタイル転送,ザシンプソンズ,{Svfx:de.magix:StyleTransfer},16,68.92, 480×270の入力で処理。,481.jpg
+500,FX,AI スタイル転送,夜の路地散歩（アフレモフ）,{Svfx:de.magix:StyleTransfer},17,73.3, 480×270の入力で処理。,481.jpg
+501,FX,AI スタイル転送,神奈川沖浪裏（北斎）,{Svfx:de.magix:StyleTransfer},18,62.08, 480×270の入力で処理。,501.jpg
+502,FX,AI スタイル転送,果物（ハント）,{Svfx:de.magix:StyleTransfer},19,74.27, 480×270の入力で処理。,501.jpg
+503,FX,AI スタイル転送,灯（アフレモフ）,{Svfx:de.magix:StyleTransfer},20,81.65, 480×270の入力で処理。,501.jpg
+504,FX,AI スタイル転送,スモールワールド 1（カンディンスキー）,{Svfx:de.magix:StyleTransfer},21,69.3, 480×270の入力で処理。,501.jpg
+505,FX,AI スタイル転送,花柄,{Svfx:de.magix:StyleTransfer},22,81.48, 480×270の入力で処理。,501.jpg
+506,FX,AI スタイル転送,サンライズ フラワーズ（ランバート）,{Svfx:de.magix:StyleTransfer},23,81.51, 480×270の入力で処理。,501.jpg
+507,FX,AI スタイル転送,抽象絵画（ピカソ）,{Svfx:de.magix:StyleTransfer},24,76.51, 480×270の入力で処理。,501.jpg
+508,FX,スローモーション,(デフォルト),{Svfx:de.magix:TimeWarp},0,0.53, 480×270の入力で処理。 昼の素材と差が小さい出力です。,501.jpg
+509,FX,AI アップスケール,(デフォルト),{Svfx:de.magix:Upscale},0,0.68, 480×270の入力で処理。 昼の素材と差が小さい出力です。,501.jpg
+510,FX,AI アップスケール,シャープな出力のモデル,{Svfx:de.magix:Upscale},1,0.76, 480×270の入力で処理。 昼の素材と差が小さい出力です。,501.jpg
+511,FX,AI Z-Depth,(デフォルト),{Svfx:de.magix:zdepth},0,109.3, 480×270の入力で処理。,501.jpg
+512,FX,AI Z-Depth,マスクとしての背景,{Svfx:de.magix:zdepth},1,125.77, 480×270の入力で処理。,501.jpg
+513,FX,AI Z-Depth,背景を削除,{Svfx:de.magix:zdepth},2,109.3, 480×270の入力で処理。,501.jpg
+514,FX,AI Z-Depth,マスクとしての前景,{Svfx:de.magix:zdepth},3,122.84, 480×270の入力で処理。,501.jpg
+515,FX,AI Z-Depth,前景を削除,{Svfx:de.magix:zdepth},4,15.67, 480×270の入力で処理。,501.jpg
+516,Generator,クレジット ロール,黒地部分で スクロール,{02FD3B60-986B-11D4-9F6F-00485481BD31},0,121.55,,501.jpg
+517,Generator,クレジット ロール,透明部分で スクロール,{02FD3B60-986B-11D4-9F6F-00485481BD31},1,2.68, 昼の素材と差が小さい出力です。,501.jpg
+518,Generator,クレジット ロール,時間制、黒地部分で フェード,{02FD3B60-986B-11D4-9F6F-00485481BD31},2,121.8,,501.jpg
+519,Generator,クレジット ロール,時間制、青地部分で ズーム イン/アウト,{02FD3B60-986B-11D4-9F6F-00485481BD31},3,51.09,,501.jpg
+520,Generator,クレジット ロール,スクロール、左側、 半黒地,{02FD3B60-986B-11D4-9F6F-00485481BD31},4,61.67,,501.jpg
+521,Generator,クレジット ロール,時間制、 右スクロール、霜白地,{02FD3B60-986B-11D4-9F6F-00485481BD31},5,107.4,,521.jpg
+522,Generator,クレジット ロール,時間制、ワイプ  イン/アウト、黒地,{02FD3B60-986B-11D4-9F6F-00485481BD31},6,120.27,,521.jpg
+523,Generator,クレジット ロール,逆スクロール、 プライマリ カラー,{02FD3B60-986B-11D4-9F6F-00485481BD31},7,2.72, 昼の素材と差が小さい出力です。,521.jpg
+524,Generator,色のグラデーション,線状 (白から黒),{8B5DEABC-53BD-49F6-9803-367478307A59},0,80.25,,521.jpg
+525,Generator,色のグラデーション,線状 (黒から透明),{8B5DEABC-53BD-49F6-9803-367478307A59},1,62.4,,521.jpg
+526,Generator,色のグラデーション,線状 (赤、緑、青),{8B5DEABC-53BD-49F6-9803-367478307A59},2,93.36,,521.jpg
+527,Generator,色のグラデーション,楕円状 (白から黒),{8B5DEABC-53BD-49F6-9803-367478307A59},3,86,,521.jpg
+528,Generator,色のグラデーション,楕円状  (透明から黒),{8B5DEABC-53BD-49F6-9803-367478307A59},4,60.8,,521.jpg
+529,Generator,色のグラデーション,楕円形,{8B5DEABC-53BD-49F6-9803-367478307A59},5,29.04,,521.jpg
+530,Generator,色のグラデーション,長方形  (透明から黒),{8B5DEABC-53BD-49F6-9803-367478307A59},6,83.29,,521.jpg
+531,Generator,色のグラデーション,線状 (赤から黄),{8B5DEABC-53BD-49F6-9803-367478307A59},7,138.44,,521.jpg
+532,Generator,色のグラデーション,線状、青緑 タイトル バー,{8B5DEABC-53BD-49F6-9803-367478307A59},8,84.11,,521.jpg
+533,Generator,色のグラデーション,空の景色,{8B5DEABC-53BD-49F6-9803-367478307A59},9,76.16,,521.jpg
+534,Generator,色のグラデーション,砂漠,{8B5DEABC-53BD-49F6-9803-367478307A59},10,86.47,,521.jpg
+535,Generator,色のグラデーション,ソフトグリーン背景,{8B5DEABC-53BD-49F6-9803-367478307A59},11,57.42,,521.jpg
+536,Generator,色のグラデーション,ソフトブルー背景,{8B5DEABC-53BD-49F6-9803-367478307A59},12,62.99,,521.jpg
+537,Generator,色のグラデーション,ソフトレッド背景,{8B5DEABC-53BD-49F6-9803-367478307A59},13,89.44,,521.jpg
+538,Generator,色のグラデーション,サンバースト,{8B5DEABC-53BD-49F6-9803-367478307A59},14,121.66,,521.jpg
+539,Generator,色のグラデーション,ブルー ムービー境界,{8B5DEABC-53BD-49F6-9803-367478307A59},15,17.49,,521.jpg
+540,Generator,色のグラデーション,日食,{8B5DEABC-53BD-49F6-9803-367478307A59},16,108,,521.jpg
+541,Generator,色のグラデーション,飾り木板,{8B5DEABC-53BD-49F6-9803-367478307A59},17,50.27,,541.jpg
+542,Generator,チェッカーボード,(デフォルト),{Svfx:com.vegascreativesoftware:checkerboard},0,112.53,,541.jpg
+543,Generator,チェッカーボード,大きいタイル,{Svfx:com.vegascreativesoftware:checkerboard},1,112.53,,541.jpg
+544,Generator,チェッカーボード,小さいタイル,{Svfx:com.vegascreativesoftware:checkerboard},2,83.91,,541.jpg
+545,Generator,チェッカーボード,水平方向ブラインド,{Svfx:com.vegascreativesoftware:checkerboard},3,44.41,,541.jpg
+546,Generator,チェッカーボード,垂直方向ブラインド,{Svfx:com.vegascreativesoftware:checkerboard},4,60.86,,541.jpg
+547,Generator,チェッカーボード,暖炉,{Svfx:com.vegascreativesoftware:checkerboard},5,65.29,,541.jpg
+548,Generator,チェッカーボード,フェンス,{Svfx:com.vegascreativesoftware:checkerboard},6,25.03,,541.jpg
+549,Generator,チェッカーボード,稜線,{Svfx:com.vegascreativesoftware:checkerboard},7,32.54,,541.jpg
+550,Generator,チェッカーボード,バンプ,{Svfx:com.vegascreativesoftware:checkerboard},8,49.32,,541.jpg
+551,Generator,チェッカーボード,格子縞,{Svfx:com.vegascreativesoftware:checkerboard},9,126.06,,541.jpg
+552,Generator,チェッカーボード,レターヘッド,{Svfx:com.vegascreativesoftware:checkerboard},10,118.84,,541.jpg
+553,Generator,チェッカーボード,スクリーンの分割,{Svfx:com.vegascreativesoftware:checkerboard},11,128.64,,541.jpg
+554,Generator,チェッカーボード,水平,{Svfx:com.vegascreativesoftware:checkerboard},12,81.85,,541.jpg
+555,Generator,ノイズ テクスチャ,ノイズ標準,{Svfx:com.vegascreativesoftware:noisetexture},0,56.95,取得名にずれがあります。生成時に指定した名前を表示しています。,541.jpg
+556,Generator,ノイズ テクスチャ,乱気流標準,{Svfx:com.vegascreativesoftware:noisetexture},1,82.61,取得名にずれがあります。生成時に指定した名前を表示しています。,541.jpg
+557,Generator,ノイズ テクスチャ,ひつじ雲,{Svfx:com.vegascreativesoftware:noisetexture},2,67.38,取得名にずれがあります。生成時に指定した名前を表示しています。,541.jpg
+558,Generator,ノイズ テクスチャ,わた雲,{Svfx:com.vegascreativesoftware:noisetexture},3,69.84,取得名にずれがあります。生成時に指定した名前を表示しています。,541.jpg
+559,Generator,ノイズ テクスチャ,雲量,{Svfx:com.vegascreativesoftware:noisetexture},4,4.39,取得名にずれがあります。生成時に指定した名前を表示しています。,541.jpg
+560,Generator,ノイズ テクスチャ,溶岩,{Svfx:com.vegascreativesoftware:noisetexture},5,124.25,取得名にずれがあります。生成時に指定した名前を表示しています。,541.jpg
+561,Generator,ノイズ テクスチャ,プラズマ,{Svfx:com.vegascreativesoftware:noisetexture},6,68.57,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+562,Generator,ノイズ テクスチャ,血球,{Svfx:com.vegascreativesoftware:noisetexture},7,80.42,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+563,Generator,ノイズ テクスチャ,カムフラージュ,{Svfx:com.vegascreativesoftware:noisetexture},8,89.81,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+564,Generator,ノイズ テクスチャ,砂利,{Svfx:com.vegascreativesoftware:noisetexture},9,57.46,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+565,Generator,ノイズ テクスチャ,大理石 1,{Svfx:com.vegascreativesoftware:noisetexture},10,59.02,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+566,Generator,ノイズ テクスチャ,大理石 2,{Svfx:com.vegascreativesoftware:noisetexture},11,63.6,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+567,Generator,ノイズ テクスチャ,コケ,{Svfx:com.vegascreativesoftware:noisetexture},12,92.67,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+568,Generator,ノイズ テクスチャ,木,{Svfx:com.vegascreativesoftware:noisetexture},13,105.77,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+569,Generator,ノイズ テクスチャ,細い糸 1,{Svfx:com.vegascreativesoftware:noisetexture},14,48.08,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+570,Generator,ノイズ テクスチャ,細い糸 2,{Svfx:com.vegascreativesoftware:noisetexture},15,90.04,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+571,Generator,ノイズ テクスチャ,稲妻,{Svfx:com.vegascreativesoftware:noisetexture},16,119.63,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+572,Generator,ノイズ テクスチャ,星空,{Svfx:com.vegascreativesoftware:noisetexture},17,120.38,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+573,Generator,ノイズ テクスチャ,木炭画,{Svfx:com.vegascreativesoftware:noisetexture},18,73.88,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+574,Generator,ノイズ テクスチャ,チョーク画,{Svfx:com.vegascreativesoftware:noisetexture},19,104.62,取得名にずれがあります。生成時に指定した名前を表示しています。,561.jpg
+575,Generator,単色,白,{Svfx:com.vegascreativesoftware:solidcolor},0,128.93,取得名にずれがあるため、出力色を画素で照合しました。,561.jpg
+576,Generator,単色,黒,{Svfx:com.vegascreativesoftware:solidcolor},1,124.11,取得名にずれがあるため、出力色を画素で照合しました。,561.jpg
+577,Generator,単色,赤,{Svfx:com.vegascreativesoftware:solidcolor},2,156.16,取得名にずれがあるため、出力色を画素で照合しました。,561.jpg
+578,Generator,単色,緑,{Svfx:com.vegascreativesoftware:solidcolor},3,118.24,取得名にずれがあるため、出力色を画素で照合しました。,561.jpg
+579,Generator,単色,青,{Svfx:com.vegascreativesoftware:solidcolor},4,103.09,取得名にずれがあるため、出力色を画素で照合しました。,561.jpg
+580,Generator,単色,黄,{Svfx:com.vegascreativesoftware:solidcolor},5,149.64,取得名にずれがあるため、出力色を画素で照合しました。,561.jpg
+581,Generator,単色,灰色,{Svfx:com.vegascreativesoftware:solidcolor},6,50.88,取得名にずれがあるため、出力色を画素で照合しました。,581.jpg
+582,Generator,単色,シアン,{Svfx:com.vegascreativesoftware:solidcolor},7,96.55,取得名にずれがあるため、出力色を画素で照合しました。,581.jpg
+583,Generator,単色,マゼンタ,{Svfx:com.vegascreativesoftware:solidcolor},8,134.8,取得名にずれがあるため、出力色を画素で照合しました。,581.jpg
+584,Generator,単色,オレンジ,{Svfx:com.vegascreativesoftware:solidcolor},9,122.21,取得名にずれがあるため、出力色を画素で照合しました。,581.jpg
+585,Generator,テスト パターン,(デフォルト),{Svfx:com.vegascreativesoftware:testpattern},0,83.96,,581.jpg
+586,Generator,テスト パターン,SMPTE バー (NTSC),{Svfx:com.vegascreativesoftware:testpattern},1,83.96,,581.jpg
+587,Generator,テスト パターン,SMPTE バー (PAL),{Svfx:com.vegascreativesoftware:testpattern},2,89.89,,581.jpg
+588,Generator,テスト パターン,カラー バー (NTSC),{Svfx:com.vegascreativesoftware:testpattern},3,83.96,,581.jpg
+589,Generator,テスト パターン,カラー バー (PAL),{Svfx:com.vegascreativesoftware:testpattern},4,90.52,,581.jpg
+590,Generator,テスト パターン,白色ポーチ,{Svfx:com.vegascreativesoftware:testpattern},5,83.21,,581.jpg
+591,Generator,テスト パターン,黄色ポーチ,{Svfx:com.vegascreativesoftware:testpattern},6,101.2,,581.jpg
+592,Generator,テスト パターン,プラグとポーチ,{Svfx:com.vegascreativesoftware:testpattern},7,90.56,,581.jpg
+593,Generator,テスト パターン,ランプ,{Svfx:com.vegascreativesoftware:testpattern},8,76.71,,581.jpg
+594,Generator,テスト パターン,グラデーション,{Svfx:com.vegascreativesoftware:testpattern},9,80.43,,581.jpg
+595,Generator,タイトルおよびテキスト,(デフォルト),{Svfx:com.vegascreativesoftware:titlesandtext},0,4.92,,581.jpg
+596,Generator,タイトルおよびテキスト,Title01,{Svfx:com.vegascreativesoftware:titlesandtext},1,2.96, 昼の素材と差が小さい出力です。,581.jpg
+597,Generator,タイトルおよびテキスト,Title02,{Svfx:com.vegascreativesoftware:titlesandtext},2,3.27,,581.jpg
+598,Generator,タイトルおよびテキスト,Title03,{Svfx:com.vegascreativesoftware:titlesandtext},3,3.76,,581.jpg
+599,Generator,タイトルおよびテキスト,Title04,{Svfx:com.vegascreativesoftware:titlesandtext},4,1.64, 昼の素材と差が小さい出力です。,581.jpg
+600,Generator,タイトルおよびテキスト,Title05,{Svfx:com.vegascreativesoftware:titlesandtext},5,3.22,,581.jpg
+601,Generator,タイトルおよびテキスト,Title06,{Svfx:com.vegascreativesoftware:titlesandtext},6,1.49, 昼の素材と差が小さい出力です。,601.jpg
+602,Generator,タイトルおよびテキスト,Title07,{Svfx:com.vegascreativesoftware:titlesandtext},7,2.51, 昼の素材と差が小さい出力です。,601.jpg
+603,Generator,タイトルおよびテキスト,Title08,{Svfx:com.vegascreativesoftware:titlesandtext},8,3.59,,601.jpg
+604,Generator,タイトルおよびテキスト,Title09,{Svfx:com.vegascreativesoftware:titlesandtext},9,3.52,,601.jpg
+605,Generator,タイトルおよびテキスト,Title10,{Svfx:com.vegascreativesoftware:titlesandtext},10,2.37, 昼の素材と差が小さい出力です。,601.jpg
+606,Generator,タイトルおよびテキスト,Title11,{Svfx:com.vegascreativesoftware:titlesandtext},11,2.48, 昼の素材と差が小さい出力です。,601.jpg
+607,Generator,タイトルおよびテキスト,Title12,{Svfx:com.vegascreativesoftware:titlesandtext},12,3.84,,601.jpg
+608,Generator,タイトルおよびテキスト,Title13,{Svfx:com.vegascreativesoftware:titlesandtext},13,5.14,,601.jpg
+609,Generator,タイトルおよびテキスト,Title14,{Svfx:com.vegascreativesoftware:titlesandtext},14,3.04,,601.jpg
+610,Generator,タイトルおよびテキスト,Title15,{Svfx:com.vegascreativesoftware:titlesandtext},15,2.24, 昼の素材と差が小さい出力です。,601.jpg
+611,Generator,タイトルおよびテキスト,Title16,{Svfx:com.vegascreativesoftware:titlesandtext},16,1.57, 昼の素材と差が小さい出力です。,601.jpg
+612,Generator,タイトルおよびテキスト,Title17,{Svfx:com.vegascreativesoftware:titlesandtext},17,1.41, 昼の素材と差が小さい出力です。,601.jpg
+613,Generator,タイトルおよびテキスト,Title18,{Svfx:com.vegascreativesoftware:titlesandtext},18,2.51, 昼の素材と差が小さい出力です。,601.jpg
+614,Generator,タイトルおよびテキスト,Title19,{Svfx:com.vegascreativesoftware:titlesandtext},19,4.57,,601.jpg
+615,Generator,タイトルおよびテキスト,Title20,{Svfx:com.vegascreativesoftware:titlesandtext},20,1.9, 昼の素材と差が小さい出力です。,601.jpg
+616,Generator,タイトルおよびテキスト,Title21,{Svfx:com.vegascreativesoftware:titlesandtext},21,3.5,,601.jpg
+617,Generator,タイトルおよびテキスト,Title22,{Svfx:com.vegascreativesoftware:titlesandtext},22,1.37, 昼の素材と差が小さい出力です。,601.jpg
+618,Generator,タイトルおよびテキスト,Title23,{Svfx:com.vegascreativesoftware:titlesandtext},23,2.16, 昼の素材と差が小さい出力です。,601.jpg
+619,Generator,タイトルおよびテキスト,Title24,{Svfx:com.vegascreativesoftware:titlesandtext},24,2.11, 昼の素材と差が小さい出力です。,601.jpg
+620,Generator,タイトルおよびテキスト,Title25,{Svfx:com.vegascreativesoftware:titlesandtext},25,2.07, 昼の素材と差が小さい出力です。,601.jpg
+621,Generator,タイトルおよびテキスト,アクションフリップ,{Svfx:com.vegascreativesoftware:titlesandtext},26,4.8,,621.jpg
+622,Generator,タイトルおよびテキスト,バウンシング,{Svfx:com.vegascreativesoftware:titlesandtext},27,2.17, 昼の素材と差が小さい出力です。,621.jpg
+623,Generator,タイトルおよびテキスト,フライアウト,{Svfx:com.vegascreativesoftware:titlesandtext},28,5.41,,621.jpg
+624,Generator,タイトルおよびテキスト,ダブルフラッシュグロー,{Svfx:com.vegascreativesoftware:titlesandtext},29,3.27,,621.jpg
+625,Generator,タイトルおよびテキスト,ドロップ分割,{Svfx:com.vegascreativesoftware:titlesandtext},30,94.01,,621.jpg
+626,Generator,タイトルおよびテキスト,ワードドロップ,{Svfx:com.vegascreativesoftware:titlesandtext},31,4.04,,621.jpg
+627,Generator,タイトルおよびテキスト,シェイク,{Svfx:com.vegascreativesoftware:titlesandtext},32,2.05, 昼の素材と差が小さい出力です。,621.jpg
+628,Generator,タイトルおよびテキスト,ドミノ倒し,{Svfx:com.vegascreativesoftware:titlesandtext},33,1.24, 昼の素材と差が小さい出力です。,621.jpg
+629,Generator,タイトルおよびテキスト,フロートとポップ,{Svfx:com.vegascreativesoftware:titlesandtext},34,1.45, 昼の素材と差が小さい出力です。,621.jpg
+630,Generator,タイトルおよびテキスト,右からフライイン,{Svfx:com.vegascreativesoftware:titlesandtext},35,2.28, 昼の素材と差が小さい出力です。,621.jpg
+631,Generator,タイトルおよびテキスト,フライイン,{Svfx:com.vegascreativesoftware:titlesandtext},36,1.33, 昼の素材と差が小さい出力です。,621.jpg
+632,Generator,タイトルおよびテキスト,ジャンプ,{Svfx:com.vegascreativesoftware:titlesandtext},37,1.48, 昼の素材と差が小さい出力です。,621.jpg
+633,Generator,タイトルおよびテキスト,ストレッチ,{Svfx:com.vegascreativesoftware:titlesandtext},38,123.78,,621.jpg
+634,Generator,タイトルおよびテキスト,ポップアップ,{Svfx:com.vegascreativesoftware:titlesandtext},39,3.18,,621.jpg
+635,Generator,タイトルおよびテキスト,ローリンググローと拡大,{Svfx:com.vegascreativesoftware:titlesandtext},40,5.49,,621.jpg
+636,Generator,タイトルおよびテキスト,急停止,{Svfx:com.vegascreativesoftware:titlesandtext},41,147.35,,621.jpg
+637,Generator,タイトルおよびテキスト,スクロール,{Svfx:com.vegascreativesoftware:titlesandtext},42,1.75, 昼の素材と差が小さい出力です。,621.jpg
+638,Generator,タイトルおよびテキスト,左へスクロール,{Svfx:com.vegascreativesoftware:titlesandtext},43,2.36, 昼の素材と差が小さい出力です。,621.jpg
+639,Generator,タイトルおよびテキスト,下にスライド,{Svfx:com.vegascreativesoftware:titlesandtext},44,1.29, 昼の素材と差が小さい出力です。,621.jpg
+640,Generator,タイトルおよびテキスト,左にスライド,{Svfx:com.vegascreativesoftware:titlesandtext},45,1.1, 昼の素材と差が小さい出力です。,621.jpg
+641,Generator,タイトルおよびテキスト,右にスライド,{Svfx:com.vegascreativesoftware:titlesandtext},46,4.06,,641.jpg
+642,Generator,タイトルおよびテキスト,上にスライド,{Svfx:com.vegascreativesoftware:titlesandtext},47,4.34,,641.jpg
+643,Generator,タイトルおよびテキスト,スライド,{Svfx:com.vegascreativesoftware:titlesandtext},48,0.23, 昼の素材と差が小さい出力です。,641.jpg
+644,Generator,タイトルおよびテキスト,スピーディ,{Svfx:com.vegascreativesoftware:titlesandtext},49,3.48,,641.jpg
+645,Generator,タイトルおよびテキスト,ツイストイン,{Svfx:com.vegascreativesoftware:titlesandtext},50,3.71,,641.jpg
+646,Generator,タイトルおよびテキスト,プレースホルダー,{Svfx:com.vegascreativesoftware:titlesandtext},51,4.89,,641.jpg
+647,Generator,タイトルおよびテキスト,字幕,{Svfx:com.vegascreativesoftware:titlesandtext},52,0.15, 昼の素材と差が小さい出力です。,641.jpg
+649,Transition,3D フライ イン/アウト,デフォルト,{573FA5A1-F314-4539-9BB1-77FA92D4E7CD},0,13.13,,641.jpg
+650,Transition,3D フライ イン/アウト,タンブルイン,{573FA5A1-F314-4539-9BB1-77FA92D4E7CD},1,10.05,,641.jpg
+651,Transition,3D フライ イン/アウト,スピンアウェイ,{573FA5A1-F314-4539-9BB1-77FA92D4E7CD},2,50.99,,641.jpg
+652,Transition,ポータル,モンドリアン,{5856937C-3603-4378-83CF-889423820F39},0,42.93,,641.jpg
+653,Transition,ポータル,しっくい,{5856937C-3603-4378-83CF-889423820F39},1,38.18,,641.jpg
+654,Transition,ポータル,ウィンドウ モード  フェード,{5856937C-3603-4378-83CF-889423820F39},2,39.95,,641.jpg
+655,Transition,ポータル,格子縞,{5856937C-3603-4378-83CF-889423820F39},3,53.49,,641.jpg
+656,Transition,ポータル,ジグソー パズル,{5856937C-3603-4378-83CF-889423820F39},4,50.06,,641.jpg
+657,Transition,ベネチア ブラインド,垂直方向ブラインド (1),{BF8EF6DA-4ED5-4F9C-B549-919490F88B2F},0,29.97,,641.jpg
+658,Transition,ベネチア ブラインド,垂直方向ブラインド (7),{BF8EF6DA-4ED5-4F9C-B549-919490F88B2F},1,30.58,,641.jpg
+659,Transition,ベネチア ブラインド,水平方向ブラインド (7),{BF8EF6DA-4ED5-4F9C-B549-919490F88B2F},2,30.95,,641.jpg
+660,Transition,ベネチア ブラインド,傾斜ブラインド,{BF8EF6DA-4ED5-4F9C-B549-919490F88B2F},3,29.67,,641.jpg
+661,Transition,ベネチア ブラインド,傾斜ブラインド (15),{BF8EF6DA-4ED5-4F9C-B549-919490F88B2F},4,29.75,,661.jpg
+662,Transition,ベネチア ブラインド,湾曲ブラインド  (多数),{BF8EF6DA-4ED5-4F9C-B549-919490F88B2F},5,30.06,,661.jpg
+663,Transition,3D ブラインド,シンプル,{C843A552-AAEB-411C-8481-CF4C52A336E3},0,58.11,,661.jpg
+664,Transition,3D ブラインド,左から右,{C843A552-AAEB-411C-8481-CF4C52A336E3},1,51.87,,661.jpg
+665,Transition,3D ブラインド,スロット マシン,{C843A552-AAEB-411C-8481-CF4C52A336E3},2,48.5,,661.jpg
+666,Transition,3D ブラインド,スピン,{C843A552-AAEB-411C-8481-CF4C52A336E3},3,61.02,,661.jpg
+667,Transition,3D シャッフル,高輝度の光,{E38B2B4A-BA99-4F67-B533-1997297850DD},0,69.53,,661.jpg
+668,Transition,3D シャッフル,低輝度の光,{E38B2B4A-BA99-4F67-B533-1997297850DD},1,63.25,,661.jpg
+669,Transition,グラデーション ワイプ,スター,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},0,32.13,,661.jpg
+670,Transition,グラデーション ワイプ,ハート,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},1,33.78,,661.jpg
+671,Transition,グラデーション ワイプ,拡張スパイラル,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},2,18.05,,661.jpg
+672,Transition,グラデーション ワイプ,スパイラル,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},3,30.62,,661.jpg
+673,Transition,グラデーション ワイプ,パズル,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},4,30.72,,661.jpg
+674,Transition,グラデーション ワイプ,星雲,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},5,23.22,,661.jpg
+675,Transition,グラデーション ワイプ,ターブレント ノイズ,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},6,22.82,,661.jpg
+676,Transition,グラデーション ワイプ,ソフト ノイズ,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},7,30.04,,661.jpg
+677,Transition,グラデーション ワイプ,ペイント スプラッター,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},8,30.47,,661.jpg
+678,Transition,グラデーション ワイプ,水平交互バー,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},9,30.25,,661.jpg
+679,Transition,グラデーション ワイプ,垂直交互バー,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},10,29.78,,661.jpg
+680,Transition,グラデーション ワイプ,水平交互バイリニア バー,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},11,30.13,,661.jpg
+681,Transition,グラデーション ワイプ,垂直交互バイリニア バー,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},12,30.06,,681.jpg
+682,Transition,グラデーション ワイプ,リニア左から右,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},13,29.7,,681.jpg
+683,Transition,グラデーション ワイプ,リニア右から左,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},14,29.59,,681.jpg
+684,Transition,グラデーション ワイプ,リニア上から下,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},15,30.08,,681.jpg
+685,Transition,グラデーション ワイプ,リニア下から上,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},16,29.21,,681.jpg
+686,Transition,グラデーション ワイプ,リニア左上斜め,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},17,29.87,,681.jpg
+687,Transition,グラデーション ワイプ,リニア右上斜め,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},18,29.81,,681.jpg
+688,Transition,グラデーション ワイプ,リニア左下斜め,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},19,29.43,,681.jpg
+689,Transition,グラデーション ワイプ,リニア右下斜め,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},20,29.38,,681.jpg
+690,Transition,グラデーション ワイプ,水平オープン,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},21,30.17,,681.jpg
+691,Transition,グラデーション ワイプ,垂直オープン,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},22,29.65,,681.jpg
+692,Transition,グラデーション ワイプ,円の外,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},23,28.38,,681.jpg
+693,Transition,グラデーション ワイプ,円の中,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},24,31.23,,681.jpg
+694,Transition,グラデーション ワイプ,ボックスの外,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},25,21.63,,681.jpg
+695,Transition,グラデーション ワイプ,ボックスの中,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},26,38.11,,681.jpg
+696,Transition,グラデーション ワイプ,フローラル グロース,{E97A8331-D099-440D-AAC5-9B7CC856AE9F},27,24.97,,681.jpg
+697,Transition,3D カスケード,上から下,{F4D82040-D40F-44AD-BB24-6AAB29DC21F1},0,35.18,,681.jpg
+698,Transition,3D カスケード,カーテン,{F4D82040-D40F-44AD-BB24-6AAB29DC21F1},1,36.48,,681.jpg
+699,Transition,3D カスケード,左から右,{F4D82040-D40F-44AD-BB24-6AAB29DC21F1},2,40.1,,681.jpg
+700,Transition,ドア,(デフォルト),{Svfx:com.vegascreativesoftware:barndoor},0,29.67,,681.jpg
+701,Transition,ドア,垂直方向、イン、 境界なし,{Svfx:com.vegascreativesoftware:barndoor},1,29.68,,701.jpg
+702,Transition,ドア,垂直方向、アウト、 境界なし,{Svfx:com.vegascreativesoftware:barndoor},2,40.12,,701.jpg
+703,Transition,ドア,水平方向、イン、 境界なし,{Svfx:com.vegascreativesoftware:barndoor},3,31.96,,701.jpg
+704,Transition,ドア,水平方向、アウト、 境界なし,{Svfx:com.vegascreativesoftware:barndoor},4,44.06,,701.jpg
+705,Transition,ドア,垂直方向、イン、 白色境界,{Svfx:com.vegascreativesoftware:barndoor},5,36.4,,701.jpg
+706,Transition,ドア,水平方向、アウト、白色境界,{Svfx:com.vegascreativesoftware:barndoor},6,48.86,,701.jpg
+707,Transition,ドア,垂直方向、アウト、黒色境界,{Svfx:com.vegascreativesoftware:barndoor},7,42.44,,701.jpg
+708,Transition,ドア,水平方向、イン、 黒色境界,{Svfx:com.vegascreativesoftware:barndoor},8,35.73,,701.jpg
+709,Transition,ドア,水平方向、アウト、黄色境界,{Svfx:com.vegascreativesoftware:barndoor},9,47.48,,701.jpg
+710,Transition,ドア,垂直方向、アウト、赤色境界,{Svfx:com.vegascreativesoftware:barndoor},10,52.5,,701.jpg
+711,Transition,クロック ワイプ,(デフォルト),{Svfx:com.vegascreativesoftware:clockwipe},0,29.66,,701.jpg
+712,Transition,クロック ワイプ,右回り、ソフト エッジ,{Svfx:com.vegascreativesoftware:clockwipe},1,29.66,,701.jpg
+713,Transition,クロック ワイプ,左回り、ソフト エッジ,{Svfx:com.vegascreativesoftware:clockwipe},2,29.66,,701.jpg
+714,Transition,クロック ワイプ,右回り、ハード エッジ,{Svfx:com.vegascreativesoftware:clockwipe},3,29.67,,701.jpg
+715,Transition,クロック ワイプ,左回り、ハード エッジ,{Svfx:com.vegascreativesoftware:clockwipe},4,29.67,,701.jpg
+716,Transition,クロック ワイプ,右回り、ブレンド イン,{Svfx:com.vegascreativesoftware:clockwipe},5,29.62,,701.jpg
+717,Transition,クロック ワイプ,左回り、ブレンド イン,{Svfx:com.vegascreativesoftware:clockwipe},6,29.61,,701.jpg
+718,Transition,クロス エフェクト,(デフォルト),{Svfx:com.vegascreativesoftware:crosseffect},0,29.52,,701.jpg
+719,Transition,クロス エフェクト,クロス ズーム A/B スロー,{Svfx:com.vegascreativesoftware:crosseffect},1,42.69,,701.jpg
+720,Transition,クロス エフェクト,クロス ズーム A/B,{Svfx:com.vegascreativesoftware:crosseffect},2,44.67,,701.jpg
+721,Transition,クロス エフェクト,クロス ズーム A のみ,{Svfx:com.vegascreativesoftware:crosseffect},3,42.05,,721.jpg
+722,Transition,クロス エフェクト,クロス ズーム B のみ,{Svfx:com.vegascreativesoftware:crosseffect},4,30.78,,721.jpg
+723,Transition,クロス エフェクト,クロス ピクセル A/B,{Svfx:com.vegascreativesoftware:crosseffect},5,30.62,,721.jpg
+724,Transition,クロス エフェクト,クロス ピクセル A のみ,{Svfx:com.vegascreativesoftware:crosseffect},6,29.69,,721.jpg
+725,Transition,クロス エフェクト,クロス ピクセル B のみ,{Svfx:com.vegascreativesoftware:crosseffect},7,29.43,,721.jpg
+726,Transition,クロス エフェクト,クロス ブラー A/B,{Svfx:com.vegascreativesoftware:crosseffect},8,32.91,,721.jpg
+727,Transition,クロス エフェクト,クロス ブラー A のみ,{Svfx:com.vegascreativesoftware:crosseffect},9,31.82,,721.jpg
+728,Transition,クロス エフェクト,クロス ブラー B のみ,{Svfx:com.vegascreativesoftware:crosseffect},10,28.81,,721.jpg
+729,Transition,ディゾルブ,(デフォルト),{Svfx:com.vegascreativesoftware:dissolve},0,46.42,,721.jpg
+730,Transition,ディゾルブ,加算ディゾルブ,{Svfx:com.vegascreativesoftware:dissolve},1,46.42,,721.jpg
+731,Transition,ディゾルブ,減算ディゾルブ,{Svfx:com.vegascreativesoftware:dissolve},2,58.03,,721.jpg
+732,Transition,ディゾルブ,減算クロスフェード,{Svfx:com.vegascreativesoftware:dissolve},3,61.74,,721.jpg
+733,Transition,ディゾルブ,カラー ブリード,{Svfx:com.vegascreativesoftware:dissolve},4,58.36,,721.jpg
+734,Transition,ディゾルブ,カラー ブリード高速赤,{Svfx:com.vegascreativesoftware:dissolve},5,63.28,,721.jpg
+735,Transition,ディゾルブ,カラー ブリード高速緑,{Svfx:com.vegascreativesoftware:dissolve},6,66.15,,721.jpg
+736,Transition,ディゾルブ,カラー ブリード高速青,{Svfx:com.vegascreativesoftware:dissolve},7,68.15,,721.jpg
+737,Transition,ディゾルブ,カラー ブリード高速 アルファ,{Svfx:com.vegascreativesoftware:dissolve},8,58.37,,721.jpg
+738,Transition,ディゾルブ,カラー モーフ,{Svfx:com.vegascreativesoftware:dissolve},9,45.75,,721.jpg
+739,Transition,ディゾルブ,カラー モーフ高速赤,{Svfx:com.vegascreativesoftware:dissolve},10,47.73,,721.jpg
+740,Transition,ディゾルブ,カラー モーフ高速緑,{Svfx:com.vegascreativesoftware:dissolve},11,46.82,,721.jpg
+741,Transition,ディゾルブ,カラー モーフ高速青,{Svfx:com.vegascreativesoftware:dissolve},12,47.04,,741.jpg
+742,Transition,ディゾルブ,カラー モーフ高速 アルファ,{Svfx:com.vegascreativesoftware:dissolve},13,45.74,,741.jpg
+743,Transition,ディゾルブ,スレッショルド ディゾルブ,{Svfx:com.vegascreativesoftware:dissolve},14,28.25,,741.jpg
+744,Transition,ディゾルブ,スレッショルド表示,{Svfx:com.vegascreativesoftware:dissolve},15,27.09,,741.jpg
+745,Transition,ディゾルブ,フェード スルー グレースケール,{Svfx:com.vegascreativesoftware:dissolve},16,33.96,,741.jpg
+746,Transition,ディゾルブ,フェード スルー (黒),{Svfx:com.vegascreativesoftware:dissolve},17,63.87,,741.jpg
+747,Transition,ディゾルブ,フェード スルー (白),{Svfx:com.vegascreativesoftware:dissolve},18,60.65,,741.jpg
+748,Transition,ディゾルブ,フェード スルー (赤),{Svfx:com.vegascreativesoftware:dissolve},19,78.99,,741.jpg
+749,Transition,ディゾルブ,フェード スルー (緑),{Svfx:com.vegascreativesoftware:dissolve},20,49.89,,741.jpg
+750,Transition,ディゾルブ,フェード スルー (青),{Svfx:com.vegascreativesoftware:dissolve},21,51.74,,741.jpg
+751,Transition,ディゾルブ,フェード スルー  (透明),{Svfx:com.vegascreativesoftware:dissolve},22,63.87,,741.jpg
+752,Transition,ディゾルブ,赤/緑/青 クロスフェード,{Svfx:com.vegascreativesoftware:dissolve},23,30.95,,741.jpg
+753,Transition,フラッシュ,(デフォルト),{Svfx:com.vegascreativesoftware:flash},0,61.6,,741.jpg
+754,Transition,フラッシュ,ハード フラッシュ,{Svfx:com.vegascreativesoftware:flash},1,78.03,,741.jpg
+755,Transition,フラッシュ,ソフト フラッシュ,{Svfx:com.vegascreativesoftware:flash},2,79.28,,741.jpg
+756,Transition,フラッシュ,イエロー フラッシュ,{Svfx:com.vegascreativesoftware:flash},3,75.48,,741.jpg
+757,Transition,虹彩,(デフォルト),{Svfx:com.vegascreativesoftware:iris},0,28.28,,741.jpg
+758,Transition,虹彩,円形、アウト、中心,{Svfx:com.vegascreativesoftware:iris},1,28.28,,741.jpg
+759,Transition,虹彩,正方形、イン、中心,{Svfx:com.vegascreativesoftware:iris},2,32.11,,741.jpg
+760,Transition,虹彩,ひし形、アウト、中心,{Svfx:com.vegascreativesoftware:iris},3,29.89,,741.jpg
+761,Transition,虹彩,長方形、イン、中心,{Svfx:com.vegascreativesoftware:iris},4,37.95,,761.jpg
+762,Transition,虹彩,下向き三角形、アウト、中心,{Svfx:com.vegascreativesoftware:iris},5,33.28,,761.jpg
+763,Transition,虹彩,円形、アウト、白色境界,{Svfx:com.vegascreativesoftware:iris},6,31.06,,761.jpg
+764,Transition,虹彩,正方形、アウト、黒色境界,{Svfx:com.vegascreativesoftware:iris},7,28.03,,761.jpg
+765,Transition,虹彩,ひし形、イン、フェザー エッジ,{Svfx:com.vegascreativesoftware:iris},8,29.57,,761.jpg
+766,Transition,虹彩,楕円形、アウト、フェザー青色境界,{Svfx:com.vegascreativesoftware:iris},9,29.29,,761.jpg
+767,Transition,虹彩,三角形、アウト、下、黒色境界,{Svfx:com.vegascreativesoftware:iris},10,33.24,,761.jpg
+768,Transition,虹彩,4 つのひし形、アウト、赤色境界,{Svfx:com.vegascreativesoftware:iris},11,36.57,,761.jpg
+769,Transition,虹彩,円形、アウト、左上、白色境界,{Svfx:com.vegascreativesoftware:iris},12,28.83,,761.jpg
+770,Transition,虹彩,4 つの円形、アウト、白色境界,{Svfx:com.vegascreativesoftware:iris},13,32.24,,761.jpg
+771,Transition,虹彩,9 つのひし形、イン、黄色境界,{Svfx:com.vegascreativesoftware:iris},14,36.13,,761.jpg
+772,Transition,リニア ワイプ,(デフォルト),{Svfx:com.vegascreativesoftware:linearwipe},0,29.71,,761.jpg
+773,Transition,リニア ワイプ,左上、斜め、 ソフト エッジ,{Svfx:com.vegascreativesoftware:linearwipe},1,29.84,,761.jpg
+774,Transition,リニア ワイプ,上から下、 ハード エッジ,{Svfx:com.vegascreativesoftware:linearwipe},2,30.15,,761.jpg
+775,Transition,リニア ワイプ,左から右、 ハード エッジ,{Svfx:com.vegascreativesoftware:linearwipe},3,29.72,,761.jpg
+776,Transition,リニア ワイプ,下から上、 ハード エッジ,{Svfx:com.vegascreativesoftware:linearwipe},4,29.26,,761.jpg
+777,Transition,リニア ワイプ,右から左、 ハード エッジ,{Svfx:com.vegascreativesoftware:linearwipe},5,29.61,,761.jpg
+778,Transition,リニア ワイプ,右から左、 ソフト エッジ,{Svfx:com.vegascreativesoftware:linearwipe},6,29.55,,761.jpg
+779,Transition,リニア ワイプ,上から下、 ソフト エッジ,{Svfx:com.vegascreativesoftware:linearwipe},7,29.97,,761.jpg
+780,Transition,リニア ワイプ,左から右、 ソフト エッジ,{Svfx:com.vegascreativesoftware:linearwipe},8,29.65,,761.jpg
+781,Transition,リニア ワイプ,左上、斜め、 ブレンド イン,{Svfx:com.vegascreativesoftware:linearwipe},9,29.73,,781.jpg
+782,Transition,リニア ワイプ,左下、斜め、 ソフト エッジ,{Svfx:com.vegascreativesoftware:linearwipe},10,29.5,,781.jpg
+783,Transition,リニア ワイプ,右下、斜め、 ソフト エッジ,{Svfx:com.vegascreativesoftware:linearwipe},11,29.45,,781.jpg
+784,Transition,リニア ワイプ,右上、斜め、 ソフト エッジ,{Svfx:com.vegascreativesoftware:linearwipe},12,29.75,,781.jpg
+785,Transition,ページ ループ,(デフォルト),{Svfx:com.vegascreativesoftware:pageloop},0,22.66,,781.jpg
+786,Transition,ページ ループ,左上、標準ループ,{Svfx:com.vegascreativesoftware:pageloop},1,22.67,,781.jpg
+787,Transition,ページ ループ,右上、標準ループ,{Svfx:com.vegascreativesoftware:pageloop},2,22.39,,781.jpg
+788,Transition,ページ ループ,右下、半透明ループ小,{Svfx:com.vegascreativesoftware:pageloop},3,20.26,,781.jpg
+789,Transition,ページ ループ,左下、半透明ループ小,{Svfx:com.vegascreativesoftware:pageloop},4,20.41,,781.jpg
+790,Transition,ページ ループ,左、ループ小、 黄色ライト,{Svfx:com.vegascreativesoftware:pageloop},5,22.8,,781.jpg
+791,Transition,ページ ループ,上、ループ大、 赤色ライト,{Svfx:com.vegascreativesoftware:pageloop},6,35.86,,781.jpg
+792,Transition,ページ ループ,左上、不透明、 ループなし,{Svfx:com.vegascreativesoftware:pageloop},7,20.42,,781.jpg
+793,Transition,ページ ループ,右下、不透明ループ大,{Svfx:com.vegascreativesoftware:pageloop},8,27.41,,781.jpg
+794,Transition,ページ ピール,(デフォルト),{Svfx:com.vegascreativesoftware:pagepeel},0,31.66,,781.jpg
+795,Transition,ページ ピール,左上、 標準フォールド,{Svfx:com.vegascreativesoftware:pagepeel},1,31.66,,781.jpg
+796,Transition,ページ ピール,右上、 標準フォールド,{Svfx:com.vegascreativesoftware:pagepeel},2,31.51,,781.jpg
+797,Transition,ページ ピール,右下、 標準フォールド,{Svfx:com.vegascreativesoftware:pagepeel},3,30.85,,781.jpg
+798,Transition,ページ ピール,左下、 標準フォールド,{Svfx:com.vegascreativesoftware:pagepeel},4,30.8,,781.jpg
+799,Transition,ページ ピール,左、タイト フォールド、 半透明、黄色ライト,{Svfx:com.vegascreativesoftware:pagepeel},5,32.35,,781.jpg
+800,Transition,ページ ピール,上、タイト フォールド、 不透明、赤色ライト,{Svfx:com.vegascreativesoftware:pagepeel},6,36.66,,781.jpg
+801,Transition,ページ ピール,左上、スライド、タイト  フォールド、不透明,{Svfx:com.vegascreativesoftware:pagepeel},7,37.23,,801.jpg
+802,Transition,ページ ピール,右下、ルース フォールド、不透明,{Svfx:com.vegascreativesoftware:pagepeel},8,29.5,,801.jpg
+803,Transition,ページ ロール,(デフォルト),{Svfx:com.vegascreativesoftware:pageroll},0,32.33,,801.jpg
+804,Transition,ページ ロール,左上、標準カール,{Svfx:com.vegascreativesoftware:pageroll},1,32.33,,801.jpg
+805,Transition,ページ ロール,右上、標準カール,{Svfx:com.vegascreativesoftware:pageroll},2,32.16,,801.jpg
+806,Transition,ページ ロール,右下、標準カール,{Svfx:com.vegascreativesoftware:pageroll},3,32.05,,801.jpg
+807,Transition,ページ ロール,左下、標準カール,{Svfx:com.vegascreativesoftware:pageroll},4,32.15,,801.jpg
+808,Transition,ページ ロール,左、タイト カール、 半透明、黄色ライト,{Svfx:com.vegascreativesoftware:pageroll},5,31.31,,801.jpg
+809,Transition,ページ ロール,上、タイト カール、 不透明、赤色ライト,{Svfx:com.vegascreativesoftware:pageroll},6,33.56,,801.jpg
+810,Transition,ページ ロール,左上、スライド、 タイト カール、不透明,{Svfx:com.vegascreativesoftware:pageroll},7,38.54,,801.jpg
+811,Transition,ページ ロール,右下、スライド、 ルース カール、不透明,{Svfx:com.vegascreativesoftware:pageroll},8,37.36,,801.jpg
+812,Transition,プッシュ,(デフォルト),{Svfx:com.vegascreativesoftware:push},0,30.87,,801.jpg
+813,Transition,プッシュ,プッシュ、上,{Svfx:com.vegascreativesoftware:push},1,50.09,,801.jpg
+814,Transition,プッシュ,プッシュ、下,{Svfx:com.vegascreativesoftware:push},2,53.3,,801.jpg
+815,Transition,プッシュ,プッシュ、左,{Svfx:com.vegascreativesoftware:push},3,40.64,,801.jpg
+816,Transition,プッシュ,プッシュ、右,{Svfx:com.vegascreativesoftware:push},4,40.86,,801.jpg
+817,Transition,プッシュ,プッシュ イン、下,{Svfx:com.vegascreativesoftware:push},5,34.13,,801.jpg
+818,Transition,プッシュ,プッシュ イン、左,{Svfx:com.vegascreativesoftware:push},6,30.02,,801.jpg
+819,Transition,プッシュ,プッシュ イン、右,{Svfx:com.vegascreativesoftware:push},7,30.18,,801.jpg
+820,Transition,プッシュ,プッシュ イン、上,{Svfx:com.vegascreativesoftware:push},8,30.88,,801.jpg
+821,Transition,プッシュ,プッシュ イン、左、 白色境界,{Svfx:com.vegascreativesoftware:push},9,33.45,,821.jpg
+822,Transition,プッシュ,プッシュ イン、右、 黄色境界,{Svfx:com.vegascreativesoftware:push},10,41.86,,821.jpg
+823,Transition,プッシュ,プッシュ、上、 赤色境界,{Svfx:com.vegascreativesoftware:push},11,37.35,,821.jpg
+824,Transition,プッシュ,プッシュ、下、 青色境界,{Svfx:com.vegascreativesoftware:push},12,37.1,,821.jpg
+825,Transition,スライド,(デフォルト),{Svfx:com.vegascreativesoftware:slide},0,23.69,,821.jpg
+826,Transition,スライド,スライド イン、 左上隅,{Svfx:com.vegascreativesoftware:slide},1,23.69,,821.jpg
+827,Transition,スライド,スライド アウト、 右下隅,{Svfx:com.vegascreativesoftware:slide},2,51.31,,821.jpg
+828,Transition,スライド,スライド イン、 左から右,{Svfx:com.vegascreativesoftware:slide},3,30.19,,821.jpg
+829,Transition,スライド,スライド イン、 下から上,{Svfx:com.vegascreativesoftware:slide},4,30.87,,821.jpg
+830,Transition,スライド,スライド イン、 右から左,{Svfx:com.vegascreativesoftware:slide},5,30.02,,821.jpg
+831,Transition,スライド,スライド イン、 上から下,{Svfx:com.vegascreativesoftware:slide},6,34.1,,821.jpg
+832,Transition,スライド,スライド アウト、 左から右,{Svfx:com.vegascreativesoftware:slide},7,40.37,,821.jpg
+833,Transition,スライド,スライド アウト、 下から上,{Svfx:com.vegascreativesoftware:slide},8,48.41,,821.jpg
+834,Transition,スライド,スライド アウト、 右から左,{Svfx:com.vegascreativesoftware:slide},9,40.26,,821.jpg
+835,Transition,スライド,スライド アウト、 上から下,{Svfx:com.vegascreativesoftware:slide},10,49.28,,821.jpg
+836,Transition,スパイラル,(デフォルト),{Svfx:com.vegascreativesoftware:spiral},0,26.9,,821.jpg
+837,Transition,スパイラル,スパイラル イン、左、 右回り,{Svfx:com.vegascreativesoftware:spiral},1,26.89,,821.jpg
+838,Transition,スパイラル,スパイラル イン、上、 左回り,{Svfx:com.vegascreativesoftware:spiral},2,25.35,,821.jpg
+839,Transition,スパイラル,スパイラル イン、右、 右回り,{Svfx:com.vegascreativesoftware:spiral},3,26.02,,821.jpg
+840,Transition,スパイラル,スパイラル イン、下、 左回り,{Svfx:com.vegascreativesoftware:spiral},4,26.4,,821.jpg
+841,Transition,スパイラル,スパイラル アウト、左、 右回り,{Svfx:com.vegascreativesoftware:spiral},5,48.63,,841.jpg
+842,Transition,スパイラル,スパイラル アウト、上、 左回り,{Svfx:com.vegascreativesoftware:spiral},6,47.96,,841.jpg
+843,Transition,スパイラル,スパイラル アウト、右、 右回り,{Svfx:com.vegascreativesoftware:spiral},7,49.2,,841.jpg
+844,Transition,スパイラル,スパイラル アウト、下、 左回り,{Svfx:com.vegascreativesoftware:spiral},8,48.63,,841.jpg
+845,Transition,スパイラル,スパイラル イン、 黄色境界,{Svfx:com.vegascreativesoftware:spiral},9,40.79,,841.jpg
+846,Transition,スパイラル,スパイラル アウト、 赤色境界,{Svfx:com.vegascreativesoftware:spiral},10,54.37,,841.jpg
+847,Transition,分割,(デフォルト),{Svfx:com.vegascreativesoftware:split},0,22.74,,841.jpg
+848,Transition,分割,プッシュ、アウト、中央,{Svfx:com.vegascreativesoftware:split},1,48.51,,841.jpg
+849,Transition,分割,ワイプ、アウト、中央,{Svfx:com.vegascreativesoftware:split},2,37.99,,841.jpg
+850,Transition,分割,スクイーズ、アウト、中央,{Svfx:com.vegascreativesoftware:split},3,44.56,,841.jpg
+851,Transition,分割,プッシュ、イン、中央,{Svfx:com.vegascreativesoftware:split},4,22.75,,841.jpg
+852,Transition,分割,ワイプ、イン、中央,{Svfx:com.vegascreativesoftware:split},5,21.49,,841.jpg
+853,Transition,分割,スクイーズ、イン、中央,{Svfx:com.vegascreativesoftware:split},6,22,,841.jpg
+854,Transition,分割,プッシュ、イン、左上隅、白色境界,{Svfx:com.vegascreativesoftware:split},7,36.17,,841.jpg
+855,Transition,分割,プッシュ、アウト、右上隅、青色境界,{Svfx:com.vegascreativesoftware:split},8,52.89,,841.jpg
+856,Transition,スクイーズ,(デフォルト),{Svfx:com.vegascreativesoftware:squeeze},0,32.48,,841.jpg
+857,Transition,スクイーズ,下にスクイーズ,{Svfx:com.vegascreativesoftware:squeeze},1,46.63,,841.jpg
+858,Transition,スクイーズ,上にスクイーズ,{Svfx:com.vegascreativesoftware:squeeze},2,45.05,,841.jpg
+859,Transition,スクイーズ,右から左にスクイーズ,{Svfx:com.vegascreativesoftware:squeeze},3,38.22,,841.jpg
+860,Transition,スクイーズ,左から右にスクイーズ,{Svfx:com.vegascreativesoftware:squeeze},4,38.25,,841.jpg
+861,Transition,スクイーズ,スクイーズ イン、下,{Svfx:com.vegascreativesoftware:squeeze},5,32.49,,861.jpg
+862,Transition,スクイーズ,スクイーズ イン、上,{Svfx:com.vegascreativesoftware:squeeze},6,30.87,,861.jpg
+863,Transition,スクイーズ,スクイーズ イン、 右から左,{Svfx:com.vegascreativesoftware:squeeze},7,29.51,,861.jpg
+864,Transition,スクイーズ,スクイーズ イン、 左から右,{Svfx:com.vegascreativesoftware:squeeze},8,29.8,,861.jpg
+865,Transition,スクイーズ,横方向,{Svfx:com.vegascreativesoftware:squeeze},9,36.82,,861.jpg
+866,Transition,スクイーズ,垂直方向,{Svfx:com.vegascreativesoftware:squeeze},10,40.21,,861.jpg
+867,Transition,スクイーズ,ラテラル イン、 白色境界,{Svfx:com.vegascreativesoftware:squeeze},11,30.17,,861.jpg
+868,Transition,スクイーズ,垂直方向イン、 赤色境界,{Svfx:com.vegascreativesoftware:squeeze},12,32.04,,861.jpg
+869,Transition,スクイーズ,スクイーズ イン、左から右、緑色境界,{Svfx:com.vegascreativesoftware:squeeze},13,31.59,,861.jpg
+870,Transition,スクイーズ,スクイーズ イン、下、青色境界,{Svfx:com.vegascreativesoftware:squeeze},14,33.56,,861.jpg
+871,Transition,スター ワイプ,(デフォルト),{Svfx:com.vegascreativesoftware:starwipe},0,34.39,,861.jpg
+872,Transition,スター ワイプ,スター,{Svfx:com.vegascreativesoftware:starwipe},1,38.21,,861.jpg
+873,Transition,スター ワイプ,歯車,{Svfx:com.vegascreativesoftware:starwipe},2,33.07,,861.jpg
+874,Transition,スター ワイプ,二重歯車,{Svfx:com.vegascreativesoftware:starwipe},3,44.46,,861.jpg
+875,Transition,スター ワイプ,二重円形,{Svfx:com.vegascreativesoftware:starwipe},4,43.98,,861.jpg
+876,Transition,スター ワイプ,リング,{Svfx:com.vegascreativesoftware:starwipe},5,37.02,,861.jpg
+877,Transition,スター ワイプ,ひし形,{Svfx:com.vegascreativesoftware:starwipe},6,32.22,,861.jpg
+878,Transition,スター ワイプ,六角形,{Svfx:com.vegascreativesoftware:starwipe},7,34.26,,861.jpg
+879,Transition,スター ワイプ,二重正方形,{Svfx:com.vegascreativesoftware:starwipe},8,28.77,,861.jpg
+880,Transition,スター ワイプ,3 方向分割,{Svfx:com.vegascreativesoftware:starwipe},9,41.58,,861.jpg
+881,Transition,スター ワイプ,4 方向分割,{Svfx:com.vegascreativesoftware:starwipe},10,40.31,,881.jpg
+882,Transition,スター ワイプ,6 方向分割,{Svfx:com.vegascreativesoftware:starwipe},11,42.38,,881.jpg
+883,Transition,スター ワイプ,太陽光線,{Svfx:com.vegascreativesoftware:starwipe},12,44.16,,881.jpg
+884,Transition,スター ワイプ,コーナーから太陽光線,{Svfx:com.vegascreativesoftware:starwipe},13,43.85,,881.jpg
+885,Transition,スター ワイプ,垂直方向歯形ブラインド,{Svfx:com.vegascreativesoftware:starwipe},14,39.96,,881.jpg
+886,Transition,スター ワイプ,水平方向歯形ブラインド,{Svfx:com.vegascreativesoftware:starwipe},15,40.12,,881.jpg
+887,Transition,スター ワイプ,コーナーから歯,{Svfx:com.vegascreativesoftware:starwipe},16,35.44,,881.jpg
+888,Transition,スター ワイプ,4 つのひし形,{Svfx:com.vegascreativesoftware:starwipe},17,43.29,,881.jpg
+889,Transition,スター ワイプ,開いている目,{Svfx:com.vegascreativesoftware:starwipe},18,24.94,,881.jpg
+890,Transition,スワップ,(デフォルト),{Svfx:com.vegascreativesoftware:swap},0,40.64,,881.jpg
+891,Transition,スワップ,スワップ、左,{Svfx:com.vegascreativesoftware:swap},1,40.63,,881.jpg
+892,Transition,スワップ,スワップ、右,{Svfx:com.vegascreativesoftware:swap},2,41.12,,881.jpg
+893,Transition,スワップ,スワップ、上,{Svfx:com.vegascreativesoftware:swap},3,51.26,,881.jpg
+894,Transition,スワップ,スワップ、下,{Svfx:com.vegascreativesoftware:swap},4,52.58,,881.jpg
+895,Transition,スワップ,スワップ、左、 白色境界,{Svfx:com.vegascreativesoftware:swap},5,46.28,,881.jpg
+896,Transition,スワップ,スワップ、右、 青色境界,{Svfx:com.vegascreativesoftware:swap},6,42.15,,881.jpg
+897,Transition,スワップ,スワップ、上、 黄色境界,{Svfx:com.vegascreativesoftware:swap},7,55.12,,881.jpg
+898,Transition,スワップ,スワップ、下、 黒色境界,{Svfx:com.vegascreativesoftware:swap},8,53.31,,881.jpg
+899,Transition,ズーム,(デフォルト),{Svfx:com.vegascreativesoftware:zoom},0,22.34,,881.jpg
+900,Transition,ズーム,ズーム イン、中央,{Svfx:com.vegascreativesoftware:zoom},1,22.33,,881.jpg
+901,Transition,ズーム,ズーム イン、左上,{Svfx:com.vegascreativesoftware:zoom},2,22.91,,901.jpg
+902,Transition,ズーム,ズーム イン、右上,{Svfx:com.vegascreativesoftware:zoom},3,22.99,,901.jpg
+903,Transition,ズーム,ズーム イン、左下,{Svfx:com.vegascreativesoftware:zoom},4,22.3,,901.jpg
+904,Transition,ズーム,ズーム イン、右下,{Svfx:com.vegascreativesoftware:zoom},5,22.44,,901.jpg
+905,Transition,ズーム,ズーム アウト、中央,{Svfx:com.vegascreativesoftware:zoom},6,46,,901.jpg
+906,Transition,ズーム,ズーム アウト、左上,{Svfx:com.vegascreativesoftware:zoom},7,47.99,,901.jpg
+907,Transition,ズーム,ズーム アウト、右上,{Svfx:com.vegascreativesoftware:zoom},8,47.41,,901.jpg
+908,Transition,ズーム,ズーム アウト、左下,{Svfx:com.vegascreativesoftware:zoom},9,47.6,,901.jpg
+909,Transition,ズーム,ズーム アウト、右下,{Svfx:com.vegascreativesoftware:zoom},10,47.98,,901.jpg
+910,Transition,ズーム,ズーム アウト、中央、赤色境界,{Svfx:com.vegascreativesoftware:zoom},11,51.65,,901.jpg
+911,Transition,ズーム,ズーム イン、中央、白色境界,{Svfx:com.vegascreativesoftware:zoom},12,41.2,,901.jpg
+912,Transition,ズーム,ズーム アウト、左上、青色境界,{Svfx:com.vegascreativesoftware:zoom},13,47.01,,901.jpg
+913,Transition,ズーム,ズーム イン、右下、黄色境界,{Svfx:com.vegascreativesoftware:zoom},14,37.17,,901.jpg
+914,Transition,GL トランジション,(デフォルト),{Svfx:de.magix:glTransition},0,29.53,,901.jpg
+915,Transition,GL トランジション,バウンス,{Svfx:de.magix:glTransition},1,52.42,,901.jpg
+916,Transition,GL トランジション,蝶ネクタイ 水平,{Svfx:de.magix:glTransition},2,29.32,,901.jpg
+917,Transition,GL トランジション,蝶ネクタイ 垂直,{Svfx:de.magix:glTransition},3,29.8,,901.jpg
+918,Transition,GL トランジション,バーン,{Svfx:de.magix:glTransition},4,43.35,,901.jpg
+919,Transition,GL トランジション,バタフライ ウェーブ スクローラー,{Svfx:de.magix:glTransition},5,38.06,,901.jpg
+920,Transition,GL トランジション,サークル クロップ,{Svfx:de.magix:glTransition},6,78.23,,901.jpg
+921,Transition,GL トランジション,サークル オープン,{Svfx:de.magix:glTransition},7,28.1,,921.jpg
+922,Transition,GL トランジション,カラーディスタンス,{Svfx:de.magix:glTransition},8,28.42,,921.jpg
+923,Transition,GL トランジション,カラーフェード,{Svfx:de.magix:glTransition},9,64.79,,921.jpg
+924,Transition,GL トランジション,カラーフェーズ,{Svfx:de.magix:glTransition},10,30.34,,921.jpg
+925,Transition,GL トランジション,クレイジー パラメトリック ファン,{Svfx:de.magix:glTransition},11,12.48,,921.jpg
+926,Transition,GL トランジション,クロスハッチ,{Svfx:de.magix:glTransition},12,31.69,,921.jpg
+927,Transition,GL トランジション,クロスワープ,{Svfx:de.magix:glTransition},13,34.04,,921.jpg
+928,Transition,GL トランジション,クロスズーム,{Svfx:de.magix:glTransition},14,34.92,,921.jpg
+929,Transition,GL トランジション,キューブ,{Svfx:de.magix:glTransition},15,54.11,,921.jpg
+930,Transition,GL トランジション,指向性,{Svfx:de.magix:glTransition},16,53.31,,921.jpg
+931,Transition,GL トランジション,指向性ワープ,{Svfx:de.magix:glTransition},17,32.45,,921.jpg
+932,Transition,GL トランジション,ドーム スクリーン,{Svfx:de.magix:glTransition},18,52.35,,921.jpg
+933,Transition,GL トランジション,ドアウェイ,{Svfx:de.magix:glTransition},19,49.38,,921.jpg
+934,Transition,GL トランジション,ドット カーテン,{Svfx:de.magix:glTransition},20,39.97,,921.jpg
+935,Transition,GL トランジション,ドリーミー,{Svfx:de.magix:glTransition},21,29.79,,921.jpg
+936,Transition,GL トランジション,ドリーミーズーム,{Svfx:de.magix:glTransition},22,79.21,,921.jpg
+937,Transition,GL トランジション,フライアイ,{Svfx:de.magix:glTransition},23,30.72,,921.jpg
+938,Transition,GL トランジション,反転カラーフェード ,{Svfx:de.magix:glTransition},24,44.32,,921.jpg
+939,Transition,GL トランジション,グリッチ置換,{Svfx:de.magix:glTransition},25,41.97,,921.jpg
+940,Transition,GL トランジション,グリッチメモリー,{Svfx:de.magix:glTransition},26,32.32,,921.jpg
+941,Transition,GL トランジション,グレーフェード,{Svfx:de.magix:glTransition},27,33.84,,941.jpg
+942,Transition,GL トランジション,グリッド反転,{Svfx:de.magix:glTransition},28,57.37,,941.jpg
+943,Transition,GL トランジション,六角形化,{Svfx:de.magix:glTransition},29,30.79,,941.jpg
+944,Transition,GL トランジション,万華鏡,{Svfx:de.magix:glTransition},30,39.33,,941.jpg
+945,Transition,GL トランジション,リニア ブラー,{Svfx:de.magix:glTransition},31,29.77,,941.jpg
+946,Transition,GL トランジション,輝度メルト,{Svfx:de.magix:glTransition},32,28.49,,941.jpg
+947,Transition,GL トランジション,モーフ,{Svfx:de.magix:glTransition},33,30.64,,941.jpg
+948,Transition,GL トランジション,モザイク,{Svfx:de.magix:glTransition},34,51.11,,941.jpg
+949,Transition,GL トランジション,乗算ブレンド,{Svfx:de.magix:glTransition},35,43.48,,941.jpg
+950,Transition,GL トランジション,過剰露光,{Svfx:de.magix:glTransition},36,58.8,,941.jpg
+951,Transition,GL トランジション,パーリン,{Svfx:de.magix:glTransition},37,37.86,,941.jpg
+952,Transition,GL トランジション,ピン ホイール,{Svfx:de.magix:glTransition},38,35.34,,941.jpg
+953,Transition,GL トランジション,ピクセル化,{Svfx:de.magix:glTransition},39,30.54,,941.jpg
+954,Transition,GL トランジション,ランダムスクエア,{Svfx:de.magix:glTransition},40,29.38,,941.jpg
+955,Transition,GL トランジション,リップル,{Svfx:de.magix:glTransition},41,26.48,,941.jpg
+956,Transition,GL トランジション,スケールフェードを回転,{Svfx:de.magix:glTransition},42,48.79,,941.jpg
+957,Transition,GL トランジション,スクエア ワイヤ,{Svfx:de.magix:glTransition},43,25.97,,941.jpg
+958,Transition,GL トランジション,スクイーズ,{Svfx:de.magix:glTransition},44,39.62,,941.jpg
+959,Transition,GL トランジション,ステレオ ビューアー,{Svfx:de.magix:glTransition},45,67.85,,941.jpg
+960,Transition,GL トランジション,ストレッチ,{Svfx:de.magix:glTransition},46,39.14,,941.jpg
+961,Transition,GL トランジション,スワップ,{Svfx:de.magix:glTransition},47,63.11,,961.jpg
+962,Transition,GL トランジション,渦巻,{Svfx:de.magix:glTransition},48,46.17,,961.jpg
+963,Transition,GL トランジション,バーンアウト,{Svfx:de.magix:glTransition},49,35.11,,961.jpg
+964,Transition,GL トランジション,水滴 ,{Svfx:de.magix:glTransition},50,33.23,,961.jpg
+965,Transition,GL トランジション,波,{Svfx:de.magix:glTransition},51,30.6,,961.jpg
+966,Transition,GL トランジション,風,{Svfx:de.magix:glTransition},52,29.72,,961.jpg
+967,Transition,GL トランジション,ウィンドウ ブラインド,{Svfx:de.magix:glTransition},53,34.58,,961.jpg
+968,Transition,GL トランジション,Window Slice,{Svfx:de.magix:glTransition},54,29.99,,961.jpg
+969,Transition,GL トランジション,ズーム,{Svfx:de.magix:glTransition},55,37.37,,961.jpg
+970,Transition,GL トランジション,ズーム イン サークル,{Svfx:de.magix:glTransition},56,17.95,,961.jpg
+971,Transition,GL トランジション,ズーム アウト,{Svfx:de.magix:glTransition},57,30.65,,961.jpg
+972,Transition,GL トランジション,万華鏡2,{Svfx:de.magix:glTransition},58,42.64,,961.jpg
+973,Transition,GL トランジション,ハニカム,{Svfx:de.magix:glTransition},59,65.28,,961.jpg
+974,Transition,GL トランジション,カラープレーン,{Svfx:de.magix:glTransition},60,83.89,,961.jpg
+975,Transition,GL トランジション,方向スケール,{Svfx:de.magix:glTransition},61,64.98,,961.jpg
+976,Transition,GL トランジション,静電気ワイプ,{Svfx:de.magix:glTransition},62,34.09,,961.jpg
+977,Transition,Warp Flow,(デフォルト),{Svfx:de.magix:WarpFlowTransition},0,34.17,,961.jpg

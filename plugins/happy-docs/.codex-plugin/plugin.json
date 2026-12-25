@@ -1,15 +1,15 @@
 {
   "name": "happy-docs",
-  "version": "0.2.2",
-  "description": "利用者向けの操作手引きや変更案内を作るCodex skills。",
+  "version": "0.3.0",
+  "description": "操作手引きや変更案内、ホームビデオを作るCodex skills。",
   "author": {
     "name": "RyoMurakami1983"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "Happy Docs",
-    "shortDescription": "利用者が操作を覚えるための手引きを作る",
-    "longDescription": "利用者向けの操作手引きや変更案内を扱う任意導入plugin。初版は操作動画の作成・編集を収録。",
+    "shortDescription": "ソフトの操作動画や家族のホームビデオを作る",
+    "longDescription": "ソフトの操作説明と家族の思い出を映像にする任意導入plugin。ホームビデオはVEGAS Proがなくても制作できます。",
     "developerName": "RyoMurakami1983",
     "category": "Productivity",
     "capabilities": [],
