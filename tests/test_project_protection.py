@@ -208,7 +208,7 @@ class ProtectionTests(unittest.TestCase):
         self.scanner_script.write_text(body, encoding='utf-8')
 
     def git(self, *args, expected=0, expected_error=None):
-        result = subprocess.run(['git', '-C', str(self.root), *args], text=True, capture_output=True)
+        result = subprocess.run(['git', '-C', str(self.root), *args], encoding='utf-8', capture_output=True)
         self.assertEqual(result.returncode, expected, result.stderr)
         if expected_error is not None:
             self.assertIn(expected_error, result.stderr)
