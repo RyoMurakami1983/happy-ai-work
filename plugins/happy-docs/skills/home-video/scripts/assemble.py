@@ -59,16 +59,11 @@ def assemble(plan: Path, output: Path) -> None:
     pairs: list[str] = []
     total = 0
     index = 0
-    photo_start = None
+    photo_ranges: list[tuple[int, int]] = []
     for i, clip in enumerate(recipe["clips"]):
         photo = "photo" in clip
-        if photo:
-            if any(k in clip for k in ("file", "visual", "start")):
-                raise ValueError("Use just photo and frames for a still")
-            if photo_start is None:
-                photo_start = total
-        elif photo_start is not None:
-            raise ValueError("Place closing photos after the event")
+        if photo and any(k in clip for k in ("file", "visual", "start")):
+            raise ValueError("Use just photo and frames for a still")
         start = float(clip.get("start", 0))
         count = clip["frames"]
         if not math.isfinite(start) or start < 0 or type(count) is not int or count < 1:
@@ -80,6 +75,11 @@ def assemble(plan: Path, output: Path) -> None:
         if photo:
             if source.suffix.lower() not in (".jpg", ".jpeg", ".png"):
                 raise ValueError("Provide a JPEG or PNG still")
+            # Keep the same music playing across adjacent stills.
+            if photo_ranges and photo_ranges[-1][1] == total:
+                photo_ranges[-1] = (photo_ranges[-1][0], total + count)
+            else:
+                photo_ranges.append((total, total + count))
             inputs.extend(["-loop", "1", "-framerate", str(fps), "-t", str(duration), "-i", str(source)])
         else:
             if start + duration > float(original.get("duration", info["format"].get("duration", 0))) + 1 / fps:
@@ -120,21 +120,26 @@ def assemble(plan: Path, output: Path) -> None:
     filters.append("".join(pairs) + f"concat=n={len(pairs)}:v=1:a=1[v][live]")
     sound_map = "[live]"
     if "photo_bgm" in recipe:
-        if photo_start is None:
-            raise ValueError("Photo music needs a closing slideshow")
+        if not photo_ranges:
+            raise ValueError("Photo music needs at least one photo")
         music = (plan.parent / recipe["photo_bgm"]).resolve(strict=True)
         if not streams(probe(music), "audio"):
             raise ValueError("Missing music stream")
-        seconds = float((total - photo_start) / fps)
-        delay = round(photo_start * 48000 / fps)
-        fade = min(1.0, seconds / 3)
-        inputs.extend(["-stream_loop", "-1", "-t", str(seconds), "-i", str(music)])
-        filters.extend([
-            f"[{index}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS,"
-            f"volume=0.25,afade=t=in:d={fade},afade=t=out:st={seconds - fade}:d={fade},"
-            f"adelay={delay}S:all=1[music]",
-            "[live][music]amix=inputs=2:duration=first:normalize=0[a]",
-        ])
+        tracks = ["[live]"]
+        for begin, end in photo_ranges:
+            delay = round(begin * 48000 / fps)
+            length = round(end * 48000 / fps) - delay
+            fade = min(48000, length // 3)
+            inputs.extend(["-stream_loop", "-1", "-t", str(length / 48000), "-i", str(music)])
+            track = f"[music{index}]"
+            filters.append(
+                f"[{index}:a:0]aresample=48000,aformat=channel_layouts=stereo,atrim=end_sample={length},"
+                f"asetpts=N/SR/TB,volume=0.25,afade=t=in:ns={fade},"
+                f"afade=t=out:ss={length - fade}:ns={fade},adelay={delay}S:all=1{track}"
+            )
+            tracks.append(track)
+            index += 1
+        filters.append("".join(tracks) + f"amix=inputs={len(tracks)}:duration=first:normalize=0[a]")
         sound_map = "[a]"
     subprocess.run([
         *FF, *inputs, "-filter_complex", ";".join(filters), "-map", "[v]", "-map", sound_map,

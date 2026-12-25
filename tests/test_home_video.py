@@ -1,5 +1,7 @@
 """Portable assembly, optional VEGAS integration and shared catalog checks."""
 
+import array
+import cmath
 import csv
 import json
 import shutil
@@ -15,6 +17,48 @@ VEGAS = SKILL / "scripts/vegas.ps1"
 
 
 class HomeVideoTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
+    def test_photo_music_stops_and_restarts_between_video_clips(self):
+        ff = ["ffmpeg", "-nostdin", "-v", "error"]
+        if b"libx264 " not in subprocess.check_output([*ff, "-encoders"]):
+            self.skipTest("requires libx264")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            subprocess.run([
+                *ff, "-f", "lavfi", "-i", "color=blue:s=160x90:r=25:d=1",
+                "-f", "lavfi", "-i", "sine=frequency=440:d=1", "-c:v", "libx264", str(root / "live.mp4")
+            ], check=True)
+            subprocess.run([
+                *ff, "-f", "lavfi", "-i", "color=red:s=160x90", "-frames:v", "1",
+                "-threads", "1", str(root / "still.png")
+            ], check=True)
+            subprocess.run([
+                *ff, "-f", "lavfi", "-i", "sine=frequency=1000:d=0.4", str(root / "song.wav")
+            ], check=True)
+            photo = {"photo": "still.png", "frames": 25}
+            live = {"file": "live.mp4", "frames": 25}
+            recipe = {"size": [160, 90], "fps": 25, "clips": [photo, photo, live, photo, live]}
+            plan, out = root / "plan.json", root / "trip.mp4"
+            plan.write_text(json.dumps(dict(recipe, photo_bgm="song.wav")), encoding="utf-8")
+            subprocess.run([sys.executable, str(ASSEMBLE), str(plan), str(out)], check=True)
+            pcm = array.array("h")
+            pcm.frombytes(subprocess.check_output([
+                *ff, "-i", str(out), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"
+            ]))
+            # Measure both tones independently, including across the first two photos.
+            for center, music in [(1, True), (2.5, False), (3.5, True), (4.5, False)]:
+                start = int(center * 8000) - 800
+                window = pcm[start:start + 1600]
+                self.assertEqual(len(window), 1600)
+                for hz, present in [(1000, music), (440, not music)]:
+                    level = abs(sum(s * cmath.exp(-2j * cmath.pi * hz * i / 8000)
+                                    for i, s in enumerate(window))) / len(window)
+                    with self.subTest(center=center, hz=hz):
+                        if present:
+                            self.assertGreater(level, 100)
+                        else:
+                            self.assertLess(level, 10)
+
     def test_catalog_matches_contact_sheets(self):
         with (SKILL / "assets/presets.csv").open(encoding="utf-8-sig", newline="") as f:
             rows = list(csv.DictReader(f))
