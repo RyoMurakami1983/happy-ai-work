@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><style>body{font:16px sans-serif}div{padding:8px;border:2px solid teal}button,input{font:inherit}</style>
+<h1>配送量</h1><section id="list"></section><button id="load">再読込</button><aside id="msg"></aside>
+<hr><h2>送り先</h2><label>宛先 <input id="dest" value="北"></label><button id="save">保存</button>
+<p id="notice" role="alert"></p><button id="other">明細を保存</button>
+<script>
+let selected=0,edit=false,dirty=true;
+function show(){
+list.innerHTML=[10,20].map((x,i)=>'<div id="r'+i+'">'+(i===selected?'★ 選択中 ★ ':'')+'便'+(i+1)+' <b>◆ 配送量 ◆</b> '+(edit&&i===selected?'<input id="qty" value="'+x+'"> kg 下書き <strong>下書き</strong> <button id="cancel" onclick="edit=false;show()">取消</button>':x+' kg <button id="pick'+i+'" onclick="selected='+i+';show()">選択</button><button id="edit'+i+'" onclick="selected='+i+';edit=true;show()">編集</button>')+'</div>').join('')
+}
+show();load.onclick=()=>{list.insertAdjacentHTML('afterbegin','<p>更新中</p>');setTimeout(show,400)}
+save.onclick=()=>notice.textContent=dirty?'保存できません。明細を別途保存してから、宛先をもう一度保存してください。':'宛先を保存しました'
+other.onclick=()=>{dirty=false;notice.textContent='明細を保存しました。宛先は未保存です。'}
+</script>
