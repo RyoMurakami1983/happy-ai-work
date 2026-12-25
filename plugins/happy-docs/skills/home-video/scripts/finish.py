@@ -22,6 +22,8 @@ def entries(rows: list, count: int) -> list[tuple[int, str]]:
         frame, title = row["frame"], row["title"].strip()
         if type(frame) is not int or not last < frame < count or not title or len(title.splitlines()) != 1:
             raise ValueError("Expected increasing frame numbers and one-line titles")
+        if title.endswith(chr(92)):
+            raise ValueError("A trailing backslash continues the metadata line")
         result.append((frame, title))
         last = frame
     return result

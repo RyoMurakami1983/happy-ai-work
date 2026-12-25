@@ -90,6 +90,11 @@ class HomeVideoTests(unittest.TestCase):
             self.assertIn("&lt;思い出&gt;", page)
             self.assertIn("family.mp4#t=1.000000", page)
             self.assertNotEqual(subprocess.run(finish, capture_output=True).returncode, 0)
+            chapters[0]["title"] = "開会" + chr(92)
+            notes.write_text(json.dumps({"chapters": chapters}), encoding="utf-8")
+            invalid = root / "invalid"
+            self.assertNotEqual(subprocess.run([*finish[:-1], str(invalid)], capture_output=True).returncode, 0)
+            self.assertFalse(invalid.exists())
             sound = subprocess.check_output([
                 *ff, "-i", str(dest / "family.mp4"), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"
             ])
