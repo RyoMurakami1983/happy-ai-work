@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import importlib.util
 import os
@@ -203,12 +204,18 @@ class ContractVerificationTests(unittest.TestCase):
         self.assertEqual(self.run_checkpoint(plan=candidate).returncode, 1)
         self.assertEqual(self.plan_path.read_bytes(), original)
 
-    @unittest.skipUnless(os.name == "posix", "requires unprivileged symlink creation")
     def test_symlinks_are_checked_at_the_resolved_target(self) -> None:
         consumer = self.root / "consumer"
         consumer.mkdir()
         self.plan_path = consumer / "plan.md"
-        (consumer / "api.json").symlink_to(self.artifact)
+        try:
+            (consumer / "api.json").symlink_to(self.artifact)
+        except NotImplementedError:
+            self.skipTest("symlinks are unsupported")
+        except OSError as error:
+            if getattr(error, "winerror", None) == 1314 or error.errno in (errno.ENOSYS, errno.ENOTSUP):
+                self.skipTest(f"cannot create a symlink: {error}")
+            raise
         self.metadata["dependencies"]["contracts"]["requires"][0]["checksum"] = self.checksum
         self.write_plan()
         self.assertEqual(self.run_checkpoint().returncode, 1)

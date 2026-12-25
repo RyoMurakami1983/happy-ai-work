@@ -1,4 +1,5 @@
 """Acceptance tests use temporary repositories and a deterministic scanner double."""
+import hashlib
 import importlib.util
 import io
 import json
@@ -108,6 +109,34 @@ def load_guard():
     return guard
 
 
+def integration_scanner() -> Path:
+    if explicit := os.environ.get('GITLEAKS_TEST_BINARY'):
+        return Path(explicit).resolve(strict=True)
+    release = protection.SCANNER['gitleaks_release']()
+    candidate = protection.SCANNER['trusted_executable']('gitleaks', ROOT)
+    if not release or not candidate:
+        raise unittest.SkipTest('no Gitleaks on trusted PATH for this platform')
+    binary = Path(candidate)
+    with binary.open('rb') as stream:
+        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if digest != release['executable_sha256']:
+        raise unittest.SkipTest('automatic Gitleaks detection requires the pinned executable')
+    return binary
+
+
+def integration_archive() -> Path:
+    if explicit := os.environ.get('GITLEAKS_TEST_ARCHIVE'):
+        return Path(explicit).resolve(strict=True)
+    release = protection.SCANNER['gitleaks_release']()
+    if not release:
+        raise unittest.SkipTest('no managed Gitleaks release for this platform')
+    archive = Path.home() / '.cache' / 'happy-ai-work' / 'gitleaks' / release['url'].rsplit('/', 1)[1]
+    if not archive.is_file():
+        raise unittest.SkipTest(f'no cached {archive.name}')
+    # The production installer verifies both hashes before running the extracted scanner.
+    return archive
+
+
 class ProtectionTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -135,17 +164,24 @@ class ProtectionTests(unittest.TestCase):
             protection, 'scanner_status', return_value=scanner_result('ready', self.scanner, '8.30.1'))
         self.scanner_patch.start()
         self.addCleanup(self.scanner_patch.stop)
+        paths = [str(self.bin), str(Path(sys.executable).parent), os.environ['PATH']]
+        if sys.platform == 'win32' and not shutil.which('sh'):
+            git_bin = Path(protection.git_executable(self.root)).parent.parent / 'bin'
+            if (git_bin / 'sh.exe').is_file():
+                paths.append(str(git_bin))
         overrides = {
+            'GIT_CONFIG_COUNT': '0',
             'GIT_CONFIG_GLOBAL': str(Path(self.temp.name) / 'global'),
             'GIT_CONFIG_NOSYSTEM': '1',
             'PROJECT_PROTECTION_SCAN_TIMEOUT': '60',
-            'PATH': os.pathsep.join([str(self.bin), str(Path(sys.executable).parent), os.environ['PATH']]),
+            'PATH': os.pathsep.join(paths),
             'GIT_AUTHOR_NAME': 'Test', 'GIT_AUTHOR_EMAIL': 'test@example.invalid',
             'GIT_COMMITTER_NAME': 'Test', 'GIT_COMMITTER_EMAIL': 'test@example.invalid',
         }
         self.env = patch.dict(os.environ, overrides)
         self.env.start()
         self.addCleanup(self.env.stop)
+        os.environ.pop('GIT_CONFIG_PARAMETERS', None)
 
     def assert_missing_scanner(self):
         empty = Path(self.temp.name) / 'missing-tools'
@@ -172,7 +208,7 @@ class ProtectionTests(unittest.TestCase):
         self.scanner_script.write_text(body, encoding='utf-8')
 
     def git(self, *args, expected=0, expected_error=None):
-        result = subprocess.run(['git', '-C', str(self.root), *args], text=True, capture_output=True)
+        result = subprocess.run(['git', '-C', str(self.root), *args], encoding='utf-8', capture_output=True)
         self.assertEqual(result.returncode, expected, result.stderr)
         if expected_error is not None:
             self.assertIn(expected_error, result.stderr)
@@ -790,30 +826,28 @@ class ProtectionTests(unittest.TestCase):
         self.git('add', '.gitleaks.toml')
         self.git('commit', '-m', 'test config')
 
-    @unittest.skipUnless(os.environ.get('GITLEAKS_TEST_BINARY'), 'optional real Gitleaks integration')
     def test_real_scanner_staged_dummy_and_push_history(self):
+        binary = integration_scanner()
         self.assets_patch.stop()
         self.scanner_patch.stop()
-        binary = Path(os.environ['GITLEAKS_TEST_BINARY']).resolve(strict=True)
         self.assertEqual(binary.name, self.scanner.name)
         os.environ['PATH'] = str(binary.parent) + os.pathsep + os.environ['PATH']
         found = shutil.which('gitleaks')
         assert found is not None
-        self.assertEqual(Path(found).resolve(), binary)
+        self.assertEqual(Path(found).resolve(), binary.resolve())
         with patch.object(protection, 'download_scanner') as download:
             report = self.install()
         download.assert_not_called()
         self.assertEqual(report['local_configuration'], 'pass')
         self.assertEqual(report['scanner']['status'], 'ready')
-        self.assertEqual(Path(report['scanner']['path']).resolve(), binary)
+        self.assertEqual(Path(report['scanner']['path']).resolve(), binary.resolve())
         self.assertFalse((self.bundle() / 'tools' / binary.name).exists())
         self.assert_real_scanner_git_hooks('Push destination main is blocked')
 
-    @unittest.skipUnless(os.environ.get('GITLEAKS_TEST_BINARY'), 'optional real Gitleaks integration')
     def test_global_dispatch_real_scanner_staged_dummy_and_push_history(self):
+        binary = integration_scanner()
         self.assets_patch.stop()
         self.scanner_patch.stop()
-        binary = Path(os.environ['GITLEAKS_TEST_BINARY']).resolve(strict=True)
         os.environ['PATH'] = str(binary.parent) + os.pathsep + os.environ['PATH']
         self.configure_global_dispatch()
         config = self.root / '.git/config'
@@ -836,7 +870,7 @@ class ProtectionTests(unittest.TestCase):
         report = cli('bootstrap', '--apply', proposal['plan_hash'])
         self.assertEqual(report['local_configuration'], 'pass')
         self.assertEqual(cli('doctor')['local_configuration'], 'pass')
-        self.assertEqual(Path(report['scanner']['path']).resolve(), binary)
+        self.assertEqual(Path(report['scanner']['path']).resolve(), binary.resolve())
 
         marker = Path(proposal['trusted_bundle']) / 'global-dispatch-active'
         marker.unlink()
@@ -901,14 +935,11 @@ class ProtectionTests(unittest.TestCase):
             expected=1, expected_error=scan_failure,
         )
 
-    @unittest.skipUnless(
-        sys.platform == 'win32' and os.environ.get('GITLEAKS_TEST_ARCHIVE'),
-        'optional verified Windows Gitleaks archive integration',
-    )
+    @unittest.skipUnless(sys.platform == 'win32', 'Windows Gitleaks archive integration')
     def test_provisions_verified_scanner_without_ambient_scanner_and_retries_after_bad_archive(self):
+        archive = integration_archive()
         self.assets_patch.stop()
         self.scanner_patch.stop()
-        archive = Path(os.environ['GITLEAKS_TEST_ARCHIVE']).resolve(strict=True)
         entries = [
             entry for entry in os.environ['PATH'].split(os.pathsep)
             if not (Path(entry) / self.scanner.name).is_file()

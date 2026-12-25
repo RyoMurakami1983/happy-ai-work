@@ -12,6 +12,15 @@ uv run --script scripts/validate_quality.py
 
 実行順、ツールの版、オプションは[品質検証スクリプト](../../scripts/validate_quality.py)を参照。PRで実行する検査は[品質ワークフロー](../../.github/workflows/quality.yml)に定義している。配布時の手順は[plugin更新の確認](../plugin-update-verification.md)を参照。
 
+## 実機で実行できる検査
+
+標準コマンドでは以下の条件を満たすと連携テストも実行します。結果の `skipped` には実行しなかった理由が出ます。CI などで明示したパスは自動検出より優先し、指定先の不備は失敗として扱います。
+
+- **シンボリックリンク**　契約ファイルの参照先を調べるテストは、一時フォルダーで実際にリンクを作ります。Windows でも開発者モードなどで作成が許可されていれば動きます。
+- **Git の保護**　通常のフックと共通フックの両方で、ダミーの機密情報を含むコミットと履歴のプッシュをローカルで検査します。作業ツリー外の PATH にある Gitleaks のうち、[配布情報](../../plugins/happy-coding/skills/project-protection/assets/guard.py)の実行ファイルの SHA-256 と一致するものを自動で使います。別の信頼できる実行ファイルを使う場合は `GITLEAKS_TEST_BINARY` に絶対パスを指定します。テスト用リポジトリでは起動元の Git 設定の注入を無効にし、Windows で sh が見つからなければ Git for Windows の bin をテスト中だけ PATH に追加します。
+- **Windows での Gitleaks 導入**　公式 ZIP をファイル名のまま `~/.cache/happy-ai-work/gitleaks/` に置くか、`GITLEAKS_TEST_ARCHIVE` で指定します。配布情報の `gitleaks_release()` がテスト用 Python の認識するアーキテクチャに応じて版とファイル名を選びます。テストでは破損した ZIP を拒否した後、正しい ZIP で再試行し、アーカイブと展開した実行ファイルの両方の SHA-256 を検証します。テスト自体は ZIP をダウンロードしません。
+- **操作説明動画**　合成素材で確認用・完成版・無音の出力を検査します。標準コマンドの一時 Python 環境には Pillow が含まれます。FFmpeg（libx264 と AAC）、FFprobe、日本語のシステムフォントが必要です。フォントを指定するときは `TUTORIAL_FONT` に絶対パスを設定します。
+
 ## ホームが読み取り専用の場合
 
 Ruff と ty は `uvx --isolated` で実行するため、ホームのインストール済みツール置き場への書き込みは不要です。起動元の `uv` には、スクリプトが動く前から書き込めるキャッシュと、必要に応じて Python の取得先が要ります。

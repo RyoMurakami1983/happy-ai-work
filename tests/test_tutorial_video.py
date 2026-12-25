@@ -2,19 +2,50 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 import wave
+from contextlib import chdir
 from importlib import import_module
+from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import patch
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/happy-docs/skills/software-tutorial-video/scripts"
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "plugins/happy-docs/skills/software-tutorial-video/scripts"
 sys.path.insert(0, str(SCRIPTS))
 timeline = import_module("timeline")
 candidates, prepare, stamp = timeline.candidates, timeline.prepare, timeline.stamp
+
+
+def integration_font() -> str:
+    if explicit := os.getenv("TUTORIAL_FONT"):
+        return explicit
+    for name in ("ffmpeg", "ffprobe"):
+        tool = shutil.which(name)
+        if not tool or Path(tool).resolve().is_relative_to(ROOT):
+            raise unittest.SkipTest(f"requires {name} outside the checkout")
+    if not find_spec("PIL"):
+        raise unittest.SkipTest("requires Pillow")
+    fonts = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "Fonts"
+    candidates = [
+        fonts / "NotoSansJP-Regular.otf",
+        fonts / "NotoSansJP-VF.ttf",
+        fonts / "meiryo.ttc",
+        fonts / "YuGothM.ttc",
+        Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
+        Path("/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc"),
+    ]
+    font = next((path for path in candidates if path.is_absolute() and path.is_file()), None)
+    if font is None:
+        raise unittest.SkipTest("no Japanese system font found, set TUTORIAL_FONT")
+    encoders = subprocess.check_output(["ffmpeg", "-nostdin", "-v", "error", "-encoders"])
+    if b"libx264 " not in encoders or b" aac " not in encoders:
+        raise unittest.SkipTest("requires libx264 and AAC encoders")
+    return str(font)
 
 
 class TimelineTest(unittest.TestCase):
@@ -198,11 +229,14 @@ class TimelineTest(unittest.TestCase):
         (self.root / "run/review.json").write_text(json.dumps([item]), encoding="utf-8")
         self.assertTrue(self.run_project("second", self.root / "run")["pending"])
 
-    @unittest.skipUnless(os.getenv("TUTORIAL_FONT"), "Set TUTORIAL_FONT for local media integration")
     def test_real_media_review_then_final_and_muted_output(self):
+        # Windows can search the current directory before PATH for child processes.
+        self.enterContext(chdir(self.root))
+        paths = [p for p in os.get_exec_path() if Path(p).is_absolute() and not Path(p).resolve().is_relative_to(ROOT)]
+        self.enterContext(patch.dict(os.environ, PATH=os.pathsep.join(paths)))
         probe = import_module("media").probe
 
-        font = os.environ["TUTORIAL_FONT"]
+        font = integration_font()
         screen = self.root / "screen.mp4"
         subprocess.run(
             [
