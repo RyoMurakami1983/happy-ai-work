@@ -115,7 +115,7 @@ codex plugin add happy-improvement@happy-ai-work-marketplace
 
 ### happy-docs（利用者向け資料・ホームビデオ・任意導入）
 
-- [home-video](plugins/happy-docs/skills/home-video/SKILL.md) は、運動会や旅行などの家族の映像を選び、現場の音を生かして一本に編集します。PythonとFFmpegで制作でき、VEGAS Pro 23が使える場合は図鑑から演出も選べます。
+- [home-video](plugins/happy-docs/skills/home-video/SKILL.md) は、運動会や旅行などの家族の映像を選び、当日の流れと主役の出番を残して編集します。最後に写真やしおりを音楽とともにまとめ、章と画像付きの見どころも作れます。PythonとFFmpegで制作でき、VEGAS Pro 23が使える場合は図鑑から演出も選べます。
 
 - [software-tutorial-video](plugins/happy-docs/skills/software-tutorial-video/SKILL.md) は、初めて使う人が無音でも手順を追える短い操作動画を作ります。採用済みの表現で仕上げるほか、必要に応じて字幕や強調の候補を比較できます。[実制作と検証範囲](docs/software-tutorial-video-preview.md#captureを使った実制作と通常配布)
 

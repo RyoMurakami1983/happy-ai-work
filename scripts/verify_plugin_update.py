@@ -141,6 +141,7 @@ SAMPLES = {
         "skills/home-video/references/select.md",
         "skills/home-video/references/render.md",
         "skills/home-video/scripts/assemble.py",
+        "skills/home-video/scripts/finish.py",
         "skills/home-video/scripts/vegas.ps1",
         "skills/home-video/scripts/Apply.cs.template",
         "skills/home-video/assets/presets.csv",

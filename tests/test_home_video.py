@@ -70,3 +70,28 @@ class HomeVideoTests(unittest.TestCase):
             self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
             self.assertEqual(before, out.read_bytes())
             self.assertEqual(sources, (first.read_bytes(), second.read_bytes()))
+
+            # A silent event must stay silent until the closing photos.
+            photo = root / "記念写真.png"
+            subprocess.run([*ff, "-i", str(first), "-frames:v", "1", "-threads", "1", str(photo)], check=True)
+            cuts = [{"file": second.name, "frames": 25}, {"photo": photo.name, "frames": 40}]
+            recipe = {"size": [160, 90], "fps": 25, "clips": cuts, "photo_bgm": first.name}
+            plan.write_text(json.dumps(recipe), encoding="utf-8")
+            edit = root / "edit.mp4"
+            subprocess.run([*cmd[:-1], str(edit)], check=True)
+            notes, dest = root / "notes.json", root / "finished"
+            chapters = [{"frame": 0, "title": "式"}, {"frame": 25, "title": "写真 #1"}]
+            marks = [{"frame": 30, "title": "<思い出>"}]
+            notes.write_text(json.dumps({"chapters": chapters, "highlights": marks}), encoding="utf-8")
+            finish = [sys.executable, str(SKILL / "scripts/finish.py"), str(edit), str(notes), str(dest)]
+            subprocess.run(finish, check=True)
+            page = (dest / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(page.count("data:image/jpeg;base64,"), 3)
+            self.assertIn("&lt;思い出&gt;", page)
+            self.assertIn("family.mp4#t=1.000000", page)
+            self.assertNotEqual(subprocess.run(finish, capture_output=True).returncode, 0)
+            sound = subprocess.check_output([
+                *ff, "-i", str(dest / "family.mp4"), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"
+            ])
+            self.assertFalse(any(sound[:14000]))
+            self.assertGreater(max(sound[24000:30000]), 50)
