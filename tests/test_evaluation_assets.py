@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import tempfile
 import unittest
@@ -380,10 +381,11 @@ class EvaluationAssetTests(unittest.TestCase):
         root = ROOT / "plugins/happy-improvement/skills/skill-eval"
         skill = read_markdown(root / "SKILL.md")
         path = "references/evaluation-governance.md"
-        # Check the triggers in the instruction linking the policy, in either order.
-        guidance = "\n".join(sentence for sentence in skill.split("。") if path in link_targets(sentence))
+        # A linked paragraph or list item can explain its triggers in several sentences.
+        blocks = re.split(r"\n(?=[ \t]*(?:\n|(?:[-+*]|\d+[.)])[ \t]+))", skill)
+        guidance = "\n".join(block for block in blocks if path in link_targets(block))
         self.assertTrue(guidance, "Missing link to evaluation governance")
-        self.assertRegex(guidance, r"採否|採用")
+        self.assertRegex(guidance, r"採否|採用(?:の?(?:可否|判断|判定|是非)|するか|を決める)")
         self.assertRegex(guidance, r"独立(?:した|の)?再評価")
         governance = read_markdown(root / path)
         for required in (
