@@ -50,13 +50,18 @@ docs/
 
 ### conversation-only exceptions
 
-次の保存必須条件に該当せず、利用者が文書不要と明示した場合はその指定を尊重します。指定がなくても、小さく低リスクの変更（small one-slice または独立した少数のslice）で後続handoffや判断記録が不要なら、会話内で完結できます。引き継ぎで保存の省略を伝えるときは `artifacts: conversation-only` と具体的な `exception reason:` を併記します。
+次の保存必須条件に該当せず、利用者が文書不要と明示した場合はその指定を尊重します。指定がなくても、小さく低リスクの変更（small one-slice または独立した少数のslice）で後続handoffや判断記録が不要なら、会話内で完結できます。
 
 multi-repo、public contractの変更、long-lived structure、compatibility、migration / operationsへの影響がある案件では例外を選べません。
 
 複数sliceという理由だけで例外を禁止しないが、実依存・外部開始条件・HITL・再開時の判断記録が必要なら保存する。利用者の文書不要指定と保存必須条件が競合するときは、その競合だけ確認する。
 
 small one-sliceや工程省略を判断するときは[垂直スライスと短縮条件](vertical-slice.md)を参照します。単一sliceでも設計・計画が必要な場合があります。保存を省略できることと実装開始の許可は別に確認します。
+
+次の工程や担当者へ渡すときだけ、引き継ぎに次の項目を含めます。利用者との会話で完結する回答にこの書式は要りません。
+
+- 保存したときは `artifacts:` に正本と関連資料の実在パスを列挙します。
+- 保存を省いたときは `artifacts: conversation-only` と、該当する例外の具体的な理由を示す `exception reason:` を併記します。
 
 ## Write timing
 
@@ -68,7 +73,7 @@ small one-sliceや工程省略を判断するときは[垂直スライスと短�
 
 `docs/plan/NNN_PLAN.md` は人間向けの進捗計画です。
 `implement` は各作業の直前に目的と検証方法を照合し、変更前後の結果で受入条件を確かめます。既存の計画・検査が使えれば書き直す必要はありません。
-次の工程・担当者へ渡すhandoffには `artifacts:` フィールドを含めます。通常は保存したpathを列挙し、例外時は `artifacts: conversation-only` と `exception reason:` を併記します。`implement` は bootstrap でpathの存在と例外条件を確認します。会話内計画で進めた明確な低risk変更が引き継ぎなしで完了する場合は、利用者への完了報告にこれらのフィールドは不要です。
+`implement` は引き継ぎを受けたとき、[共通の保存条件](#conversation-only-exceptions)に照らし、成果物が実在するか、省略した理由が例外に当たるかを確認します。
 
 multirepository fleet の contract verification が読む repo root の `plan.md` YAML front-matter とは別物として扱います。
 

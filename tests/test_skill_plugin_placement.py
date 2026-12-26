@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from tests.retired_skill import assert_retired_skill
+from tests.skill_markdown import link_targets, read_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE_RENAMES = (
@@ -40,11 +41,16 @@ class SkillPlacementTests(unittest.TestCase):
         self.assertNotIn('codex plugin add happy-improvement', normal)
 
     def test_feedback_route_identifies_optional_plugin_and_unavailable_case(self):
-        for name in ('implement', 'technical-design'):
-            body = (ROOT / 'plugins/happy-coding/skills' / name / 'SKILL.md').read_text(encoding="utf-8")
-            route = next(p for p in body.split('\n\n') if '`happy-improvement`' in p)
-            self.assertIn('`happy-add-issue`', route)
-            self.assertIn('未導入', route)
+        skills = ROOT / 'plugins/happy-coding/skills'
+        path = 'references/rework-feedback.md'
+        route = read_markdown(skills / 'implement' / path)
+        self.assertIn('`happy-improvement`', route)
+        self.assertIn('`happy-add-issue`', route)
+        self.assertRegex(route, r'未導入|導入されていない|利用できない|使えない')
+        for name, target in (('implement', path), ('technical-design', '../implement/' + path)):
+            with self.subTest(skill=name):
+                body = read_markdown(skills / name / 'SKILL.md')
+                self.assertIn(target, link_targets(body))
 
     def test_core_identifier_migration(self):
         for old, new, display_name in CORE_RENAMES:

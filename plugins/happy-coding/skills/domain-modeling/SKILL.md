@@ -27,7 +27,7 @@ PRD等の正本で目的・要件・ACと合意状態を確認し、既存IDを�
 
 ## 保存と引き継ぎ
 
-モデル作成・更新を任されたら既存正本へ反映し、なければ`docs/domain/NNN_DOMAIN_MODEL.md`へ保存する。同案件のPRD・設計と番号をそろえ、新規は既存番号を調べる。既存内容の上書き・削除は対象と失われる内容を示し、未承認分だけ明示確認を得る。[保存の例外](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)に該当するときは`artifacts: conversation-only`と具体的な`exception reason:`を示す。文書不要指定が保存必須条件と競合する場合は、その点だけ確認する。
+モデル作成・更新を任されたら既存正本へ反映し、なければ`docs/domain/NNN_DOMAIN_MODEL.md`へ保存する。同案件のPRD・設計と番号をそろえ、新規は既存番号を調べる。既存内容の上書き・削除は対象と失われる内容を示し、未承認分だけ明示確認を得る。保存を省くときは[共通の保存条件](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)に従い、後工程へ渡すときだけ同規約の書式で省略理由を記す。文書不要指定が保存必須条件と競合する場合は、その点だけ確認する。
 
 長期的なドメイン境界・業務所有責任の採用理由はrepoのADR規約と[ADRの記録](references/ADR-FORMAT.md)に従い残す。長期的な技術構造・互換性・移行・運用（long-lived structure／compatibility／migration／operations）に関わる判断はADRを要する判断として`technical-design`へ渡す。
 

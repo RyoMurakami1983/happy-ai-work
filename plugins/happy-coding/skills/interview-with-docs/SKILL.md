@@ -27,4 +27,4 @@ description: 文書や既存repoを根拠に要件をインタビューし、用
 
 - 用語・定義・意味境界は `domain-modeling` の用語整理と[保存条件](../domain-modeling/references/CONTEXT-FORMAT.md)に従う。業務ルール・例外候補は合意記録に残し、モデル境界・不変条件・遷移が設計を左右するときだけモデル化へ渡す。
 - 目的・要件のPRD化と合意・保存は `to-prd`、構造判断は `technical-design` へ。後続PRDに根拠・未決事項・重要判断を引き継げるなら一本化する。それ以外は既定（saved-by-default）で `docs/grill_results/NNN_GRILL_WITH_DOCS_RESULT.md` に保存し、同案件のPRD・設計・計画と番号をそろえる。
-- 保存を省く場合は[共通成果物契約](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)の保存必須条件と例外を確認し、例外時は `artifacts: conversation-only` と具体的な `exception reason:` を渡す。
+- 保存を省く場合は[共通の保存条件](../implement/references/WORK_ARTIFACTS.md#conversation-only-exceptions)を確認する。後工程へ渡すときだけ同規約の引き継ぎ書式で保存先か省略理由を記す。

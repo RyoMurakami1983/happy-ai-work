@@ -2,12 +2,14 @@ import re
 import unittest
 from pathlib import Path
 
+from tests.skill_markdown import link_targets, read_markdown
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class WorkArtifactPolicyTests(unittest.TestCase):
     def read(self, relative_path: str) -> str:
-        return (ROOT / relative_path).read_text(encoding="utf-8")
+        return read_markdown(ROOT / relative_path)
 
     def test_work_artifacts_define_saved_by_default_policy(self) -> None:
         policy = self.read(
@@ -15,7 +17,6 @@ class WorkArtifactPolicyTests(unittest.TestCase):
         )
 
         self.assertIn("saved-by-default", policy)
-        self.assertIn("conversation-only exceptions", policy)
         self.assertRegex(policy, r"small one-slice|小さく低リスクの変更")
         conditions = (
             "multi-repo", "public contract", "long-lived structure", "compatibility", "migration", "operations",
@@ -28,7 +29,6 @@ class WorkArtifactPolicyTests(unittest.TestCase):
             ),
             "The mandatory save conditions must exclude the conversation-only exception.",
         )
-        self.assertIn("exception reason:", policy)
 
     def test_each_artifact_skill_requires_its_canonical_path(self) -> None:
         required_paths = {
@@ -51,16 +51,29 @@ class WorkArtifactPolicyTests(unittest.TestCase):
                 self.assertIn("saved-by-default", skill)
 
     def test_artifact_producers_link_the_shared_exception_policy(self) -> None:
-        # Structural routing check only; scenario review checks the decisions.
-        for name in ("interview-with-docs", "to-prd", "technical-design"):
-            path = ROOT / "plugins/happy-coding/skills" / name / "SKILL.md"
+        # Verify that each producer reaches the shared handoff format.
+        skills = "plugins/happy-coding/skills"
+        policy = self.read(f"{skills}/implement/references/WORK_ARTIFACTS.md")
+        heading = re.search(
+            r"^ {0,3}(#{1,6})[ \t]+conversation-only exceptions(?:[ \t]+#+)?[ \t]*$",
+            policy,
+            re.MULTILINE | re.IGNORECASE,
+        )
+        if not heading:
+            self.fail("Missing conversation-only exceptions section")
+        depth = len(heading[1])
+        body = policy[heading.end():]
+        exceptions = re.split(rf"^ {{0,3}}#{{1,{depth}}}[ \t]", body, maxsplit=1, flags=re.MULTILINE)[0]
+        self.assertIn("artifacts: conversation-only", exceptions)
+        self.assertIn("exception reason:", exceptions)
+
+        producers = ("interview-with-docs", "to-prd", "domain-modeling", "technical-design", "implement")
+        for name in producers:
             with self.subTest(skill=name):
-                text = path.read_text(encoding="utf-8")
-                target = "../implement/references/WORK_ARTIFACTS.md"
-                self.assertIn(f"{target}#conversation-only-exceptions", text)
-                self.assertTrue((path.parent / target).is_file())
-                self.assertIn("artifacts: conversation-only", text)
-                self.assertIn("exception reason:", text)
+                text = self.read(f"{skills}/{name}/SKILL.md")
+                prefix = "" if name == "implement" else "../implement/"
+                target = f"{prefix}references/WORK_ARTIFACTS.md#conversation-only-exceptions"
+                self.assertIn(target, link_targets(text))
 
     def test_design_skills_define_adr_decision_conditions(self) -> None:
         for skill_path in (
