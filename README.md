@@ -22,17 +22,17 @@ CodexデスクトップアプリとCodex CLIで再利用するワークフロー
 
 ## 導入
 
-GitHub上のrepoをmarketplaceとして登録し、必要なpluginを導入します。事前のcloneは不要です。
+標準導入は Codex CLI、Git、[uv](https://docs.astral.sh/uv/) が使える端末で次のコマンドを実行します。事前のcloneは不要です。[導入スクリプト](scripts/install.py) はGitHubのmarketplaceを登録し、`happy-core` と `happy-coding` を導入します。両方の導入に成功したら、Codexのユーザー設定に `skills.catalog_layout = "legacy"` を自動で追加します。新しいチャットでは、プラグインごとに名前を省略する形式から、スキル名を個別に並べる形式に変わります。他のプラグインにも適用されます。
 
 ```powershell
-codex plugin marketplace add https://github.com/RyoMurakami1983/happy-ai-work
-codex plugin add happy-core@happy-ai-work-marketplace
-codex plugin add happy-coding@happy-ai-work-marketplace
+uv run --script https://raw.githubusercontent.com/RyoMurakami1983/happy-ai-work/main/scripts/install.py
 ```
 
-repoをclone済みの場合は、repoルートで `codex plugin marketplace add .` を実行してローカルのmarketplaceを登録することもできます。
+末尾に `--dry-run` を付けると、書き込まずに導入内容と設定先を確認できます。clone済みのローカル版を使う場合はrepoルートで `uv run --script scripts/install.py --local` を実行します。
 
-Codexアプリではplugin画面から `Happy AI Work` を開き、必要なpluginを導入します。
+設定先は `CODEX_HOME`（未指定なら `~/.codex`）の `config.toml` です。既存のファイルは変更前に同じフォルダの `config.toml.*.bak` に保存し、指定済みの表示形式は維持します。表示だけ元に戻すには追加した `catalog_layout` 行を削除します。プラグインの登録も戻るため、設定ファイル全体の復元には注意してください。
+
+Codexアプリのプラグイン画面や `codex plugin add` で個別に入れた場合は、このスクリプトは実行されません。上記コマンドに `--catalog-only` を付けると再インストールせずに表示を設定できます。導入後は新規チャットで確認してください。
 
 plugin配下を変更したPRでは、CIが対象pluginのversion増加を自動検査します。repo直下READMEやdocsだけの変更は対象外です。
 
