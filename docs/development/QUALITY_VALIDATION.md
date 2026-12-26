@@ -12,6 +12,20 @@ uv run --script scripts/validate_quality.py
 
 実行順、ツールの版、オプションは[品質検証スクリプト](../../scripts/validate_quality.py)を参照。PRで実行する検査は[品質ワークフロー](../../.github/workflows/quality.yml)に定義している。配布時の手順は[plugin更新の確認](../plugin-update-verification.md)を参照。
 
+## 並列数と所要時間
+
+単体テストの並列数は Python が利用できる論理 CPU 数で決まります。8 個以上なら 4 並列、2～7 個なら 2 並列、1 個または不明なら直列です。`--jobs` で指定した値が優先されます。実行順の影響を切り分けるときは `--jobs 1` で標準の `unittest discover` を使います。
+
+```powershell
+uv run --script scripts/validate_quality.py --jobs 4
+uv run --script scripts/validate_quality.py --jobs 2
+uv run --script scripts/validate_quality.py --jobs 1
+```
+
+各工程の所要時間と、時間の長い順に並べたテスト別の秒数がログに出ます。並列時は複数のテストが同時に動くため、テスト別の秒数を足すと実際の待ち時間より長くなります。単体テスト全体の比較には `unit tests:` の秒数を使います。
+
+[並列実行スクリプト](../../scripts/parallel_tests.py) は原則として同じファイルのテストをまとめます。テストごとに作業先を分離している Git 保護と文書生成だけは、モジュールやクラスで準備・後片付けを共有しない場合に個別に配ります。Windows では高負荷時にインストーラーと Git フックで CPU の判定が異なる場合があるため、Gitleaks の導入と通常・共通フックでの実機検査を先に直列で実行します。テスト ID が重複した場合や、検出したテストと実行したテストが一致しない場合は失敗します。
+
 ## 実機で実行できる検査
 
 標準コマンドでは以下の条件を満たすと連携テストも実行します。結果の `skipped` には実行しなかった理由が出ます。CI などで明示したパスは自動検出より優先し、指定先の不備は失敗として扱います。
