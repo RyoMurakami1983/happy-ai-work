@@ -18,7 +18,7 @@ class WorkspaceBootstrapReviewRulesTests(unittest.TestCase):
                 self.assertLess(paragraph.index("AGENTS.md"), paragraph.index("project_doc_fallback_filenames"))
 
         skill = self.read("plugins/happy-coding/skills/repo-onboarding/SKILL.md")
-        self.assertIn("読み取り専用", skill.partition("\n---\n")[0])
+        self.assertRegex(skill.partition("\n---\n")[0], r"読み取り専用|読取専用|read-only")
         for destination in ("workspace-bootstrap", "project-protection"):
             self.assertIn(f"(../{destination}/SKILL.md)", skill)
 
@@ -38,12 +38,18 @@ class WorkspaceBootstrapReviewRulesTests(unittest.TestCase):
             "最寄りAGENTSまたはscope明示指示で保つ",
             "`AGENTS.fragment.md`",
             "有効な既存指示の構造・管理内容を保ち、全文置換しない",
-            "Copilot指示は全文複製せず",
-            "重複させず",
             "矛盾は優先順位・scopeを確認して解消する",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, skill)
+
+        # Check the scope of the extraction, not just the presence of "Copilot".
+        self.assertRegex(
+            skill,
+            r"Copilot指示は全文(?:を)?(?:複製|コピー)せず[^。\n]*"
+            r"高重要度ルール(?:のみ|だけ)(?:を)?抽出する(?:。|$)",
+        )
+        self.assertRegex(skill, r"同義(?:の指示)?を重複させず|同義の重複を避け")
 
     def test_review_rules_are_optional_and_limited_to_high_impact_constraints(self) -> None:
         skill = self.read("plugins/happy-coding/skills/workspace-bootstrap/SKILL.md")
@@ -59,11 +65,11 @@ class WorkspaceBootstrapReviewRulesTests(unittest.TestCase):
             "誤正常終了",
             "実装・CI・事故記録は必要性とscopeの証拠",
             "一時workaround・検討過程・非採用挙動を恒久化しない",
-            "一般lint／style／test推奨は入れない",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, skill if expected != "## Code Review Rules" else template)
-        self.assertIn("該当がなければsectionごと省く", template)
+        self.assertRegex(skill, r"一般lint／style／test推奨は(?:入れない|含めない)(?:。|$)")
+        self.assertRegex(template, r"該当がなければ(?:section|セクション)ごと省く")
         self.assertIn("権限／security境界の破れ", template)
 
 
