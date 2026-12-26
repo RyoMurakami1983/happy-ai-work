@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,9 +42,11 @@ def build_uvx_command(
 
 def run_step(label: str, command: list[str]) -> bool:
     print(f"\n== {label} ==")
-    print(subprocess.list2cmdline(command))
+    print(subprocess.list2cmdline(command), flush=True)
+    start = time.perf_counter()
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     result = subprocess.run(command, cwd=ROOT, check=False, env=env)
+    print(f"{label}: {time.perf_counter() - start:.3f}s", flush=True)
     if result.returncode:
         print(f"FAILED ({result.returncode}): {label}", file=sys.stderr)
         return False
@@ -64,6 +67,14 @@ def worktree_status() -> str:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Validate this repository with Python 3.14 and pinned temporary tools."
+    )
+    cpus = os.process_cpu_count() or 1
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        choices=(1, 2, 4),
+        default=4 if cpus >= 8 else min(2, cpus),
+        help="Number of unit test processes (default: %(default)s). Use 1 for serial discovery.",
     )
     parser.add_argument(
         "--offline",
@@ -88,10 +99,12 @@ def main() -> int:
     passed &= run_step(
         "repository validator", [sys.executable, str(ROOT / "scripts" / "validate_repo.py")]
     )
-    passed &= run_step(
-        "unit tests",
-        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
+    tests = (
+        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v", "--durations", "0"]
+        if args.jobs == 1
+        else [sys.executable, "-m", "scripts.parallel_tests", "--jobs", str(args.jobs)]
     )
+    passed &= run_step("unit tests", tests)
     passed &= run_step(
         "Ruff",
         build_uvx_command("ruff", RUFF_VERSION, ["check", "."], offline=args.offline),
