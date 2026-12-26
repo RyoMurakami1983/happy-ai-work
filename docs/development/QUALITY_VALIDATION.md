@@ -26,6 +26,14 @@ uv run --script scripts/validate_quality.py --jobs 1
 
 [並列実行スクリプト](../../scripts/parallel_tests.py) は原則として同じファイルのテストをまとめます。テストごとに作業先を分離している Git 保護と文書生成だけは、モジュールやクラスで準備・後片付けを共有しない場合に個別に配ります。Windows では高負荷時にインストーラーと Git フックで CPU の判定が異なる場合があるため、Gitleaks の導入と通常・共通フックでの実機検査を先に直列で実行します。テスト ID が重複した場合や、検出したテストと実行したテストが一致しない場合は失敗します。
 
+### Windows on ARM での実行
+
+ARM64 版の Python 3.14 を使います。x64 版をエミュレーションで動かすと、高負荷時に Python が CPU を AMD64 と判定することがあります。別プロセスの Git フックと判定が異なると、Gitleaks の配布物の選択が変わり、検査のスキップや照合エラーにつながります。先行する直列実行だけでは防げません。
+
+```powershell
+uv run --python cpython-3.14-windows-aarch64-none --script scripts/validate_quality.py
+```
+
 ## 実機で実行できる検査
 
 標準コマンドでは以下の条件を満たすと連携テストも実行します。結果の `skipped` には実行しなかった理由が出ます。CI などで明示したパスは自動検出より優先し、指定先の不備は失敗として扱います。
