@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts import validate_eval_manifest_links, validate_evals
+from tests.skill_markdown import link_targets, read_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -376,19 +377,15 @@ class EvaluationAssetTests(unittest.TestCase):
                 self.assertIn(required, text)
 
     def test_skill_eval_requires_high_risk_decision_checkpoint(self) -> None:
-        skill = (
-            ROOT / "plugins" / "happy-improvement" / "skills" / "skill-eval" / "SKILL.md"
-        ).read_text(encoding="utf-8")
-        governance = (
-            ROOT
-            / "plugins"
-            / "happy-improvement"
-            / "skills"
-            / "skill-eval"
-            / "references"
-            / "evaluation-governance.md"
-        ).read_text(encoding="utf-8")
-        self.assertIn("採用可否、独立再評価", skill)
+        root = ROOT / "plugins/happy-improvement/skills/skill-eval"
+        skill = read_markdown(root / "SKILL.md")
+        path = "references/evaluation-governance.md"
+        # Check the triggers in the instruction linking the policy, in either order.
+        guidance = "\n".join(sentence for sentence in skill.split("。") if path in link_targets(sentence))
+        self.assertTrue(guidance, "Missing link to evaluation governance")
+        self.assertRegex(guidance, r"採否|採用")
+        self.assertRegex(guidance, r"独立(?:した|の)?再評価")
+        governance = read_markdown(root / path)
         for required in (
             "採用・独立再評価checkpoint",
             "`hold-out`",
