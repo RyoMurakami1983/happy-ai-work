@@ -65,23 +65,29 @@ class PluginVersionGateTests(unittest.TestCase):
                 self.write(f"plugins/example/{relative}", "new")
                 self.assertTrue(check_versions(self.root, base, self.commit()))
 
+    def check_release(self, base, version, rejection=None):
+        self.bump(version)
+        errors = check_versions(self.root, base, self.commit())
+        if rejection is None:
+            self.assertEqual(errors, [])
+        else:
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn(rejection, errors[0])
+
     def test_metadata_only_bump_and_downgrade_fail(self):
         for version in ("1.2.3+new", "1.2.2", "1.1.99", "0.99.99"):
             with self.subTest(version=version):
-                self.bump(version)
-                self.assertTrue(check_versions(self.root, self.base, self.commit()))
+                self.check_release(self.base, version, "not greater than")
 
     def test_invalid_release_versions_fail(self):
         for version in ("01.2.4", "1.2", "garbage", "1.2.4-rc.1", 123):
             with self.subTest(version=version):
-                self.bump(version)
-                self.assertTrue(check_versions(self.root, self.base, self.commit()))
+                self.check_release(self.base, version, "MAJOR.MINOR.PATCH")
 
     def test_numeric_comparison_and_existing_build_metadata(self):
         self.bump("1.2.9+codex.old")
         base = self.commit()
-        self.bump("1.2.10")
-        self.assertEqual(check_versions(self.root, base, self.commit()), [])
+        self.check_release(base, "1.2.10")
 
     def test_deleted_skill_requires_bump(self):
         (self.root / "plugins/example/skills/example/SKILL.md").unlink()

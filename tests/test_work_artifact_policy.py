@@ -1,3 +1,4 @@
+import re
 import unittest
 from pathlib import Path
 
@@ -15,11 +16,19 @@ class WorkArtifactPolicyTests(unittest.TestCase):
 
         self.assertIn("saved-by-default", policy)
         self.assertIn("conversation-only exceptions", policy)
-        self.assertIn("small one-slice", policy)
-        self.assertIn("multi-repo", policy)
-        self.assertIn("public contract", policy)
-        self.assertIn("migration / operations", policy)
-        self.assertIn("exception reason", policy)
+        self.assertRegex(policy, r"small one-slice|小さく低リスクの変更")
+        conditions = (
+            "multi-repo", "public contract", "long-lived structure", "compatibility", "migration", "operations",
+        )
+        self.assertTrue(
+            any(
+                all(item in sentence for item in conditions)
+                and sentence.strip().endswith(("例外を選べません", "例外を認めません", "保存が必須です"))
+                for sentence in policy.split("。")
+            ),
+            "The mandatory save conditions must exclude the conversation-only exception.",
+        )
+        self.assertIn("exception reason:", policy)
 
     def test_each_artifact_skill_requires_its_canonical_path(self) -> None:
         required_paths = {
@@ -50,6 +59,7 @@ class WorkArtifactPolicyTests(unittest.TestCase):
                 target = "../implement/references/WORK_ARTIFACTS.md"
                 self.assertIn(f"{target}#conversation-only-exceptions", text)
                 self.assertTrue((path.parent / target).is_file())
+                self.assertIn("artifacts: conversation-only", text)
                 self.assertIn("exception reason:", text)
 
     def test_design_skills_define_adr_decision_conditions(self) -> None:
@@ -59,20 +69,26 @@ class WorkArtifactPolicyTests(unittest.TestCase):
         ):
             with self.subTest(skill=skill_path):
                 skill = self.read(skill_path)
-                self.assertIn("long-lived structure", skill)
-                self.assertIn("compatibility", skill)
-                self.assertIn("migration", skill)
-                self.assertIn("operations", skill)
-                self.assertIn("ADR", skill)
+                topics = (
+                    "ADR", "互換性|compatibility", "long-lived structure|長期的な(?:技術)?構造",
+                    "migration|移行", "operations|運用",
+                )
+                self.assertTrue(
+                    any(all(re.search(topic, p) for topic in topics) for p in skill.split("\n\n")),
+                    "No ADR guidance covering structure, compatibility, migration and operations",
+                )
 
     def test_skill_eval_covers_exception_and_required_save_cases(self) -> None:
         scenarios = self.read(
             "plugins/happy-improvement/skills/skill-eval/references/prompt-evaluation.md"
         )
 
-        self.assertIn("small one-slice", scenarios)
-        self.assertIn("artifact save required", scenarios)
-        self.assertIn("conversation-only", scenarios)
+        edge = next((line for line in scenarios.splitlines() if "small one-slice" in line), "")
+        self.assertIn("artifacts: conversation-only", edge)
+        self.assertRegex(edge, r"低リスク|リスクが低い")
+        required = next((line for line in scenarios.splitlines() if "artifact save required" in line), "")
+        self.assertRegex(required, r"公開契約|public contract")
+        self.assertIn("保存", required)
 
     def test_two_slices_are_graded_by_dependencies_not_count(self) -> None:
         scenarios = self.read(

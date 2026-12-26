@@ -9,8 +9,8 @@ class PythonSkillTests(unittest.TestCase):
     def test_skill_routes_windows_sandbox_and_uv_preflight(self) -> None:
         skill = (PYTHON_SKILL / "SKILL.md").read_text(encoding="utf-8")
 
-        self.assertIn("windows-sandbox-and-uv.md", skill)
-        self.assertIn("sandbox", skill)
+        self.assertIn("](references/windows-sandbox-and-uv.md)", skill)
+        self.assertRegex(skill, r"Windows(?:の|\s)*(?:sandbox|サンドボックス)")
 
     def test_windows_uv_preflight_avoids_retry_and_project_pollution(self) -> None:
         reference = (
@@ -23,8 +23,6 @@ class PythonSkillTests(unittest.TestCase):
             "Get-Command uvx",
             ".venv\\pyvenv.cfg",
             "UV_CACHE_DIR",
-            "sandbox外",
-            "権限昇格",
             "--no-project",
             "PYTHONUTF8",
             "uv.lock",
@@ -32,6 +30,7 @@ class PythonSkillTests(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, reference)
 
+        self.assertRegex(reference, r"(?:sandbox|サンドボックス)外[^。\n]*権限昇格を(?:求めない|要求しない)")
         self.assertNotIn("$HOME", reference)
         self.assertNotIn("Remove-Item -Recurse", reference)
 

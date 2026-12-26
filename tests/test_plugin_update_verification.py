@@ -445,14 +445,24 @@ class PluginUpdateVerificationTests(unittest.TestCase):
         self.assertEqual(self.report()["session_load"], "not_checked")
 
     def test_same_version_does_not_hide_changed_content(self):
-        (self.source / self.skill).write_text("new", encoding="utf-8")
-        self.assertEqual(self.report()["status"], "mismatch")
+        for version in ("0.2.0", "0.2.1"):
+            with self.subTest(version=version):
+                for root in (self.source, self.installed):
+                    (root / ".codex-plugin/plugin.json").write_text(
+                        json.dumps({"version": version}), encoding="utf-8"
+                    )
+                (self.source / self.skill).write_text("new", encoding="utf-8")
+                report = self.report()
+                self.assertEqual(report["status"], "mismatch")
+                self.assertEqual([f["file"] for f in report["files"] if not f["matches"]], [self.skill])
 
     def test_new_version_does_not_hide_stale_content(self):
-        for root in (self.source, self.installed):
-            (root / ".codex-plugin/plugin.json").write_text('{"version":"0.2.1"}', encoding="utf-8")
+        manifest = ".codex-plugin/plugin.json"
+        (self.source / manifest).write_text('{"version":"0.2.1"}', encoding="utf-8")
         (self.source / self.skill).write_text("new", encoding="utf-8")
-        self.assertEqual(self.report()["status"], "mismatch")
+        report = self.report()
+        self.assertEqual(report["status"], "mismatch")
+        self.assertCountEqual([f["file"] for f in report["files"] if not f["matches"]], [manifest, self.skill])
 
     def test_missing_file_does_not_match(self):
         (self.installed / self.skill).unlink()

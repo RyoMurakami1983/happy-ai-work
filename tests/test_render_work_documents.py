@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import chdir, redirect_stderr, redirect_stdout
 from copy import deepcopy
 from dataclasses import dataclass
 from html import escape
@@ -197,6 +197,14 @@ class RenderWorkDocumentTests(unittest.TestCase):
                 self.run_script(fixture, "--check")
                 self.assertEqual(before, snapshot(self.root))
 
+    def run_variant(self, fixture: DocumentFixture, *args: str, cli: bool, expected: int = 0) -> str:
+        # Exercise the standalone CLI for one pair per renderer and matrix.
+        # Other variants load a fresh script and use the same argv and working directory.
+        if cli:
+            return self.run_script(fixture, *args, expected=expected).stderr
+        with chdir(self.root):
+            return self.call_main(fixture, *args, expected=expected)
+
     def test_check_detects_stale_inputs_and_artifacts_without_writing(self) -> None:
         changes = ("canonical.md", "diagram.svg", "diagram.puml", "spec", "reference", "html", "manifest")
         for kind in RENDERERS:
@@ -207,7 +215,8 @@ class RenderWorkDocumentTests(unittest.TestCase):
                     reference.write_text("# Requirements\n", encoding="utf-8")
                     fixture.spec["references"] = [{"label": "Requirements", "path": reference.name}]
                     fixture.save_spec()
-                    self.run_script(fixture)
+                    cli = change == changes[0]
+                    self.run_variant(fixture, cli=cli)
                     if change == "spec":
                         fixture.spec["revision"] = "v2"
                         fixture.save_spec()
@@ -223,7 +232,7 @@ class RenderWorkDocumentTests(unittest.TestCase):
                         with target.open("a", encoding="utf-8") as handle:
                             handle.write("\n")
                     before = snapshot(self.root)
-                    self.run_script(fixture, "--check", expected=2)
+                    self.run_variant(fixture, "--check", cli=cli, expected=2)
                     self.assertEqual(before, snapshot(self.root))
 
     def test_check_missing_artifacts_does_not_create_output_directory(self) -> None:
@@ -627,13 +636,16 @@ class RenderWorkDocumentTests(unittest.TestCase):
                     fixture = self.fixture(kind, str(index))
                     source = CANONICAL + "\n" + block
                     (fixture.base / "canonical.md").write_text(source, encoding="utf-8")
-                    self.run_script(fixture)
+                    self.run_variant(fixture, cli=index == 0)
                     self.assertNotIn("md-fenced", HtmlInventory(fixture.html()).ids)
                     self.assertIn("## Fenced", fixture.html())
                     fixture.spec["summary_cards"][0]["source_refs"] = ["Fenced"]
                     fixture.save_spec()
                     before = snapshot(self.root)
-                    self.run_script(fixture, "--force", expected=2)
+                    # A later broken-link failure also exits with 2. Reject the reference itself.
+                    error = self.run_variant(fixture, "--force", cli=index == 0, expected=2)
+                    self.assertIn("source_refs", error)
+                    self.assertIn("Fenced", error)
                     self.assertEqual(before, snapshot(self.root))
 
     def test_real_heading_after_fences_works_in_rendered_and_fallback_markdown(self) -> None:
