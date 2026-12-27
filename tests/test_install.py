@@ -6,10 +6,17 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import install
+from scripts import install, sync_catalog_config
 
 
 class InstallTests(unittest.TestCase):
+    def test_offline_catalog_helper_matches_installer(self):
+        self.assertEqual(
+            sync_catalog_config.DEST.read_text(encoding="utf-8"),
+            sync_catalog_config.bundled_source(),
+            "Run python -m scripts.sync_catalog_config after changing the shared installer functions.",
+        )
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
