@@ -179,7 +179,62 @@ class HomeBootstrapTests(unittest.TestCase):
             template = SCRIPT.parent.parent / "assets" / "AGENTS.md"
             self.assertEqual(target.read_bytes(), template.read_bytes())
             self.assertEqual(override.read_bytes(), override_content)
-            self.assertEqual(sorted(p.name for p in home.iterdir()), ["AGENTS.md", "AGENTS.override.md"])
+            self.assertEqual(sorted(p.name for p in home.iterdir()), ["AGENTS.md", "AGENTS.override.md", "config.toml"])
+            self.assertIn('catalog_layout = "legacy"', (home / "config.toml").read_text())
+
+    def test_agents_only_cannot_preview_config_through_an_alias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            config = home / "config.toml"
+            config.write_bytes(b'# private-value\n')
+            agents = home / "AGENTS.md"
+            agents.hardlink_to(config)
+            for flags in ([], ["--agents-only"], ["--target", str(agents)]):
+                result = subprocess.run(
+                    [sys.executable, str(SCRIPT), "--dry-run", "--show-full", *flags],
+                    capture_output=True, encoding="utf-8", env={**os.environ, "CODEX_HOME": tmp},
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("private-value", result.stdout + result.stderr)
+                self.assertNotIn("plan_hash", result.stdout)
+
+    def test_catalog_plan_and_privacy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            agents = home / "AGENTS.md"
+            config = home / "config.toml"
+
+            def run(*args):
+                return subprocess.run(
+                    [sys.executable, str(SCRIPT), *args], capture_output=True, encoding="utf-8",
+                    env={**os.environ, "CODEX_HOME": tmp},
+                )
+
+            private = b'# private-value\r\n[skills]\r\nmax_context_tokens = 5000\r\n'
+            config.write_bytes(private)
+            plan = run("--dry-run", "--show-full")
+            self.assertNotIn("private-value", plan.stdout + plan.stderr)
+            self.assertIn("legacy", plan.stdout)
+            self.assertEqual(list(home.iterdir()), [config])
+            config.write_bytes(private + b"# concurrent edit")
+            self.assertNotEqual(run("--apply", self.plan_hash(plan.stdout)).returncode, 0)
+            self.assertFalse(agents.exists())
+            agents.write_bytes((SCRIPT.parent.parent / "assets/AGENTS.md").read_bytes())
+            original = config.read_bytes()
+            result = run("--apply", self.plan_hash(run("--dry-run", "--show-full").stdout))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(next(home.glob("config.toml.*.bak")).read_bytes(), original)
+            self.assertFalse(list(home.glob("AGENTS.md.*.bak")))
+            self.assertIn('catalog_layout = "legacy"', config.read_text())
+            self.assertIn("unchanged", run("--dry-run").stdout)
+            explicit = b'skills.catalog_layout = "descriptions"\n'
+            config.write_bytes(explicit)
+            self.assertIn("unchanged", run("--dry-run").stdout)
+            self.assertEqual(config.read_bytes(), explicit)
+            config.write_bytes(b"[invalid")
+            self.assertNotEqual(run("--dry-run").returncode, 0)
+            self.assertEqual(run("--dry-run", "--agents-only").returncode, 0)
+            self.assertEqual(self.run_cli(agents, "--dry-run").returncode, 0)
 
     def test_cli_update_removes_enabled_yohaku(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

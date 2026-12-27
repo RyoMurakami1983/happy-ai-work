@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safely add or update the Happy AI Work section in Codex home AGENTS.md."""
+"""Preview and apply Codex home instructions and skill catalog settings."""
 
 from __future__ import annotations
 
@@ -99,6 +99,7 @@ def main() -> int:
     parser.add_argument("--show-full", action="store_true", help="preview the full file, including private text")
     parser.add_argument("--target", type=Path, help="override the AGENTS.md path for testing")
     parser.add_argument("--template", type=Path, help="override the managed template path")
+    parser.add_argument("--agents-only", action="store_true", help="Do not read or change config.toml")
     args = parser.parse_args()
     if args.show_full and not args.dry_run:
         parser.error("--show-full requires --dry-run")
@@ -107,11 +108,29 @@ def main() -> int:
     template_path = args.template or skill_root / "assets" / "AGENTS.md"
     try:
         target = (args.target or codex_home() / "AGENTS.md").resolve()
+        config = codex_home().resolve() / "config.toml"
+        # Never render configuration as private instructions, even in AGENTS-only previews.
+        if target == config or (target.exists() and config.exists() and target.samefile(config)):
+            raise ValueError("AGENTS.md and config.toml must be different files")
         original = target.read_bytes().decode("utf-8") if target.exists() else None
         existing = original or ""
         managed = template_path.read_text(encoding="utf-8")
         updated = merge(existing, managed)
-        plan_hash = hashlib.sha256(json.dumps([str(target), original, updated]).encode()).hexdigest()
+        plan = [(str(target), original, updated)]
+        if args.target is None and not args.agents_only:
+            from catalog_config import read_config, with_catalog
+
+            raw = read_config(config)
+            previous = raw.decode("utf-8") if config.exists() else None
+            proposed = with_catalog(raw).decode("utf-8")
+            plan.append((str(config), previous, proposed))
+            print(f"config: {config}")
+            if proposed != previous:
+                print('skills.catalog_layout: unset -> "legacy"')
+            else:
+                print("skills.catalog_layout: keep explicit setting")
+        changed = [(Path(path), old, new) for path, old, new in plan if old != new]
+        plan_hash = hashlib.sha256(json.dumps(plan).encode()).hexdigest()
         print(f"target: {target}")
         if args.apply is None:
             diff = "\n".join(difflib.unified_diff(
@@ -124,20 +143,27 @@ def main() -> int:
             ))
             if existing != updated:
                 print(diff or "Managed line endings will change")
-            print("unchanged" if updated == existing else "dry-run: no files changed")
+            print("unchanged" if not changed else "dry-run: no files changed")
             if args.show_full:
                 print("Full proposed contents:")
                 print(updated)
                 print(f"plan_hash: {plan_hash}")
-            elif existing != updated:
+            elif changed:
                 print("Review the complete file locally with --dry-run --show-full before applying.")
             return 0
         if args.apply != plan_hash:
             raise ValueError("unapproved or stale plan, review a new dry-run")
-        if updated == existing:
+        if not changed:
             print("unchanged")
             return 0
-        install(target, original, updated)
+        # Validate both destinations before touching either. Each write also
+        # rechecks its own input and creates a private backup if it exists.
+        for path, old, _ in changed:
+            if old is not None:
+                check_target(path, old.encode("utf-8"))
+        for path, old, new in changed:
+            install(path, old, new)
+            print(f"applied: {path}")
     except (ValueError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

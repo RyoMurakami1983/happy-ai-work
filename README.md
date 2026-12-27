@@ -32,7 +32,7 @@ uv run --script https://raw.githubusercontent.com/RyoMurakami1983/happy-ai-work/
 
 設定先は `CODEX_HOME`（未指定なら `~/.codex`）の `config.toml` です。既存のファイルは変更前に同じフォルダの `config.toml.*.bak` に保存し、指定済みの表示形式は維持します。表示だけ元に戻すには追加した `catalog_layout` 行を削除します。プラグインの登録も戻るため、設定ファイル全体の復元には注意してください。
 
-Codexアプリのプラグイン画面や `codex plugin add` で個別に入れた場合は、このスクリプトは実行されません。上記コマンドに `--catalog-only` を付けると再インストールせずに表示を設定できます。導入後は新規チャットで確認してください。
+Codexアプリのプラグイン画面や `codex plugin add` で個別に入れた場合は、このスクリプトは実行されません。アプリから `happy-core` を追加した後は、新しいチャットで「Happy AI Workのホーム初期設定をしてください」と依頼できます。Home BootstrapがAGENTS.mdとスキル一覧の設定をまとめて確認し、承認後に適用します。表示だけを設定する場合は上記コマンドに `--catalog-only` を付けると再インストールせずに表示を設定できます。導入後は新規チャットで確認してください。
 
 plugin配下を変更したPRでは、CIが対象pluginのversion増加を自動検査します。repo直下READMEやdocsだけの変更は対象外です。
 
