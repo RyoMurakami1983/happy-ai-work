@@ -1,0 +1,3 @@
+interface:
+  display_name: "アプリの命名"
+  short_description: "名前の候補を既存製品・商標・拡張子の調査結果から比較する"

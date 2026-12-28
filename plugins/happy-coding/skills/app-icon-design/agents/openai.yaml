@@ -1,0 +1,3 @@
+interface:
+  display_name: "アプリアイコンのデザイン"
+  short_description: "アイコンを実寸と明暗で比較し、選んだ案をアプリや文書に反映する"
