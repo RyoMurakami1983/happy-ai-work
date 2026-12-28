@@ -75,6 +75,8 @@ Project Protectionを利用していた場合は、happy-codingとhappy-preview�
 - 言語／ecosystem: `dotnet`、`python`、`typescript`、`rust`、`dotnet-framework-bridge`、`nuget-local`
 - framework: `wpf`、`tauri`
 - UI設計・評価: `ui-design`
+- [app-naming](plugins/happy-coding/skills/app-naming/SKILL.md) でアプリ名を検討し、既存製品・商標・拡張子の重複を調べます。
+- [app-icon-design](plugins/happy-coding/skills/app-icon-design/SKILL.md) でアプリと文書のアイコンを実寸で比較し、採用案の反映を確認します。
 - [technical-feasibility-research](plugins/happy-coding/skills/technical-feasibility-research/SKILL.md): 固定技術の可否と根拠を確認。採用判断では同じ条件で候補を比べ、利益・負担と推奨を提示
 - [to-prototype](plugins/happy-coding/skills/to-prototype/SKILL.md): UI設計案を操作可能なオフラインHTMLで試し、利用者の反応を設計へ戻す
 - [linux-deploy](plugins/happy-coding/skills/linux-deploy/SKILL.md) は、実機がなくても配備手順やインストーラーを作成・試験できます。配置・更新の依頼では対象ホストでの実測、実サービス権限での検証、失敗診断・再実行まで扱います。

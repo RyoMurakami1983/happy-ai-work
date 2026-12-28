@@ -4,6 +4,12 @@
 
 公開skillは、利用者が独立した目的として依頼し、他skillと異なるworkflow・検証・riskを持つものに限定します。単なる詳細知識は`references/`、常時守るrepo契約は`AGENTS.md`、機械的な品質条件はCIへ置きます。
 
+## アプリの命名とアイコン制作
+
+happy-coding 0.15.0 の [app-naming](../plugins/happy-coding/skills/app-naming/SKILL.md) は候補の比較と先行使用の調査、[app-icon-design](../plugins/happy-coding/skills/app-icon-design/SKILL.md) は図案の制作・比較と採用案の反映を扱う。前者は指定名の調査範囲を守れたか、後者は選んだ案を実寸で識別し、依頼された場所に反映できたかで評価する。
+
+複数案件での有用性が未確認であることを共有した上で、所有者がこの2件を happy-coding に追加し、レビュー後にマージするよう指定した。今回限りの配布判断とし、[通常の昇格条件](adr/0004-preview-plugin-distribution.md)を満たした実績には数えない。別案件での試用時には、調査漏れや図案の取り違え、修正結果を記録して再評価する。
+
 ## 今回追加した公開skill
 
 - 継続改善: `furikaeri`、`improvement-loop`、`skill-eval`
