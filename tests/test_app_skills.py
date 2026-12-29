@@ -1,4 +1,4 @@
-"""Check offline app icon comparisons and the two skill entry points."""
+"""Check the UI design icon workflow and its offline comparison tool."""
 
 import base64
 import subprocess
@@ -8,18 +8,17 @@ import unittest
 from pathlib import Path
 
 SKILLS = Path(__file__).resolve().parents[1] / "plugins/happy-coding/skills"
-COMPARE = SKILLS / "app-icon-design/scripts/compare.py"
+UI = SKILLS / "ui-design"
+COMPARE = UI / "scripts/compare.py"
 
 
 class AppSkillsTest(unittest.TestCase):
-    def test_entry_points(self):
-        for skill, ref in (("app-naming", "search"), ("app-icon-design", "delivery")):
-            folder = SKILLS / skill
-            content = (folder / "SKILL.md").read_text(encoding="utf-8")
-            link = f"references/{ref}.md"
-            self.assertIn(f"]({link})", content)
-            self.assertTrue((folder / link).is_file())
-            self.assertIn(f"name: {skill}\n", content)
+    def test_icon_guide_links_to_tool_from_ui_design(self):
+        entry = (UI / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("](references/app-icons.md)", entry)
+        guide = UI / "references/app-icons.md"
+        self.assertIn("](../scripts/compare.py)", guide.read_text(encoding="utf-8"))
+        self.assertEqual((guide.parent / "../scripts/compare.py").resolve(strict=True), COMPARE)
 
     def test_same_filename_in_different_rounds(self):
         with tempfile.TemporaryDirectory() as tmp:

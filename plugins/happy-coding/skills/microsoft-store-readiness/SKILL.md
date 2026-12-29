@@ -1,6 +1,6 @@
 ---
 name: microsoft-store-readiness
-description: Windows アプリの Microsoft Store 初回申請・更新に向け、不足項目の棚卸し、修正、提出前検証を行う。単独の命名やアイコン制作、他ストア申請には使わない。
+description: Windows アプリの Microsoft Store 初回申請・更新に向け、製品名・商標・拡張子の重複確認、不足項目の棚卸し、修正、提出前検証を行う。単独の命名やアイコン制作、他ストア申請には使わない。
 ---
 
 # Microsoft Store 提出前点検

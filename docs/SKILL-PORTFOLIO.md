@@ -6,13 +6,14 @@
 
 ## アプリの命名とアイコン制作
 
-happy-coding 0.15.0 の [app-naming](../plugins/happy-coding/skills/app-naming/SKILL.md) は候補の比較と先行使用の調査、[app-icon-design](../plugins/happy-coding/skills/app-icon-design/SKILL.md) は図案の制作・比較と採用案の反映を扱う。前者は指定名の調査範囲を守れたか、後者は選んだ案を実寸で識別し、依頼された場所に反映できたかで評価する。
+happy-coding 0.17.0 で `app-naming` と `app-icon-design` を廃止した。命名から実装までの少数の比較試行では、独立スキルによる手戻りの減少を確認できなかった。必要な手順は利用場面に合わせて次の2か所にまとめた。
 
-複数案件での有用性が未確認であることを共有した上で、所有者がこの2件を happy-coding に追加し、レビュー後にマージするよう指定した。今回限りの配布判断とし、[通常の昇格条件](adr/0004-preview-plugin-distribution.md)を満たした実績には数えない。別案件での試用時には、調査漏れや図案の取り違え、修正結果を記録して再評価する。
+- Microsoft Store 申請時の製品名・商標・拡張子の調査は [申請点検表](../plugins/happy-coding/skills/microsoft-store-readiness/references/checklist.md) に収録した。命名だけの依頼では申請作業を開始しない。
+- アイコン制作・実寸比較・反映は [ui-design](../plugins/happy-coding/skills/ui-design/SKILL.md) が扱う。比較ツールの呼び出し先は [ui-design/scripts/compare.py](../plugins/happy-coding/skills/ui-design/scripts/compare.py) に変わる。
 
 ## Microsoft Store 申請準備
 
-happy-coding 0.16.0 の [microsoft-store-readiness](../plugins/happy-coding/skills/microsoft-store-readiness/SKILL.md) は、初回申請・更新の不足を配布方式ごとに特定し、修正後の提出物で再確認する。命名やアイコン制作だけの依頼は各専用スキルが扱う。MSIX の静的検査が通っても、実機・Partner Center・認定の未確認事項を残せたかで評価する。
+happy-coding 0.16.0 で追加した [microsoft-store-readiness](../plugins/happy-coding/skills/microsoft-store-readiness/SKILL.md) は、初回申請・更新の不足を配布方式ごとに特定し、修正後の提出物で再確認する。MSIX の静的検査が通っても、実機・Partner Center・認定の未確認事項を残せたかで評価する。
 
 同一製品の複製で、未準備の状態と不備を含む状態からの比較を行った。所有者の指定で happy-coding に収録し、[通常の昇格条件](adr/0004-preview-plugin-distribution.md)の複数案件での試用実績には数えない。別製品、特に MSI / EXE での試用時には、調査漏れ・誤検出・手戻りを確認する。
 
