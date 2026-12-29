@@ -241,6 +241,17 @@ class PluginUpdateVerificationTests(unittest.TestCase):
         self.assertTrue(set(PLANNING_SAMPLES).issubset(SAMPLES["happy-coding"]))
         self.assertIn("skills/implementation-plan", ABSENT_PATHS["happy-coding"])
 
+    def test_app_guidance_migration_checks_new_and_retired_paths(self):
+        plugin = "happy-coding"
+        for relative in (
+            "skills/ui-design/references/app-icons.md",
+            "skills/ui-design/scripts/compare.py",
+            "skills/microsoft-store-readiness/references/checklist.md",
+        ):
+            self.assertIn(relative, SAMPLES[plugin])
+        for old in ("app-naming", "app-icon-design"):
+            self.assertIn(f"skills/{old}", ABSENT_PATHS[plugin])
+
     def test_stale_or_missing_core_sample_cannot_match(self):
         for relative in SAMPLES["happy-core"]:
             with self.subTest(file=relative):
@@ -374,23 +385,31 @@ class PluginUpdateVerificationTests(unittest.TestCase):
 
     def test_retired_directory_or_entrypoint_does_not_match(self):
         self.populate_samples("happy-coding")
-        retired = self.installed / "skills/implementation-plan"
-        retired.mkdir()
-        for entrypoint in (False, True):
-            with self.subTest(entrypoint=entrypoint):
-                if entrypoint:
-                    (retired / "SKILL.md").write_text("obsolete entrypoint", encoding="utf-8")
-                report = self.report("happy-coding")
-                self.assertTrue(all(entry["matches"] for entry in report["files"]))
-                self.assertEqual(report["status"], "mismatch")
-                self.assertEqual(report["absent_paths"], [{
-                    "path": "skills/implementation-plan",
-                    "source": {"state": "absent"},
-                    "installed": {"state": "present"},
-                    "matches": False,
-                }])
-                self.assertEqual(report["session_load"], "not_checked")
-                self.assertNotIn(self.directory.name, json.dumps(report))
+        paths = ABSENT_PATHS["happy-coding"]
+        for relative in paths:
+            retired = self.installed / relative
+            retired.mkdir()
+            for entrypoint in (False, True):
+                with self.subTest(path=relative, entrypoint=entrypoint):
+                    if entrypoint:
+                        (retired / "SKILL.md").write_text("obsolete entrypoint", encoding="utf-8")
+                    report = self.report("happy-coding")
+                    self.assertTrue(all(entry["matches"] for entry in report["files"]))
+                    self.assertEqual(report["status"], "mismatch")
+                    self.assertCountEqual(report["absent_paths"], [
+                        {
+                            "path": path,
+                            "source": {"state": "absent"},
+                            "installed": {"state": "present" if path == relative else "absent"},
+                            "matches": path != relative,
+                        }
+                        for path in paths
+                    ])
+                    self.assertEqual(report["session_load"], "not_checked")
+                    self.assertNotIn(self.directory.name, json.dumps(report))
+            (retired / "SKILL.md").unlink()
+            retired.rmdir()
+        self.assertEqual(self.report("happy-coding")["status"], "samples_match")
 
     def test_matching_retired_paths_in_source_and_installed_still_fail(self):
         self.populate_samples("happy-coding")
@@ -415,8 +434,9 @@ class PluginUpdateVerificationTests(unittest.TestCase):
                     self.skipTest("Symlinks unavailable on this platform")
                 report = self.report("happy-coding")
                 self.assertEqual(report["status"], "mismatch")
-                self.assertIn(report["absent_paths"][0]["installed"]["state"], expected_states)
-                self.assertFalse(report["absent_paths"][0]["matches"])
+                entry = next(item for item in report["absent_paths"] if item["path"] == "skills/implementation-plan")
+                self.assertIn(entry["installed"]["state"], expected_states)
+                self.assertFalse(entry["matches"])
                 self.assertNotIn(self.directory.name, json.dumps(report))
                 retired.unlink()
 
@@ -424,12 +444,18 @@ class PluginUpdateVerificationTests(unittest.TestCase):
         self.populate_samples("happy-coding")
         report = compare("happy-coding", self.source, None)
         self.assertEqual(report["status"], "not_checked")
-        self.assertEqual(report["absent_paths"], [{
-            "path": "skills/implementation-plan",
-            "source": {"state": "absent"},
-            "installed": {"state": "not_checked"},
-            "matches": False,
-        }])
+        absent_paths = report["absent_paths"]
+        if not isinstance(absent_paths, list):
+            self.fail("Expected retirement checks as a list")
+        self.assertCountEqual(absent_paths, [
+            {
+                "path": path,
+                "source": {"state": "absent"},
+                "installed": {"state": "not_checked"},
+                "matches": False,
+            }
+            for path in ABSENT_PATHS["happy-coding"]
+        ])
         self.assertEqual(report["session_load"], "not_checked")
 
     def test_matching_samples_do_not_check_other_installation_files(self):
