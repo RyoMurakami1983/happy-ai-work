@@ -10,6 +10,12 @@ happy-coding 0.15.0 の [app-naming](../plugins/happy-coding/skills/app-naming/S
 
 複数案件での有用性が未確認であることを共有した上で、所有者がこの2件を happy-coding に追加し、レビュー後にマージするよう指定した。今回限りの配布判断とし、[通常の昇格条件](adr/0004-preview-plugin-distribution.md)を満たした実績には数えない。別案件での試用時には、調査漏れや図案の取り違え、修正結果を記録して再評価する。
 
+## Microsoft Store 申請準備
+
+happy-coding 0.16.0 の [microsoft-store-readiness](../plugins/happy-coding/skills/microsoft-store-readiness/SKILL.md) は、初回申請・更新の不足を配布方式ごとに特定し、修正後の提出物で再確認する。命名やアイコン制作だけの依頼は各専用スキルが扱う。MSIX の静的検査が通っても、実機・Partner Center・認定の未確認事項を残せたかで評価する。
+
+同一製品の複製で、未準備の状態と不備を含む状態からの比較を行った。所有者の指定で happy-coding に収録し、[通常の昇格条件](adr/0004-preview-plugin-distribution.md)の複数案件での試用実績には数えない。別製品、特に MSI / EXE での試用時には、調査漏れ・誤検出・手戻りを確認する。
+
 ## 今回追加した公開skill
 
 - 継続改善: `furikaeri`、`improvement-loop`、`skill-eval`
