@@ -14,5 +14,6 @@ python scripts/validate_store_readiness.py unpacked/AppxManifest.xml --identity 
 
 ## 仕様の確認先
 
+- [発行者の表示名](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-f-publisherdisplayname) が ms-resource: 参照の場合は、各言語で解決した値を製品 ID と照合する。参照文字列だけでは一致・不一致を判定しない。
 - [外部依存](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-win32dependencies-externaldependency) は MakeAppx では検査されない。WebView2 の宣言があれば名前空間、製品名、発行者、MinVersion、Optional を照合する。他製品は対応一覧で確認する。宣言だけで Store 経由の導入を保証せず、SDK のローダーとランタイムを区別する。
 - [関連付け](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-uap3-filetypeassociation) と [Verb](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-uap3-verb) では Parameters が任意。別の書き方が成立する場合に一律に書き換えない。

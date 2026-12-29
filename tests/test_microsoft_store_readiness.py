@@ -68,6 +68,15 @@ class ValidatorTests(unittest.TestCase):
     def test_comparison(self):
         self.assertEqual(self.errors(arch="arm64", identity={}, previous="1.1.0.0"), {"IDENTITY", "ARCH", "UPDATE"})
 
+    def test_localized_publisher_needs_review_but_other_identity_checks_still_apply(self):
+        product = {"Name": "Lab.Test", "Publisher": "CN=Test", "PublisherDisplayName": "Demo"}
+        localized = MANIFEST.replace(">Demo<", ">ms-resource:PublisherName<")
+        self.assertEqual(self.errors(localized, identity=product), set())
+        issues = check(self.file, identity=product)
+        self.assertIn(("PUBLISHER_RESOURCE", "review"), [(i["code"], i["level"]) for i in issues])
+        self.assertEqual(self.errors(localized, identity={**product, "Publisher": "CN=Other"}), {"IDENTITY"})
+        self.assertEqual(self.errors(MANIFEST.replace(">Demo<", ">Other<"), identity=product), {"IDENTITY"})
+
     def test_variants(self):
         for old, new, code in [
             (' Name="Microsoft.WebView2"', "", "DEPENDENCY_NAME"),

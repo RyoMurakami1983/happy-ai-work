@@ -115,6 +115,8 @@ def check(
         actual = props.findtext(f"{{{BASE}}}{key}") if key == "PublisherDisplayName" else ident.get(key)
         if not actual or not actual.strip() or re.fullmatch("@[A-Z]+@", actual):
             add("IDENTITY", f"Missing or unresolved: {key}")
+        elif key == "PublisherDisplayName" and actual.lower().startswith("ms-resource:"):
+            add("PUBLISHER_RESOURCE", "Compare localized PublisherDisplayName with Product identity", "review")
         elif identity is not None and actual != identity.get(key):
             add("IDENTITY", f"Mismatch with Product identity: {key}")
     if identity is None:
