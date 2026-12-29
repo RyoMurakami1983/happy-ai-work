@@ -1,0 +1,3 @@
+interface:
+  display_name: "Microsoft Store 申請準備"
+  short_description: "Windows アプリの申請項目を点検し、MSIX の設定と配布物を自動検証する"
