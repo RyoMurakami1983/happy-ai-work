@@ -8,8 +8,10 @@
 
 happy-coding 0.17.0 で `app-naming` と `app-icon-design` を廃止した。命名から実装までの少数の比較試行では、独立スキルによる手戻りの減少を確認できなかった。必要な手順は利用場面に合わせて次の2か所にまとめた。
 
-- Microsoft Store 申請時の製品名・商標・拡張子の調査は [申請点検表](../plugins/happy-coding/skills/microsoft-store-readiness/references/checklist.md) に収録した。命名だけの依頼では申請作業を開始しない。
+- Windows アプリの製品名・商標・拡張子の調査は [申請点検表](../plugins/happy-coding/skills/microsoft-store-readiness/references/checklist.md) に収録した。命名だけの依頼では申請作業を開始しない。
 - アイコン制作・実寸比較・反映は [ui-design](../plugins/happy-coding/skills/ui-design/SKILL.md) が扱う。比較ツールの呼び出し先は [ui-design/scripts/compare.py](../plugins/happy-coding/skills/ui-design/scripts/compare.py) に変わる。
+
+0.18.0 では [workspace-bootstrap](../plugins/happy-coding/skills/workspace-bootstrap/SKILL.md) が Windows 向けデスクトップアプリの初期設定時に[命名調査の指示](../plugins/happy-coding/skills/microsoft-store-readiness/assets/AGENTS.fragment.md)を対象範囲に組み込む。既存プロジェクトではプラグイン更新だけで指示ファイルは変わらない。初期設定を再実行し、適用先と差分を確認する。調査を伴わない案出しやアイコン制作だけの依頼は対象外。
 
 ## Microsoft Store 申請準備
 
