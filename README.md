@@ -75,7 +75,7 @@ Project Protectionを利用していた場合は、happy-codingとhappy-preview�
 - 言語／ecosystem: `dotnet`、`python`、`typescript`、`rust`、`dotnet-framework-bridge`、`nuget-local`
 - framework: `wpf`、`tauri`
 - [ui-design](plugins/happy-coding/skills/ui-design/SKILL.md) で画面を設計・評価します。アプリや専用ファイルの[アイコン制作・実寸比較・反映](plugins/happy-coding/skills/ui-design/references/app-icons.md)にも使えます。
-- [microsoft-store-readiness](plugins/happy-coding/skills/microsoft-store-readiness/SKILL.md) で Microsoft Store の[申請項目と製品名・商標・拡張子の重複](plugins/happy-coding/skills/microsoft-store-readiness/references/checklist.md)を点検し、MSIX の設定と配布物を自動検証します。
+- [microsoft-store-readiness](plugins/happy-coding/skills/microsoft-store-readiness/SKILL.md) で、Store 申請予定がない Windows アプリでも[製品名・商標・専用拡張子の重複](plugins/happy-coding/skills/microsoft-store-readiness/references/checklist.md)を調べられます。申請準備では申請項目を点検し、MSIX の設定と配布物を自動検証します。
 - [technical-feasibility-research](plugins/happy-coding/skills/technical-feasibility-research/SKILL.md): 固定技術の可否と根拠を確認。採用判断では同じ条件で候補を比べ、利益・負担と推奨を提示
 - [to-prototype](plugins/happy-coding/skills/to-prototype/SKILL.md): UI設計案を操作可能なオフラインHTMLで試し、利用者の反応を設計へ戻す
 - [linux-deploy](plugins/happy-coding/skills/linux-deploy/SKILL.md) は、実機がなくても配備手順やインストーラーを作成・試験できます。配置・更新の依頼では対象ホストでの実測、実サービス権限での検証、失敗診断・再実行まで扱います。

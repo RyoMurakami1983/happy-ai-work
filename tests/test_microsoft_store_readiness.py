@@ -36,6 +36,15 @@ MANIFEST = f"""<Package xmlns="{BASE}" xmlns:uap="{UAP}" xmlns:uap2="{UAP}/2"
 </Application></Applications><Capabilities><r:Capability Name="runFullTrust"/></Capabilities></Package>"""
 
 
+class ReportingContractTests(unittest.TestCase):
+    def test_submission_hold_does_not_replace_certification_status(self) -> None:
+        body = (SCRIPT.parents[1] / "SKILL.md").read_text(encoding="utf-8")
+        rule = next(line for line in body.splitlines() if "申請準備の完了判定" in line)
+        for stage in ("静的検査", "ビルド", "実機試験", "WACK", "アップロード検証", "製品認定"):
+            self.assertIn(stage, rule)
+        self.assertIn("申請保留だけで認定状況の説明を省かない", rule)
+
+
 class ValidatorTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

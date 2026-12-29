@@ -8,6 +8,25 @@ class WorkspaceBootstrapReviewRulesTests(unittest.TestCase):
     def read(self, relative_path: str) -> str:
         return (ROOT / relative_path).read_text(encoding="utf-8")
 
+    def test_windows_naming_route_is_optional_and_resolves_to_store_skill(self) -> None:
+        bootstrap = ROOT / "plugins/happy-coding/skills/workspace-bootstrap"
+        route = "../microsoft-store-readiness/assets/AGENTS.fragment.md"
+        body = (bootstrap / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn(f"({route})", body)
+        # Guard the declared scope. Actual routing is checked in separate Codex sessions.
+        rule = next(line for line in body.splitlines() if route in line)
+        self.assertIn("デスクトップアプリ", rule)
+        self.assertRegex(rule, r"CI が Windows[^。]*だけでは加えない")
+        self.assertIn("対象アプリの配下に限定", body)
+        fragment = (bootstrap / route).read_text(encoding="utf-8")
+        target = (bootstrap / route).parent.parent
+        self.assertIn(f"name: {target.name}\n", (target / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn(f"`{target.name}`", fragment)
+        for condition in ("Windows", "商標", "専用拡張子", "案出し", "対象外"):
+            self.assertIn(condition, fragment)
+        template = (bootstrap / "assets/AGENTS.md").read_text(encoding="utf-8")
+        self.assertNotIn(target.name, template)
+
     def test_instruction_precedence_and_onboarding_routes(self) -> None:
         # Check declared precedence and destinations. A static test cannot prove read-only behavior.
         for name in ("repo-onboarding", "workspace-bootstrap"):
