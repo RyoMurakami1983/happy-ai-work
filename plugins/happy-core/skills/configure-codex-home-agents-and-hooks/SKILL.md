@@ -1,6 +1,6 @@
 ---
 name: configure-codex-home-agents-and-hooks
-description: Happy AI Workのホーム初期設定として、CodexホームのAGENTS.mdとスキル一覧の表示設定（legacy）を安全に導入・更新する。CodexのGit指示とHooksの初期設定を案内する。既存設定を残したdry-run、差分確認、バックアップ付き適用やホーム設定の見直しで使う。
+description: Happy AI Workのホーム初期設定でCodexホームのAGENTS.mdとスキル一覧（legacy）を安全に導入・更新する。Git指示とHooksの設定、希望した場合のCodex履歴集計・TokenEconomizer環境学習の別PCへの再現にも使う。
 ---
 
 # Home Bootstrap
@@ -33,6 +33,8 @@ AGENTS.mdだけの依頼では `--agents-only` を付ける。テスト用の `-
 ホーム初期設定後は新しいチャットの初期一覧を導入済みの名前と照合する。新規チャットを作る依頼がない場合は `codex debug prompt-input` が使えれば一覧部分だけを抽出して照合し、入力プレビューによる確認と伝える。結果には件数と不足名だけを示す。初期一覧、追加検索で見つかった名前、依頼に応じた自動選択を区別する。
 
 ## Git設定・Hooks
+
+利用実績の集計や環境学習をホーム初期設定に含める依頼では、[利用実績と環境学習](references/usage-setup.md)を使う。通常の初期設定だけなら追加しない。別PCでは移行先で対象と起動コマンドを確認し、Trustや会話履歴を引き継がない。
 
 Git設定の依頼時だけ[Git設定ガイド](references/git-settings.md)から該当する入力欄の文面を示す。自動マージの有効化は本人が希望した場合だけ案内する。
 
