@@ -1,10 +1,13 @@
 import importlib.util
+import io
 import json
 import os
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -123,3 +126,39 @@ class HomeUsageTests(unittest.TestCase):
         with patch.object(usage, "identity", return_value=("other", "repo")), \
              self.assertRaisesRegex(ValueError, "mismatch"):
             usage.usage_plan(self.home, self.profile, self.base, self.base, None)
+
+    def test_learning_preview_before_approval(self):
+        self.home.mkdir()
+        (self.base/"app").mkdir()
+        self.profile.write_text('{"version":1,"projects":[{"path":"app","key":"checked"}]}')
+        hooks = self.home/"hooks.json"
+        original = '{"hooks":{"Stop":[{"hooks":[{"command":"private"}]}]}}'
+        hooks.write_text(original)
+        (self.home/"config.toml").write_text('# unrelated-setting')
+        args = [str(SCRIPTS/"home_bootstrap.py"), "--usage-only", "--dry-run",
+                "--usage-profile", str(self.profile), "--dev-root", str(self.base),
+                "--te-bundle", str(self.base)]
+        with patch.dict(sys.modules, {"usage_bootstrap": usage}), \
+             patch.dict(os.environ, CODEX_HOME=str(self.home)), \
+             patch.object(usage, "identity", return_value=("checked", "repo")), \
+             patch.object(usage, "bundle_files", return_value={"scripts/te_bootstrap.py": "sample"}):
+            for full in (False, True):
+                out = io.StringIO()
+                with patch.object(sys, "argv", args + (["--show-full"] if full else [])), \
+                     redirect_stdout(out), self.assertRaises(SystemExit) as stop:
+                    runpy.run_path(args[0], run_name="__main__")
+                self.assertEqual(stop.exception.code, 0)
+                text = out.getvalue()
+                self.assertNotIn("unrelated-setting", text)
+                self.assertEqual(hooks.read_text(), original)
+                if full:
+                    before, marker, _ = text.partition("plan_hash: ")
+                    self.assertTrue(marker)
+                    self.assertIn("-" + original, before)
+                    for name in ("hooks.json", "learning.json"):
+                        self.assertIn("Full proposed " + name, before)
+                    self.assertIn('"command": "private"', before)
+                    self.assertIn('"key": "checked"', before)
+                else:
+                    self.assertNotIn("private", text)
+                    self.assertNotIn("plan_hash:", text)

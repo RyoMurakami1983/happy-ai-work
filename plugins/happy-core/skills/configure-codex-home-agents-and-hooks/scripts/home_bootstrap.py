@@ -171,6 +171,15 @@ def main() -> int:
                 if not args.usage_only:
                     print("Full proposed contents:")
                     print(updated)
+                for path, old, new in changed:
+                    if path.name not in ("hooks.json", "learning.json") or not args.usage_profile:
+                        continue
+                    print("\n".join(difflib.unified_diff(
+                        (old or "").splitlines(), new.splitlines(),
+                        fromfile=f"{path} (current)", tofile=f"{path} (proposed)", lineterm="",
+                    )))
+                    print(f"Full proposed {path.name}:")
+                    print(new)
                 print(f"plan_hash: {plan_hash}")
             elif changed:
                 print("Review the complete file locally with --dry-run --show-full before applying.")

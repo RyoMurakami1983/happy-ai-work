@@ -20,7 +20,7 @@ $options = @('--usage-profile', $profileFile, '--dev-root', $devRoot, '--te-bund
 python -B scripts/home_bootstrap.py @options --dry-run --show-full
 ```
 
-対象と配布物、コマンド、AGENTS.md全文をローカルで確認する。共通フックは SessionStart と SessionEnd。ユーザーが承認した同じ引数で、末尾の識別値を使う。
+対象と配布物、コマンド、変更する hooks.json と learning.json の差分・変更後全文、対象なら AGENTS.md 全文をローカルで確認する。個人のフックも表示されるので、出力を共有しない。共通フックは SessionStart と SessionEnd。ユーザーが承認した同じ引数で、末尾の識別値を使う。
 
 ```powershell
 python -B scripts/home_bootstrap.py @options --apply $planHash
